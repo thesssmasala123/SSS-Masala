@@ -134,11 +134,13 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));
     expect(within(mangoCard as HTMLElement).getByText('₹360')).toBeInTheDocument();
 
-    // Adding from ProductCard switches to inline stepper and reveals FloatingCartBar
+    // Adding from ProductCard switches to inline stepper and displays ActiveCartBanner
     await user.click(
       within(mangoCard as HTMLElement).getByRole('button', { name: /Add Mango Pickle to cart/i }),
     );
-    expect(within(mangoCard as HTMLElement).getByRole('button', { name: /In Cart \(View\)/i })).toBeInTheDocument();
+    expect(
+      within(mangoCard as HTMLElement).getByRole('button', { name: /View Cart/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/1 item in Cart/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /See Added Items/i }));
     expect(screen.getByRole('dialog', { name: /Shopping cart drawer/i })).toBeInTheDocument();

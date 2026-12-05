@@ -161,7 +161,7 @@ export function ProductCard({ product }: { product: Product }) {
                 </button>
               </div>
               <button type="button" className={styles.inCartLink} onClick={openDrawer}>
-                In Cart (View)
+                View Cart
               </button>
             </div>
           ) : (

@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductGrid } from '../components/store/ProductGrid';
+import { ActiveCartBanner } from '../components/store/ActiveCartBanner';
 import { Button } from '../components/ui/Button';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
@@ -426,6 +427,8 @@ export function HomePage() {
               ))}
             </div>
           </div>
+
+          <ActiveCartBanner />
 
           <ProductGrid products={displayedProducts} />
         </div>

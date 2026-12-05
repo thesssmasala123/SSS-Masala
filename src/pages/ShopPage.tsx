@@ -2,6 +2,7 @@ import { SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { ActiveCartBanner } from '../components/store/ActiveCartBanner';
 import { FilterDrawer } from '../components/store/FilterDrawer';
 import { FilterSidebar } from '../components/store/FilterSidebar';
 import { ProductGrid } from '../components/store/ProductGrid';
@@ -171,6 +172,8 @@ export function ShopPage() {
               )}
             </div>
           </div>
+
+          <ActiveCartBanner />
 
           {products.length === 0 ? (
             <EmptyState
