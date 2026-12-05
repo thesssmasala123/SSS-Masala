@@ -82,9 +82,12 @@ export function SiteHeader() {
               aria-label={`Open cart (${totalItems} items)`}
             >
               <ShoppingBag size={18} aria-hidden="true" />
-              <span className={styles.hideMobile}>
-                {subtotal > 0 ? formatINR(subtotal) : 'Cart'}
-              </span>
+              <span className={styles.cartLabel}>Cart</span>
+              {subtotal > 0 && (
+                <span className={`${styles.hideMobile} tabular-nums`}>
+                  • {formatINR(subtotal)}
+                </span>
+              )}
               <span className={`${styles.cartCount} tabular-nums`}>{totalItems}</span>
             </button>
           </div>

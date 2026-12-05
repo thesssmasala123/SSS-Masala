@@ -12,6 +12,8 @@
 
 @media (min-width: 640px) {
   .toastContainer {
+    top: 86px;
+    bottom: auto;
     left: auto;
     width: min(380px, calc(100vw - 2rem));
   }

@@ -89,7 +89,7 @@ export function HomePage() {
       'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
-  const { addItem } = useCart();
+  const { addItem, totalItems } = useCart();
   const { showToast } = useToast();
   const { categories, products: allProducts, queryProducts } = useCatalogue();
 
@@ -388,9 +388,17 @@ export function HomePage() {
                 Switch pack sizes directly on any product card or filter by category below.
               </p>
             </div>
-            <Button to="/shop" variant="secondary" size="sm">
-              Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
-            </Button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+              {totalItems > 0 && (
+                <Button to="/cart" size="sm">
+                  <ShoppingBag size={15} aria-hidden="true" />
+                  View Cart ({totalItems})
+                </Button>
+              )}
+              <Button to="/shop" variant="secondary" size="sm">
+                Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
+              </Button>
+            </div>
           </div>
 
           <div className={styles.tabsToolbar}>
