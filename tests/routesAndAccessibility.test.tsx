@@ -79,7 +79,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     const user = userEvent.setup();
     renderRoute('/contact');
 
-    await user.click(screen.getByRole('button', { name: /Submit Demo Enquiry/i }));
+    await user.click(screen.getByRole('button', { name: /Send Enquiry/i }));
     expect(screen.getByText(/Please enter your name\./i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Your Name/i), 'Rohan');
@@ -89,8 +89,8 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       screen.getByLabelText(/Message/i),
       'Do you deliver fresh Dosa Batter and Chicken Pickle locally?',
     );
-    await user.click(screen.getByRole('button', { name: /Submit Demo Enquiry/i }));
-    expect(screen.getByText(/Demo Feedback Received/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Send Enquiry/i }));
+    expect(await screen.findByText(/Enquiry Saved/i)).toBeInTheDocument();
 
     renderRoute('/faq');
     const batterBtn = screen.getByRole('button', {

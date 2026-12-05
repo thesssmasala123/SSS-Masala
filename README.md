@@ -1,72 +1,67 @@
-# SSS Masala & Pickles — Static Storefront (Version 1 Prototype)
+# SSS Masala & Pickles — Full-Stack Storefront (React + Express + MongoDB Atlas)
 
-A responsive, accessible, static front-end e-commerce demonstration built against the **Spice & Pickle PRD (v1.0)**.
-
-> **Important Non-Production Notice:** This Version 1 site is a static demonstration storefront. Sample prices (in INR `₹`), sample recipes/ingredient lists, stock indicators, customer quote placeholders, and demo checkout submissions operate purely in the browser. **No payment processing, user accounts, live inventory, or real order dispatch exist.**
+A responsive, accessible e-commerce storefront built with **React 19 + Vite + TypeScript** and a **Node.js + Express + MongoDB Atlas** backend API.
 
 ---
 
 ## Tech Stack
 
-- **React 19 + TypeScript + Vite 6**
-- **React Router DOM v7** (`/` through `/policies/*` + SPA hosting fallback configs)
-- **Vanilla CSS Design Tokens & CSS Modules** (WCAG 2.2 AA palette & keyboard focus indicators)
-- **Lucide React** (tree-shaken iconography)
-- **Vitest + React Testing Library + jsdom**
+- **Frontend:** React 19, TypeScript, Vite 6, React Router DOM v7, Vanilla CSS Design Tokens & CSS Modules, Lucide React
+- **Backend API:** Node.js, Express 4, Official MongoDB Node.js Driver (`mongodb`), `dotenv`, `cors`
+- **Database:** MongoDB Atlas (`sss_masala` database: `categories`, `products`, `orders`, `enquiries` collections)
+- **Testing:** Vitest, React Testing Library, Supertest
 
 ## Prerequisites
 
 - **Node.js** `>= 20.x` (tested on `v24.18.0`)
 - **npm** `>= 10.x` (tested on `11.16.0`)
+- A **MongoDB Atlas** connection string in `.env` (see [.env.example](.env.example))
 
 ## Setup & Commands
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Start local development server
-npm run dev
+# 2. Configure environment variables (never commit .env)
+cp .env.example .env
+# Edit .env with your MongoDB Atlas URI
 
-# Type-check TypeScript
+# 3. Seed MongoDB Atlas with the 4 categories and 17 products
+npm run seed
+
+# 4. Run BOTH backend API (:4000) and Vite frontend (:5173) together
+npm run dev:full
+
+# Or run separately:
+npm run server   # Express + MongoDB API on http://localhost:4000
+npm run dev      # Vite frontend on http://localhost:5173 (proxies /api -> :4000)
+
+# 5. Type-check frontend & backend
 npm run typecheck
 
-# Run automated unit & UI integration tests
+# 6. Run automated frontend & backend tests
 npm test
 
-# Build static production bundle into dist/
+# 7. Production build (frontend + server)
 npm run build
-
-# Preview production build locally
-npm run preview
+npm run build:server
+npm start
 ```
 
-## Project Structure & Key Files
+## API Endpoints (`server/`)
 
-- **Brand & Store Config:** [src/config/site.ts](src/config/site.ts) — change brand name, demo contact details, and shipping threshold in one place.
-- **Catalogue Data:** [src/data/categories.json](src/data/categories.json) (4 categories) and [src/data/products.json](src/data/products.json) (17 products: Spice Powders, Masalas & Podis, Pastes & Batters, and Pickles).
-- **Editorial & Policy Templates:** [src/data/content.ts](src/data/content.ts).
-- **Service Boundaries:** `src/services/` (`catalogueService.ts`, `cartStorage.ts`, `wishlistStorage.ts`, `checkoutService.ts`, `analyticsService.ts`).
-- **Asset Licensing & Notes:** [ASSETS.md](ASSETS.md).
-- **Acceptance & QA Matrix:** [QA_CHECKLIST.md](QA_CHECKLIST.md).
+- `GET /api/health` — Reports server & MongoDB Atlas connection status
+- `GET /api/categories` — Lists the 4 product categories from MongoDB (with local JSON fallback)
+- `GET /api/products` — Lists all 17 products from MongoDB (with local JSON fallback)
+- `GET /api/products/:slug` — Fetches single product details
+- `POST /api/orders` — Validates customer details, verifies item prices server-side, saves order (`cod` or `enquiry`) in MongoDB `orders` collection, and returns `ORD-SSS-...`
+- `POST /api/contact` — Validates contact fields and saves enquiry in MongoDB `enquiries` collection (`ENQ-SSS-...`)
 
-## Static Deployment Instructions
+## Project Structure
 
-The `npm run build` command emits a static site in `dist/` ready for:
-
-- **Netlify:** Already configured via [public/_redirects](public/_redirects) (`/* /index.html 200`). Set build command to `npm run build` and publish directory to `dist`.
-- **Vercel:** Already configured via [vercel.json](vercel.json) SPA rewrite rule. Framework preset: Vite.
-- **GitHub Pages:** Includes [public/404.html](public/404.html) + recovery logic in `src/App.tsx` for nested client-side routes. If deploying under a repository subpath (`/repo-name/`), set `base: '/repo-name/'` in `vite.config.ts`.
-
-## Known Limitations (Version 1)
-
-- Cart (`sss_masala_demo_cart_v1`) and wishlist (`sss_masala_demo_wishlist_v1`) persist only in browser `localStorage`.
-- Demo order confirmation persists briefly in `sessionStorage` and clears the cart without contacting any server.
-- Sample ingredient lists, allergen warnings, and policy documents require owner and legal/FSSAI verification before commercial launch.
-
-## Recommended Path for Backend Integration (Phase 2)
-
-1. Replace `src/data/products.json` reads inside `src/services/catalogueService.ts` with REST/GraphQL or headless CMS API calls while keeping the `Product` interface intact.
-2. Connect `src/services/checkoutService.ts` to an authenticated order/inventory API and a PCI-compliant Indian payment gateway (e.g., Razorpay/Cashfree) on the server side.
-3. Replace `src/services/analyticsService.ts` stub calls with consent-gated analytics tracking.
-4. Complete legal review of `src/data/content.ts` policy templates and verify all food packaging labels, net weights, and FSSAI registration details.
+- **Store Config:** [src/config/site.ts](src/config/site.ts)
+- **Catalogue Seed Source:** [src/data/categories.json](src/data/categories.json) (`4` categories) and [src/data/products.json](src/data/products.json) (`17` products)
+- **Backend API:** `server/` (`app.ts`, `index.ts`, `config/env.ts`, `db/client.ts`, `db/seed.ts`, `routes/*`)
+- **Asset Notes:** [ASSETS.md](ASSETS.md)
+- **QA Sign-Off:** [QA_CHECKLIST.md](QA_CHECKLIST.md)

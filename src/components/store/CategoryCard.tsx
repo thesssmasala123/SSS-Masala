@@ -1,11 +1,12 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useCatalogue } from '../../context/CatalogueContext';
 import { trackEvent } from '../../services/analyticsService';
-import { getCategoryProductCount } from '../../services/catalogueService';
 import type { CategoryInfo } from '../../types/store';
 import styles from './CategoryCard.module.css';
 
 export function CategoryCard({ category }: { category: CategoryInfo }) {
+  const { getCategoryProductCount } = useCatalogue();
   const count = getCategoryProductCount(category.slug);
 
   return (

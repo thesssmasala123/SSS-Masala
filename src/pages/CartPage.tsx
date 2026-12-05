@@ -8,9 +8,9 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
+import { useCatalogue } from '../context/CatalogueContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getProductsByIds } from '../services/catalogueService';
 import styles from './CartPage.module.css';
 
 export function CartPage() {
@@ -33,6 +33,7 @@ export function CartPage() {
   } = useCart();
 
   const { wishlistIds } = useWishlist();
+  const { getProductsByIds } = useCatalogue();
   const savedProducts = getProductsByIds(wishlistIds);
 
   return (

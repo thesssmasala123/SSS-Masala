@@ -6,13 +6,14 @@ import { ProductGrid } from '../components/store/ProductGrid';
 import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { useCatalogue } from '../context/CatalogueContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getCategoryBySlug, queryProducts } from '../services/catalogueService';
 import type { SortOption } from '../types/store';
 import styles from './CategoryPage.module.css';
 
 export function CategoryPage() {
   const { categorySlug = '' } = useParams<{ categorySlug: string }>();
+  const { getCategoryBySlug, queryProducts } = useCatalogue();
   const category = getCategoryBySlug(categorySlug);
 
   const [selectedSub, setSelectedSub] = useState('all');
@@ -37,7 +38,7 @@ export function CategoryPage() {
       subcategory: selectedSub,
       sort,
     });
-  }, [category, selectedSub, sort]);
+  }, [category, selectedSub, sort, queryProducts]);
 
   if (!category) {
     return (

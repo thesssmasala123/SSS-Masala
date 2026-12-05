@@ -7,11 +7,9 @@ export function AnnouncementBar() {
     <div className={styles.bar} role="region" aria-label="Storefront notice">
       <div className={`container ${styles.inner}`}>
         <div className={styles.promo}>
-          <span className={styles.highlight}>FREE DEMO SHIPPING ₹499+</span>
+          <span className={styles.highlight}>FREE SHIPPING ₹499+</span>
           <span aria-hidden="true">•</span>
-          <span>
-            {SITE_CONFIG.announcementText.replace('Static Demo Storefront • ', '')}
-          </span>
+          <span>{SITE_CONFIG.announcementText}</span>
         </div>
         <div className={styles.utilityLinks}>
           <Link to="/about" className={styles.utilityLink}>

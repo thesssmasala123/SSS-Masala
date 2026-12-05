@@ -6,6 +6,8 @@ export type CategorySlug =
 
 export type StockStatus = 'sample_in_stock' | 'sample_limited';
 
+export type PaymentMethod = 'cod' | 'enquiry';
+
 export interface ProductVariant {
   label: string;
   price: number;
@@ -65,15 +67,17 @@ export interface CheckoutFormData {
   postalCode: string;
 }
 
-export interface DemoOrder {
+export interface OrderRecord {
   referenceId: string;
   createdAt: string;
+  paymentMethod: PaymentMethod;
+  status?: string;
+  persistedToDb?: boolean;
   customer: CheckoutFormData;
   items: CartItem[];
   subtotal: number;
   shippingEstimate: number;
   totalEstimate: number;
-  isDemoOrder: true;
 }
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';

@@ -6,6 +6,7 @@ import { SiteHeader } from './components/layout/SiteHeader';
 import { CartDrawer } from './components/store/CartDrawer';
 import { ToastRegion } from './components/ui/Toast';
 import { CartProvider } from './context/CartContext';
+import { CatalogueProvider } from './context/CatalogueContext';
 import { ToastProvider } from './context/ToastContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { AboutPage } from './pages/AboutPage';
@@ -43,38 +44,40 @@ function ScrollToTopAndSpaRecovery() {
 export function App() {
   return (
     <ToastProvider>
-      <WishlistProvider>
-        <CartProvider>
-          <ScrollToTopAndSpaRecovery />
-          <a href="#main-content" className="skip-link">
-            Skip to main content
-          </a>
-          <AnnouncementBar />
-          <SiteHeader />
+      <CatalogueProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <ScrollToTopAndSpaRecovery />
+            <a href="#main-content" className="skip-link">
+              Skip to main content
+            </a>
+            <AnnouncementBar />
+            <SiteHeader />
 
-          <main id="main-content" tabIndex={-1}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<ShopPage />} />
-              <Route path="/category/:categorySlug" element={<CategoryPage />} />
-              <Route path="/product/:slug" element={<ProductDetailPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/faq" element={<FaqPage />} />
-              <Route path="/policies" element={<PolicyPage />} />
-              <Route path="/policies/:policySlug" element={<PolicyPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </main>
+            <main id="main-content" tabIndex={-1}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/shop" element={<ShopPage />} />
+                <Route path="/category/:categorySlug" element={<CategoryPage />} />
+                <Route path="/product/:slug" element={<ProductDetailPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/policies" element={<PolicyPage />} />
+                <Route path="/policies/:policySlug" element={<PolicyPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </main>
 
-          <Footer />
-          <CartDrawer />
-          <ToastRegion />
-        </CartProvider>
-      </WishlistProvider>
+            <Footer />
+            <CartDrawer />
+            <ToastRegion />
+          </CartProvider>
+        </WishlistProvider>
+      </CatalogueProvider>
     </ToastProvider>
   );
 }

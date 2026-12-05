@@ -87,21 +87,21 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(within(main).getByRole('link', { name: 'Dosa Batter' })).toBeInTheDocument();
   });
 
-  it('blocks invalid demo checkout, omits payment fields, and confirms demo order cleanly', async () => {
+  it('submits Cash on Delivery / Order Enquiry checkout and renders saved confirmation', async () => {
     const user = userEvent.setup();
     renderAt('/product/chicken-pickle');
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
     const toast = screen.getByRole('status');
     await user.click(within(toast).getByRole('link', { name: /View Cart/i }));
-    await user.click(screen.getByRole('link', { name: /Proceed to Demo Checkout/i }));
+    await user.click(screen.getByRole('link', { name: /Proceed to Checkout/i }));
 
     expect(
-      screen.getByText(/Demonstration Only — No Real Order or Payment/i),
+      screen.getByText(/Cash on Delivery & Order Enquiry — No Online Payment Gateway/i),
     ).toBeInTheDocument();
     expect(screen.queryByLabelText(/card|cvv|upi/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Place Demo Order/i }));
+    await user.click(screen.getByRole('button', { name: /Place Order/i }));
     expect(screen.getByText(/Please check highlighted fields/i)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Full Name/i), 'Kavya Reddy');
@@ -111,13 +111,13 @@ describe('Storefront End-to-End Shopping Flow', () => {
     await user.selectOptions(screen.getByLabelText(/State/i), 'Telangana');
     await user.type(screen.getByLabelText(/PIN Code/i), '500034');
 
-    await user.click(screen.getByRole('button', { name: /Place Demo Order/i }));
+    await user.click(screen.getByRole('button', { name: /Place Order/i }));
 
     expect(
-      screen.getByText(/Demo Confirmation — No Real Order Placed/i),
+      await screen.findByText(/Order Recorded — Confirmation Summary/i),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Thank you, Kavya Reddy/i })).toBeInTheDocument();
-    expect(screen.getByText(/DEMO-SSS-/i)).toBeInTheDocument();
+    expect(screen.getByText(/ORD-SSS-/i)).toBeInTheDocument();
 
     const main = screen.getByRole('main');
     expect(within(main).getByText(/Chicken Pickle/i)).toBeInTheDocument();

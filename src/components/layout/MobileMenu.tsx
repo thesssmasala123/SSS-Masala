@@ -3,9 +3,9 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
 import { useCart } from '../../context/CartContext';
+import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { getAllCategories } from '../../services/catalogueService';
 import { SearchBar } from '../store/SearchBar';
 import styles from './MobileMenu.module.css';
 
@@ -18,7 +18,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const categories = getAllCategories();
+  const { categories } = useCatalogue();
   const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
 

@@ -4,12 +4,12 @@ export const SITE_CONFIG = {
   workingPrdTitle: 'Spice & Pickle',
   tagline: 'Authentic Spice Powders, Podis, Batters & Pickles',
   announcementText:
-    'Static Demo Storefront • Prices shown in INR (₹) for preview • Free sample shipping estimate on orders ₹499+',
+    'Cash on Delivery & Order Enquiry Available • Prices in INR (₹) • Free shipping estimate on orders ₹499+',
   currencySymbol: '₹',
   demoShippingFee: 49,
   freeShippingThreshold: 499,
   demoNoticeShort:
-    'Demonstration storefront only — no real orders, stock reservations, or payments are processed.',
+    'Orders are saved for Cash on Delivery or Enquiry confirmation — no online card/UPI payment is processed on this site.',
   contact: {
     email: 'demo-support@example-sssmasala.in',
     phone: '+91 90000 00000 (Sample Placeholder)',

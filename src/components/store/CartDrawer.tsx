@@ -90,7 +90,7 @@ export function CartDrawer() {
                 View Cart
               </Button>
               <Button to="/checkout" onClick={closeDrawer}>
-                Demo Checkout
+                Checkout
               </Button>
             </div>
           </div>

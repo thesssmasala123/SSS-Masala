@@ -2,9 +2,9 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { SITE_CONFIG } from '../config/site';
+import { useCatalogue } from '../context/CatalogueContext';
 import { BRAND_PILLARS } from '../data/content';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getAllCategories } from '../services/catalogueService';
 
 export function AboutPage() {
   usePageMeta({
@@ -13,7 +13,7 @@ export function AboutPage() {
       'Learn about the SSS Masala & Pickles concept, product range, and quality principles.',
   });
 
-  const categories = getAllCategories();
+  const { categories } = useCatalogue();
 
   return (
     <div className="container section">

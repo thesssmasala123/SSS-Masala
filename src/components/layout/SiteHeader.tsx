@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
 import { useCart } from '../../context/CartContext';
+import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { getAllCategories } from '../../services/catalogueService';
 import { formatINR } from '../../utils/formatCurrency';
 import { SearchBar } from '../store/SearchBar';
 import { MobileMenu } from './MobileMenu';
@@ -14,7 +14,7 @@ export function SiteHeader() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const navigate = useNavigate();
-  const categories = getAllCategories();
+  const { categories } = useCatalogue();
   const { totalItems, subtotal, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
 

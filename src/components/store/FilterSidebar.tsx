@@ -1,4 +1,4 @@
-import { getAllCategories } from '../../services/catalogueService';
+import { useCatalogue } from '../../context/CatalogueContext';
 import type { PriceRangeKey } from '../../types/store';
 import styles from './FilterSidebar.module.css';
 
@@ -30,7 +30,7 @@ export function FilterSidebar({
   onSavedToggle,
   onReset,
 }: FilterSidebarProps) {
-  const categories = getAllCategories();
+  const { categories } = useCatalogue();
   const hasFilters = selectedCategory !== 'all' || selectedPriceRange !== 'all' || onlySaved;
 
   return (

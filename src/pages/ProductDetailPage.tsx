@@ -8,19 +8,17 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { QuantityStepper } from '../components/ui/QuantityStepper';
 import { useCart } from '../context/CartContext';
+import { useCatalogue } from '../context/CatalogueContext';
 import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
-import {
-  getProductBySlug,
-  getRelatedProducts,
-} from '../services/catalogueService';
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ProductDetailPage.module.css';
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const { getProductBySlug, getRelatedProducts } = useCatalogue();
   const product = getProductBySlug(slug);
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);

@@ -10,9 +10,9 @@ import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useWishlist } from '../context/WishlistContext';
+import { useCatalogue } from '../context/CatalogueContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
-import { getCategoryBySlug, queryProducts } from '../services/catalogueService';
 import type { PriceRangeKey, SortOption } from '../types/store';
 import styles from './ShopPage.module.css';
 
@@ -29,6 +29,7 @@ export function ShopPage() {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { wishlistIds, wishlistCount } = useWishlist();
+  const { getCategoryBySlug, queryProducts } = useCatalogue();
 
   const query = searchParams.get('q') ?? '';
   const category = searchParams.get('category') ?? 'all';
@@ -63,7 +64,7 @@ export function ShopPage() {
         sort,
         onlyProductIds: onlySaved ? wishlistIds : undefined,
       }),
-    [query, category, priceRange, sort, onlySaved, wishlistIds],
+    [query, category, priceRange, sort, onlySaved, wishlistIds, queryProducts],
   );
 
   const visibleProducts = products.slice(0, visibleCount);

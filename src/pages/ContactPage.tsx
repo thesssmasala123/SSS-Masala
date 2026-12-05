@@ -6,6 +6,7 @@ import { FormField } from '../components/ui/FormField';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { submitContactToApi } from '../services/checkoutService';
 import {
   validateContactForm,
   type ContactFormData,
@@ -24,30 +25,48 @@ export function ContactPage() {
   usePageMeta({
     title: 'Contact Us',
     description:
-      'Placeholder contact details and demonstration message form for the SSS Masala & Pickles storefront.',
+      'Contact SSS Masala & Pickles and submit product or bulk pack enquiries saved directly to our database.',
   });
 
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_CONTACT);
   const [errors, setErrors] = useState<FieldErrors<ContactFormData>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [savedRef, setSavedRef] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (field: keyof ContactFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (submitError) setSubmitError('');
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitError('');
+    setSavedRef('');
+
     const validationErrors = validateContactForm(formData);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
-      setSubmitted(false);
       return;
     }
-    setSubmitted(true);
-    setFormData(INITIAL_CONTACT);
+
+    try {
+      setIsSubmitting(true);
+      const res = await submitContactToApi(formData);
+      setSavedRef(res.referenceId);
+      setFormData(INITIAL_CONTACT);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit enquiry right now. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -58,11 +77,11 @@ export function ContactPage() {
         Contact Us
       </h1>
       <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-6)', maxWidth: '60ch' }}>
-        Sample contact details and enquiry form UI below. Replace placeholder information with verified business details before launch.
+        Send us product, bulk pack, or local batter delivery enquiries—submissions are saved directly to our MongoDB enquiries collection.
       </p>
 
       <div className={styles.grid}>
-        <aside className={styles.infoCard} aria-label="Sample business contact details">
+        <aside className={styles.infoCard} aria-label="Business contact details">
           <h2>Store Contact Details (Placeholder)</h2>
 
           <div className={styles.infoRow}>
@@ -102,16 +121,23 @@ export function ContactPage() {
           </div>
 
           <InlineMessage tone="info">
-            Typical response time placeholder: within 1–2 business days once live support is connected.
+            Typical response time placeholder: within 1–2 business days.
           </InlineMessage>
         </aside>
 
         <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
-          <h2>Send a Message (Demo Form)</h2>
+          <h2>Send an Enquiry</h2>
 
-          {submitted && (
-            <InlineMessage tone="success" title="Demo Feedback Received">
-              Form validation passed. Because this is a static demonstration site, no message was transmitted to a server.
+          {savedRef && (
+            <InlineMessage tone="success" title="Enquiry Saved">
+              Thank you — your enquiry was saved in our database with reference{' '}
+              <strong>{savedRef}</strong>.
+            </InlineMessage>
+          )}
+
+          {submitError && (
+            <InlineMessage tone="error" title="Could not save enquiry">
+              {submitError}
             </InlineMessage>
           )}
 
@@ -158,8 +184,8 @@ export function ContactPage() {
             />
           </FormField>
 
-          <Button type="submit" size="lg">
-            Submit Demo Enquiry
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending...' : 'Send Enquiry'}
           </Button>
         </form>
       </div>

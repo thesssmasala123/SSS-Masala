@@ -9,8 +9,8 @@ import { InlineMessage } from '../components/ui/InlineMessage';
 import { useCart } from '../context/CartContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
-import { createDemoOrder } from '../services/checkoutService';
-import type { CheckoutFormData } from '../types/store';
+import { submitOrderToApi } from '../services/checkoutService';
+import type { CheckoutFormData, PaymentMethod } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
 import { validateCheckoutForm, type FieldErrors } from '../utils/validators';
 import styles from './CheckoutPage.module.css';
@@ -49,27 +49,32 @@ const INITIAL_FORM: CheckoutFormData = {
 
 export function CheckoutPage() {
   usePageMeta({
-    title: 'Demo Checkout (No Payment)',
+    title: 'Checkout — Cash on Delivery & Order Enquiry',
     description:
-      'Preview checkout form layout and validation. No real order is placed and no payment information is collected.',
+      'Submit your order with Cash on Delivery or Order Enquiry. Saved securely to our MongoDB order system with zero online card/UPI processing.',
   });
 
   const navigate = useNavigate();
   const { items, subtotal, shippingEstimate, totalEstimate, clearCart } = useCart();
   const [formData, setFormData] = useState<CheckoutFormData>(INITIAL_FORM);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [errors, setErrors] = useState<FieldErrors<CheckoutFormData>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const handleFieldChange = (field: keyof CheckoutFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (submitError) setSubmitError('');
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitAttempted(true);
+    setSubmitError('');
 
     const validationErrors = validateCheckoutForm(formData);
     setErrors(validationErrors);
@@ -81,13 +86,24 @@ export function CheckoutPage() {
       return;
     }
 
-    const demoOrder = createDemoOrder(formData, items, subtotal, shippingEstimate);
-    trackEvent('demo_checkout_complete', {
-      itemCount: items.length,
-      totalEstimate: demoOrder.totalEstimate,
-    });
-    clearCart();
-    navigate('/order-confirmation', { state: { demoOrder } });
+    try {
+      setIsSubmitting(true);
+      const savedOrder = await submitOrderToApi(formData, items, paymentMethod);
+      trackEvent('demo_checkout_complete', {
+        itemCount: items.length,
+        totalEstimate: savedOrder.totalEstimate,
+      });
+      clearCart();
+      navigate('/order-confirmation', { state: { order: savedOrder } });
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to save order right now. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (items.length === 0) {
@@ -97,16 +113,14 @@ export function CheckoutPage() {
           items={[
             { label: 'Home', to: '/' },
             { label: 'Cart', to: '/cart' },
-            { label: 'Demo Checkout' },
+            { label: 'Checkout' },
           ]}
         />
         <EmptyState
           icon={<ShoppingBag size={28} />}
-          title="Add sample products before demo checkout"
-          description="Your cart is currently empty. Add masalas, whole spices, or pickles to preview the demo checkout flow."
-          actions={
-            <Button to="/shop">Browse Products</Button>
-          }
+          title="Add products before checkout"
+          description="Your cart is currently empty. Add spice powders, masalas, batters, or pickles to place an order."
+          actions={<Button to="/shop">Browse Products</Button>}
         />
       </div>
     );
@@ -118,27 +132,33 @@ export function CheckoutPage() {
         items={[
           { label: 'Home', to: '/' },
           { label: 'Cart', to: '/cart' },
-          { label: 'Demo Checkout' },
+          { label: 'Checkout' },
         ]}
       />
 
-      <h1 className={styles.title}>Demo Checkout</h1>
+      <h1 className={styles.title}>Checkout</h1>
 
       <InlineMessage
-        tone="warning"
-        title="Demonstration Only — No Real Order or Payment"
+        tone="info"
+        title="Cash on Delivery & Order Enquiry — No Online Payment Gateway"
         className={styles.notice}
       >
-        This checkout is a static front-end prototype. Do not enter real payment details or sensitive information. Submitting this form creates a local sample preview only and sends nothing to a server.
+        Your order details are saved directly to our order database for confirmation. No credit card, debit card, or UPI credentials are collected on this website.
       </InlineMessage>
 
       <div className={styles.layout}>
         <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
-          <h2>Sample Contact &amp; Delivery Details</h2>
+          <h2>Contact &amp; Delivery Details</h2>
 
           {submitAttempted && Object.keys(errors).length > 0 && (
             <InlineMessage tone="error" title="Please check highlighted fields">
-              Complete all required sample delivery fields before previewing the demo confirmation.
+              Complete all required delivery fields before submitting your order.
+            </InlineMessage>
+          )}
+
+          {submitError && (
+            <InlineMessage tone="error" title="Could not save order">
+              {submitError}
             </InlineMessage>
           )}
 
@@ -183,7 +203,7 @@ export function CheckoutPage() {
           <FormField
             id="checkout-phone"
             label="Phone Number (Optional)"
-            helperText="Optional 10-digit sample contact number"
+            helperText="Recommended 10-digit mobile number for order confirmation"
             error={errors.phone}
           >
             <input
@@ -284,16 +304,59 @@ export function CheckoutPage() {
             />
           </FormField>
 
-          <div className={styles.noPaymentBox}>
-            <strong>No Payment Fields:</strong> Per Version 1 static requirements, card, UPI, wallet, and COD collection are intentionally omitted.
+          <div>
+            <p style={{ fontSize: 'var(--text-sm)', fontWeight: 700, marginBottom: 'var(--space-2)' }}>
+              Order &amp; Payment Preference
+            </p>
+            <div className={styles.paymentOptions} role="radiogroup" aria-label="Order method">
+              <label
+                className={`${styles.paymentCard} ${
+                  paymentMethod === 'cod' ? styles.paymentCardActive : ''
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="cod"
+                  checked={paymentMethod === 'cod'}
+                  onChange={() => setPaymentMethod('cod')}
+                />
+                <span>
+                  <span className={styles.paymentTitle}>Cash on Delivery</span>
+                  <span className={styles.paymentSub}>
+                    Pay upon delivery once dispatch is confirmed.
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`${styles.paymentCard} ${
+                  paymentMethod === 'enquiry' ? styles.paymentCardActive : ''
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="enquiry"
+                  checked={paymentMethod === 'enquiry'}
+                  onChange={() => setPaymentMethod('enquiry')}
+                />
+                <span>
+                  <span className={styles.paymentTitle}>Order Enquiry</span>
+                  <span className={styles.paymentSub}>
+                    Request confirmation &amp; delivery schedule first.
+                  </span>
+                </span>
+              </label>
+            </div>
           </div>
 
-          <Button type="submit" size="lg" fullWidth>
-            Place Demo Order
+          <Button type="submit" size="lg" fullWidth disabled={isSubmitting}>
+            {isSubmitting ? 'Saving Order...' : 'Place Order'}
           </Button>
         </form>
 
-        <aside className={styles.summaryCard} aria-label="Demo order summary">
+        <aside className={styles.summaryCard} aria-label="Order summary">
           <h2>Order Summary ({items.length})</h2>
           <ul className={styles.summaryList}>
             {items.map((item) => (
@@ -320,9 +383,9 @@ export function CheckoutPage() {
               <span className="tabular-nums">{formatINR(subtotal)}</span>
             </div>
             <div className={styles.totalRow}>
-              <span>Demo shipping estimate</span>
+              <span>Shipping estimate</span>
               <span className="tabular-nums">
-                {shippingEstimate === 0 ? 'Free (Demo)' : formatINR(shippingEstimate)}
+                {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
               </span>
             </div>
             <div className={`${styles.totalRow} ${styles.grandTotal}`}>

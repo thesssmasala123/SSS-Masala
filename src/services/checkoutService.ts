@@ -1,56 +1,93 @@
-import type { CartItem, CheckoutFormData, DemoOrder } from '../types/store';
-import { sanitizeText } from '../utils/validators';
+import type {
+  CartItem,
+  CheckoutFormData,
+  OrderRecord,
+  PaymentMethod,
+} from '../types/store';
 
-const LAST_DEMO_ORDER_KEY = 'sss_masala_last_demo_order_v1';
+const LAST_ORDER_KEY = 'sss_masala_last_order_v1';
 
-export function createDemoOrder(
+interface ApiOrderResponse {
+  order?: OrderRecord;
+  error?: string;
+}
+
+export async function submitOrderToApi(
   customer: CheckoutFormData,
   items: CartItem[],
-  subtotal: number,
-  shippingEstimate: number,
-): DemoOrder {
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const now = new Date();
-  const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
-    now.getDate(),
-  ).padStart(2, '0')}`;
+  paymentMethod: PaymentMethod,
+): Promise<OrderRecord> {
+  const response = await fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      customer,
+      paymentMethod,
+      items: items.map((item) => ({
+        productId: item.productId,
+        variantLabel: item.variantLabel,
+        quantity: item.quantity,
+      })),
+    }),
+  });
 
-  const order: DemoOrder = {
-    referenceId: `DEMO-SSS-${datePart}-${randomSuffix}`,
-    createdAt: now.toISOString(),
-    customer: {
-      fullName: sanitizeText(customer.fullName, 100),
-      email: sanitizeText(customer.email, 120),
-      phone: sanitizeText(customer.phone, 20),
-      address: sanitizeText(customer.address, 200),
-      city: sanitizeText(customer.city, 80),
-      state: sanitizeText(customer.state, 80),
-      postalCode: sanitizeText(customer.postalCode, 10),
-    },
-    items: items.map((item) => ({ ...item })),
-    subtotal,
-    shippingEstimate,
-    totalEstimate: subtotal + shippingEstimate,
-    isDemoOrder: true,
-  };
+  const payload = (await response.json().catch(() => ({}))) as ApiOrderResponse;
+  if (!response.ok || !payload.order) {
+    throw new Error(
+      payload.error || 'Could not submit order. Ensure the backend API server is running.',
+    );
+  }
 
   try {
-    window.sessionStorage.setItem(LAST_DEMO_ORDER_KEY, JSON.stringify(order));
+    window.sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(payload.order));
   } catch {
     // Ignore sessionStorage restrictions
   }
 
-  return order;
+  return payload.order;
 }
 
-export function getLastDemoOrder(): DemoOrder | null {
+export function getLastSavedOrder(): OrderRecord | null {
   try {
-    const raw = window.sessionStorage.getItem(LAST_DEMO_ORDER_KEY);
+    const raw = window.sessionStorage.getItem(LAST_ORDER_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as DemoOrder;
-    if (!parsed || parsed.isDemoOrder !== true || !Array.isArray(parsed.items)) return null;
+    const parsed = JSON.parse(raw) as OrderRecord;
+    if (!parsed || typeof parsed.referenceId !== 'string' || !Array.isArray(parsed.items)) {
+      return null;
+    }
     return parsed;
   } catch {
     return null;
   }
+}
+
+export interface ApiContactResponse {
+  referenceId?: string;
+  persistedToDb?: boolean;
+  error?: string;
+}
+
+export async function submitContactToApi(data: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<{ referenceId: string; persistedToDb: boolean }> {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as ApiContactResponse;
+  if (!response.ok || !payload.referenceId) {
+    throw new Error(
+      payload.error || 'Could not send enquiry. Ensure the backend API server is running.',
+    );
+  }
+
+  return {
+    referenceId: payload.referenceId,
+    persistedToDb: Boolean(payload.persistedToDb),
+  };
 }

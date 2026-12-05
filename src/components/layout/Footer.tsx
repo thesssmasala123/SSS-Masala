@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
-import { getAllCategories } from '../../services/catalogueService';
+import { useCatalogue } from '../../context/CatalogueContext';
 import styles from './Footer.module.css';
 
 export function Footer() {
-  const categories = getAllCategories();
+  const { categories } = useCatalogue();
 
   return (
     <footer className={styles.footer}>
@@ -59,7 +59,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/checkout" className={styles.link}>
-                  Demo Checkout
+                  Checkout
                 </Link>
               </li>
             </ul>
@@ -89,9 +89,9 @@ export function Footer() {
 
         <div className={styles.bottom}>
           <span>
-            &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. Static Version 1 Prototype.
+            &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}.
           </span>
-          <span>Prices shown in INR (₹) for demonstration only • No real transactions</span>
+          <span>Prices shown in INR (₹) • Cash on Delivery &amp; Order Enquiry</span>
         </div>
       </div>
     </footer>

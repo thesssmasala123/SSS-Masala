@@ -8,53 +8,72 @@ import type {
   SortOption,
 } from '../types/store';
 
-const categories = categoriesData as CategoryInfo[];
-const products = productsData as Product[];
+const defaultCategories = categoriesData as CategoryInfo[];
+const defaultProducts = productsData as Product[];
 
-export function getAllCategories(): CategoryInfo[] {
-  return categories;
+export function getAllCategories(source: CategoryInfo[] = defaultCategories): CategoryInfo[] {
+  return source;
 }
 
-export function getCategoryBySlug(slug: string): CategoryInfo | undefined {
-  return categories.find((cat) => cat.slug === slug);
+export function getCategoryBySlug(
+  slug: string,
+  source: CategoryInfo[] = defaultCategories,
+): CategoryInfo | undefined {
+  return source.find((cat) => cat.slug === slug);
 }
 
-export function getAllProducts(): Product[] {
-  return products;
+export function getAllProducts(source: Product[] = defaultProducts): Product[] {
+  return source;
 }
 
-export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((product) => product.slug === slug);
+export function getProductBySlug(
+  slug: string,
+  source: Product[] = defaultProducts,
+): Product | undefined {
+  return source.find((product) => product.slug === slug);
 }
 
-export function getProductsByIds(ids: string[]): Product[] {
+export function getProductsByIds(
+  ids: string[],
+  source: Product[] = defaultProducts,
+): Product[] {
   const idSet = new Set(ids);
-  return products.filter((product) => idSet.has(product.id));
+  return source.filter((product) => idSet.has(product.id));
 }
 
-export function getBestSellers(limit = 4): Product[] {
-  return products.filter((product) => product.bestSeller).slice(0, limit);
+export function getBestSellers(limit = 4, source: Product[] = defaultProducts): Product[] {
+  return source.filter((product) => product.bestSeller).slice(0, limit);
 }
 
-export function getFeaturedProducts(limit = 4): Product[] {
-  return products.filter((product) => product.featured).slice(0, limit);
+export function getFeaturedProducts(
+  limit = 4,
+  source: Product[] = defaultProducts,
+): Product[] {
+  return source.filter((product) => product.featured).slice(0, limit);
 }
 
-export function getRelatedProducts(product: Product, limit = 4): Product[] {
-  const sameCategory = products.filter(
+export function getRelatedProducts(
+  product: Product,
+  limit = 4,
+  source: Product[] = defaultProducts,
+): Product[] {
+  const sameCategory = source.filter(
     (item) => item.categorySlug === product.categorySlug && item.id !== product.id,
   );
   if (sameCategory.length >= limit) {
     return sameCategory.slice(0, limit);
   }
-  const others = products.filter(
+  const others = source.filter(
     (item) => item.categorySlug !== product.categorySlug && item.id !== product.id && item.featured,
   );
   return [...sameCategory, ...others].slice(0, limit);
 }
 
-export function getCategoryProductCount(categorySlug: CategorySlug): number {
-  return products.filter((product) => product.categorySlug === categorySlug).length;
+export function getCategoryProductCount(
+  categorySlug: CategorySlug,
+  source: Product[] = defaultProducts,
+): number {
+  return source.filter((product) => product.categorySlug === categorySlug).length;
 }
 
 export interface ProductQueryOptions {
@@ -64,6 +83,7 @@ export interface ProductQueryOptions {
   priceRange?: PriceRangeKey;
   sort?: SortOption;
   onlyProductIds?: string[];
+  productsSource?: Product[];
 }
 
 function matchesPriceRange(price: number, priceRange: PriceRangeKey): boolean {
@@ -88,12 +108,13 @@ export function queryProducts(options: ProductQueryOptions = {}): Product[] {
     priceRange = 'all',
     sort = 'featured',
     onlyProductIds,
+    productsSource = defaultProducts,
   } = options;
 
   const normalizedQuery = query.trim().toLowerCase();
   const idFilter = onlyProductIds ? new Set(onlyProductIds) : null;
 
-  const filtered = products.filter((product) => {
+  const filtered = productsSource.filter((product) => {
     if (idFilter && !idFilter.has(product.id)) {
       return false;
     }

@@ -32,9 +32,9 @@ export function CartSummary({
           <span className="tabular-nums">{formatINR(subtotal)}</span>
         </div>
         <div className={styles.row}>
-          <span className={styles.muted}>Demo shipping estimate</span>
+          <span className={styles.muted}>Shipping estimate</span>
           <span className="tabular-nums">
-            {shippingEstimate === 0 ? 'Free (Demo)' : formatINR(shippingEstimate)}
+            {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
           </span>
         </div>
         <div className={`${styles.row} ${styles.totalRow}`}>
@@ -45,19 +45,19 @@ export function CartSummary({
 
       {subtotal > 0 && freeShippingRemaining > 0 ? (
         <p className={styles.shippingTip}>
-          Add {formatINR(freeShippingRemaining)} more for free demo shipping estimate (threshold{' '}
-          {formatINR(SITE_CONFIG.freeShippingThreshold)}).
+          Add {formatINR(freeShippingRemaining)} more for free shipping (orders{' '}
+          {formatINR(SITE_CONFIG.freeShippingThreshold)}+).
         </p>
       ) : subtotal > 0 ? (
         <p className={styles.shippingTip}>
-          Qualifies for free demo shipping estimate ({formatINR(SITE_CONFIG.freeShippingThreshold)}+).
+          Qualifies for free shipping estimate ({formatINR(SITE_CONFIG.freeShippingThreshold)}+).
         </p>
       ) : null}
 
       {showCheckoutCta && (
         <>
           <Button to="/checkout" size="lg" fullWidth onClick={onActionClick}>
-            Proceed to Demo Checkout
+            Proceed to Checkout
           </Button>
           <Button to="/shop" variant="secondary" fullWidth onClick={onActionClick}>
             Continue Shopping

@@ -18,6 +18,7 @@ import { Button } from '../components/ui/Button';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
+import { useCatalogue } from '../context/CatalogueContext';
 import { useToast } from '../context/ToastContext';
 import {
   BRAND_PILLARS,
@@ -25,13 +26,6 @@ import {
   SAMPLE_TESTIMONIALS,
 } from '../data/content';
 import { usePageMeta } from '../hooks/usePageMeta';
-import {
-  getAllCategories,
-  getAllProducts,
-  getBestSellers,
-  getFeaturedProducts,
-  queryProducts,
-} from '../services/catalogueService';
 import { formatINR } from '../utils/formatCurrency';
 import { isValidEmail } from '../utils/validators';
 import styles from './HomePage.module.css';
@@ -111,9 +105,14 @@ export function HomePage() {
 
   const { addItem } = useCart();
   const { showToast } = useToast();
+  const {
+    categories,
+    products: allProducts,
+    getBestSellers,
+    getFeaturedProducts,
+    queryProducts,
+  } = useCatalogue();
 
-  const categories = getAllCategories();
-  const allProducts = getAllProducts();
   const bestSellers = getBestSellers(8);
   const featuredPicks = getFeaturedProducts(8)
     .filter((item) => !bestSellers.some((best) => best.id === item.id))
