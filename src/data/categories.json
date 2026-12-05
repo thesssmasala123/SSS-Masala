@@ -1,73 +1,53 @@
 [
   {
-    "slug": "masalas",
-    "name": "Masalas",
-    "shortDescription": "Balanced regional and everyday spice blends for curries, rice, and tiffins.",
-    "intro": "Aromatic roasted spice blends crafted in classic Indian proportions for everyday sabzis, biryanis, sambar, and street-style tiffin dishes. Sample recipes and pack details shown below for demonstration.",
-    "image": "/images/products/garam-masala.jpg",
-    "filterLabel": "Blend style",
-    "subcategories": [
-      "Everyday Blends",
-      "Meat & Biryani",
-      "South Indian",
-      "Street & Tiffin"
-    ]
-  },
-  {
     "slug": "spice-powders",
     "name": "Spice Powders",
-    "shortDescription": "Single-origin ground powders for colour, warmth, and daily cooking.",
-    "intro": "Essential single-spice ground powders including turmeric, red chilli, coriander, roasted cumin, and black pepper to build the base of every Indian tadka and gravy.",
-    "image": "/images/products/andhra-chilli-powder.jpg",
+    "shortDescription": "Essential everyday ground powders including Mirchi, Coriander, Turmeric, and Coconut powder.",
+    "intro": "Vibrant single-ingredient spice and dry coconut powders crafted for everyday Indian curries, dals, tempering, and chutneys. Sample pack weights and prices shown for storefront review.",
+    "image": "/images/products/mirchi-powder.jpg",
     "filterLabel": "Powder type",
     "subcategories": [
-      "Root Powders",
       "Chilli Powders",
       "Seed Powders",
-      "Pepper & Heat"
+      "Root Powders",
+      "Coconut & Dry Powders"
     ]
   },
   {
-    "slug": "whole-spices",
-    "name": "Whole Spices",
-    "shortDescription": "Whole seeds, pods, bark, and berries for tempering and slow simmering.",
-    "intro": "Whole cumin, mustard, green cardamom, cloves, cinnamon quills, and peppercorns ready for crackling in hot ghee or oil, dry roasting, or freshly grinding at home.",
-    "image": "/images/categories/whole-spices.jpg",
-    "filterLabel": "Spice type",
+    "slug": "masalas",
+    "name": "Masalas & Podis",
+    "shortDescription": "Rasam, Sambar, Biryani masala, and traditional Telugu spice podis.",
+    "intro": "Aromatic kitchen blends alongside classic roasted lentil and leaf podis including Tamarind Leaves Powder, Groundnut Seeds Powder, and Pappula (Talimpu) Powder.",
+    "image": "/images/products/biryani-masala.jpg",
+    "filterLabel": "Blend & podi style",
     "subcategories": [
-      "Tempering Seeds",
-      "Warm Aromatics",
-      "Bark & Pods",
-      "Pepper & Heat"
+      "South Indian Blends",
+      "Rice & Biryani",
+      "Traditional Podis"
+    ]
+  },
+  {
+    "slug": "batters-pastes",
+    "name": "Pastes & Batters",
+    "shortDescription": "Fresh stone-ground Dosa and Idli batters plus smooth Ginger & Garlic paste.",
+    "intro": "Daily cooking staples that save kitchen prep time—stone-ground fermented Dosa Batter, airy Idli Batter, and rich Ginger and Garlic Paste.",
+    "image": "/images/products/dosa-batter.svg",
+    "filterLabel": "Item type",
+    "subcategories": [
+      "Cooking Pastes",
+      "Fresh Batters"
     ]
   },
   {
     "slug": "pickles",
     "name": "Pickles",
-    "shortDescription": "Tangy, spiced traditional Indian pickles packed in sealed jars.",
-    "intro": "Bold regional pickles spanning raw mango, lemon, gongura, tomato, roasted garlic, and mixed vegetables—paired cleanly with steamed rice, rotis, parathas, and curd rice.",
+    "shortDescription": "Traditional Mango, Tomato, Lemon, and spicy Chicken pickles.",
+    "intro": "Bold, homemade-style vegetarian and non-vegetarian pickles spanning tangy Mango, Tomato, and Lemon alongside spicy boneless Chicken Pickle.",
     "image": "/images/products/mango-pickle.jpg",
-    "filterLabel": "Flavour & main ingredient",
+    "filterLabel": "Pickle style",
     "subcategories": [
-      "Mango & Raw Fruit",
-      "Citrus & Tangy",
-      "Leafy & Regional",
-      "Tomato & Savoury",
-      "Mixed & Crunch",
-      "Garlic & Bold"
-    ]
-  },
-  {
-    "slug": "combo-packs",
-    "name": "Combo Packs",
-    "shortDescription": "Curated pantry bundles and tasting packs for home kitchens and gifting.",
-    "intro": "Thoughtfully grouped pantry sets combining everyday masalas, South Indian staples, or pickle tasting jars—ideal for stocking a new kitchen or gifting food lovers.",
-    "image": "/images/products/everyday-kitchen-masala-set.jpg",
-    "filterLabel": "Bundle type",
-    "subcategories": [
-      "Kitchen Starter",
-      "Regional Box",
-      "Gift & Tasting"
+      "Veg & Fruit Pickles",
+      "Non-Veg Pickles"
     ]
   }
 ]

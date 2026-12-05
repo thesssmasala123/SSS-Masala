@@ -1,9 +1,8 @@
 export type CategorySlug =
-  | 'masalas'
   | 'spice-powders'
-  | 'whole-spices'
-  | 'pickles'
-  | 'combo-packs';
+  | 'masalas'
+  | 'batters-pastes'
+  | 'pickles';
 
 export type StockStatus = 'sample_in_stock' | 'sample_limited';
 

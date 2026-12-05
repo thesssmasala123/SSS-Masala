@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FBF7EF"/>
+      <stop offset="100%" stop-color="#EDE2D0"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E120D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1E120D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bowl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DFD2C0"/>
+    </linearGradient>
+    <linearGradient id="podi" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5B783B"/>
+      <stop offset="100%" stop-color="#3C5425"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="435" rx="220" ry="42" fill="url(#shadow)"/>
+  <!-- Tamarind leaf sprigs -->
+  <g transform="translate(510, 385) rotate(-18)">
+    <path d="M0 40 Q60 15 140 0" stroke="#3D5926" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="28" cy="18" rx="18" ry="8" transform="rotate(-32 28 18)" fill="#587A38"/>
+    <ellipse cx="32" cy="42" rx="18" ry="8" transform="rotate(28 32 42)" fill="#4D6E2F"/>
+    <ellipse cx="64" cy="8" rx="19" ry="8" transform="rotate(-30 64 8)" fill="#638840"/>
+    <ellipse cx="70" cy="33" rx="19" ry="8" transform="rotate(25 70 33)" fill="#557736"/>
+    <ellipse cx="102" cy="-1" rx="17" ry="7" transform="rotate(-28 102 -1)" fill="#638840"/>
+    <ellipse cx="106" cy="24" rx="17" ry="7" transform="rotate(25 106 24)" fill="#4D6E2F"/>
+  </g>
+  <!-- Dried red chillies -->
+  <path d="M165 405 Q215 390 265 425 Q210 438 165 405Z" fill="#9E2318"/>
+  <path d="M150 400 Q160 398 168 405" stroke="#6B5434" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ceramic bowl -->
+  <path d="M210 295 C210 405 290 432 400 432 C510 432 590 405 590 295 Z" fill="url(#bowl)" stroke="#CBBBA4" stroke-width="2"/>
+  <ellipse cx="400" cy="295" rx="190" ry="52" fill="#F6EFE5" stroke="#CBBBA4" stroke-width="2"/>
+  <ellipse cx="400" cy="295" rx="172" ry="44" fill="#3B4D25"/>
+  <!-- Mounded Tamarind Leaves Powder -->
+  <path d="M235 298 Q400 170 565 298 Q400 342 235 298Z" fill="url(#podi)"/>
+  <circle cx="355" cy="260" r="3" fill="#7D9F54"/>
+  <circle cx="420" cy="248" r="2.5" fill="#2E421B"/>
+  <circle cx="455" cy="272" r="3" fill="#8B3A26"/>
+  <circle cx="380" cy="285" r="2.5" fill="#7D9F54"/>
+  <circle cx="315" cy="288" r="3" fill="#8B3A26"/>
+</svg>

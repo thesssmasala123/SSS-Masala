@@ -30,20 +30,20 @@ export interface PolicyContent {
 
 export const HOME_OFFERS: OfferItem[] = [
   {
-    id: 'offer-combos',
-    badge: 'Sample Bundle Preview',
-    title: 'Everyday Kitchen Starter Set',
+    id: 'offer-podis',
+    badge: 'Regional Pantry Favourites',
+    title: 'Traditional Podis & Everyday Masalas',
     description:
-      'Pair four essential powders and garam masala in one convenience bundle—designed for new kitchens or pantry refills.',
-    ctaLabel: 'View Combo Packs',
-    ctaTo: '/category/combo-packs',
+      'Explore Tamarind Leaves Powder, Groundnut Seeds Powder, Pappula (Talimpu) Powder, Sambar, Rasam, and Biryani Masala.',
+    ctaLabel: 'Browse Masalas & Podis',
+    ctaTo: '/category/masalas',
   },
   {
     id: 'offer-pickles',
-    badge: 'Seasonal Tasting',
-    title: 'Pickle Tasting Trio Box',
+    badge: 'Homestyle Jars',
+    title: 'Mango, Tomato, Lemon & Chicken Pickles',
     description:
-      'Explore Mango, Lemon, and Roasted Garlic pickles together in 300 g glass jars. Sample offer copy for storefront preview.',
+      'Richly spiced vegetarian pickles alongside our signature spicy boneless Chicken Pickle in sealed glass jars.',
     ctaLabel: 'Explore Pickles',
     ctaTo: '/category/pickles',
   },
@@ -56,14 +56,14 @@ export const BRAND_PILLARS = [
       'Every product detail page clearly lists recipe ingredients, allergen notes, and practical pack sizes before you add to cart.',
   },
   {
-    title: 'Practical Pack Sizes',
+    title: 'Everyday Kitchen Essentials',
     description:
-      'Choose compact 100 g pouches for aromatic blends, 250 g–1 kg packs for staples, or 300 g–500 g sealed jars for pickles.',
+      'From Mirchi, Turmeric, and Coriander powders to fresh Dosa/Idli batters, podis, and pickles for complete meals.',
   },
   {
     title: 'Clear Storage Guidance',
     description:
-      'Simple care instructions on every item help preserve spice aroma and pickle freshness in Indian kitchen conditions.',
+      'Care instructions tailored to dry spice powders, chilled batters/pastes, and oil-cured pickles.',
   },
   {
     title: 'Honest Demo Storefront',
@@ -76,7 +76,7 @@ export const SAMPLE_TESTIMONIALS: TestimonialPlaceholder[] = [
   {
     id: 'quote-1',
     quote:
-      'Having pack sizes, clear ingredient lists, and storage notes right on the product page makes everyday pantry shopping effortless.',
+      'Having Mirchi Powder, Groundnut Seeds Powder, Dosa Batter, and Mango Pickle all in one clear storefront makes weekly pantry planning effortless.',
     author: 'Ananya R. (Sample Reader Quote)',
     location: 'Bengaluru',
     sampleLabel: 'Illustrative placeholder quote',
@@ -84,7 +84,7 @@ export const SAMPLE_TESTIMONIALS: TestimonialPlaceholder[] = [
   {
     id: 'quote-2',
     quote:
-      'The pickle tasting trio format is a thoughtful way to compare regional flavours without committing to oversized jars first.',
+      'Pappula (Talimpu) Powder and Tamarind Leaves Powder paired with hot rice and ghee feel just like classic home cooking.',
     author: 'Karthik M. (Sample Reader Quote)',
     location: 'Hyderabad',
     sampleLabel: 'Illustrative placeholder quote',
@@ -92,9 +92,9 @@ export const SAMPLE_TESTIMONIALS: TestimonialPlaceholder[] = [
   {
     id: 'quote-3',
     quote:
-      'Clean mobile navigation and instant search made finding sambar powder and whole cardamom quick while cooking.',
+      'Clear storage guidance for both chilled batters and spicy Chicken Pickle makes ordering straightforward on mobile.',
     author: 'Priya S. (Sample Reader Quote)',
-    location: 'Chennai',
+    location: 'Vijayawada',
     sampleLabel: 'Illustrative placeholder quote',
   },
 ];
@@ -102,21 +102,21 @@ export const SAMPLE_TESTIMONIALS: TestimonialPlaceholder[] = [
 export const FAQ_ITEMS: FaqEntry[] = [
   {
     id: 'faq-store-masalas',
-    question: 'How should masalas and spice powders be stored at home?',
+    question: 'How should spice powders, masalas, and podis be stored?',
     answer:
-      'Keep spice powders and blended masalas in airtight glass or food-grade steel containers away from stove steam, moisture, and direct sunlight. Always scoop with a completely dry spoon.',
+      'Keep Mirchi, Turmeric, Coriander, Coconut Powder, Masalas, and Podis in airtight containers in a cool, dry place away from stove steam and direct sunlight. Always use a dry spoon.',
+  },
+  {
+    id: 'faq-store-batters',
+    question: 'How should Dosa Batter, Idli Batter, and Ginger-Garlic Paste be stored?',
+    answer:
+      'Keep fresh Dosa and Idli batters refrigerated continuously at 0–4 °C (do not freeze). Refrigerate Ginger and Garlic Paste immediately after opening and always scoop with a clean, dry spoon.',
   },
   {
     id: 'faq-store-pickles',
-    question: 'What is the best way to keep traditional pickles fresh?',
+    question: 'What is the best way to store Mango, Tomato, Lemon, and Chicken pickles?',
     answer:
-      'Store pickle jars tightly capped in a cool, dry place. Always use a clean, dry spoon, ensure oil stays slightly above the pickle pieces where applicable, and refrigerate after opening if preferred in warm, humid weather.',
-  },
-  {
-    id: 'faq-pack-sizes',
-    question: 'How do I choose between 100 g, 250 g, and 500 g pack sizes?',
-    answer:
-      'For aromatic finishing blends like Garam Masala or Biryani Masala, smaller 100 g packs help keep oils fresh. For daily staples such as Turmeric, Chilli, or Coriander Powder, 250 g or 500 g packs are practical for frequent cooking.',
+      'Keep pickle jars tightly capped, use a completely dry spoon every time, and refrigerate Chicken Pickle or opened jars as recommended for extended freshness.',
   },
   {
     id: 'faq-demo-checkout',
@@ -128,7 +128,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'faq-shipping-placeholder',
     question: 'How do shipping estimates and returns work? (Placeholder)',
     answer:
-      'The ₹49 shipping estimate (free estimate above ₹499) is illustrative only for this static prototype. Actual shipping regions, carrier timelines, and return rules must be published after owner and operational sign-off before commercial launch.',
+      'The ₹49 shipping estimate (free estimate above ₹499) is illustrative only for this static prototype. Actual shipping regions (especially for chilled batters and meat pickles), carrier timelines, and return rules must be published after operational sign-off before commercial launch.',
   },
 ];
 
@@ -143,12 +143,12 @@ export const POLICY_DOCUMENTS: Record<string, PolicyContent> = {
         body: 'No orders, shipments, or courier dispatches are fulfilled from this static Version 1 prototype. Any ₹49 shipping estimate or ₹499 free-shipping threshold shown in the cart is strictly illustrative.',
       },
       {
-        heading: '2. Planned Dispatch & Packaging (Template)',
-        body: 'Before commercial launch, insert verified dispatch cut-off times, serviceable PIN codes across India, moisture-resistant packaging notes for glass pickle jars, and carrier tracking timelines.',
+        heading: '2. Planned Dispatch & Cold-Chain Handling (Template)',
+        body: 'Before commercial launch, specify local delivery zones for chilled Dosa/Idli Batters versus pan-India courier timelines for dry Spice Powders, Podis, and sealed glass Pickle jars.',
       },
       {
-        heading: '3. Returns, Damaged Jars & Perishables (Template)',
-        body: 'Food and sealed spice products generally follow strict food-safety return rules. Specify the photo-proof window for transit-damaged jars or tampered seals once approved by business operations.',
+        heading: '3. Returns & Damaged Jars (Template)',
+        body: 'Food and sealed spice products follow strict food-safety return rules. Specify the photo-proof window for transit-damaged jars or tampered seals once approved by business operations.',
       },
     ],
   },
@@ -159,7 +159,7 @@ export const POLICY_DOCUMENTS: Record<string, PolicyContent> = {
     sections: [
       {
         heading: '1. Static Demo Data Handling',
-        body: 'In this static demonstration build, cart and wishlist selections are stored locally in your browser (localStorage). Demo checkout entries are kept only in temporary session memory to display the sample confirmation page and are never sent to an external server or database.',
+        body: 'In this static demonstration build, cart and wishlist selections are stored locally in your browser (localStorage). Demo checkout entries are kept only in temporary session memory to display the sample confirmation page and are never sent to an external server.',
       },
       {
         heading: '2. Future Production Data Collection (Template)',

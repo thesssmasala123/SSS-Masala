@@ -16,12 +16,14 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
   it.each([
     ['/', /Bring Home the Taste of Tradition/i],
     ['/shop', /Shop All Products/i],
-    ['/category/masalas', /^Masalas$/i],
     ['/category/spice-powders', /^Spice Powders$/i],
-    ['/category/whole-spices', /^Whole Spices$/i],
+    ['/category/masalas', /^Masalas & Podis$/i],
+    ['/category/batters-pastes', /^Pastes & Batters$/i],
     ['/category/pickles', /^Pickles$/i],
-    ['/category/combo-packs', /^Combo Packs$/i],
-    ['/product/andhra-chilli-powder', /Andhra Chilli Powder/i],
+    ['/product/mirchi-powder', /Mirchi Powder/i],
+    ['/product/tamarind-leaves-powder', /Tamarind Leaves Powder/i],
+    ['/product/dosa-batter', /Dosa Batter/i],
+    ['/product/chicken-pickle', /Chicken Pickle/i],
     ['/product/nonexistent-product', /Sample product not available/i],
     ['/about', /About SSS Masala & Pickles/i],
     ['/contact', /^Contact Us$/i],
@@ -39,23 +41,23 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByRole('heading', { name: headingPattern })).toBeInTheDocument();
   });
 
-  it('filters pickles by flavour chip on CategoryPage', async () => {
+  it('filters pickles by veg vs non-veg chip on CategoryPage', async () => {
     const user = userEvent.setup();
     renderRoute('/category/pickles');
 
-    await user.click(screen.getByRole('button', { name: /Citrus & Tangy/i }));
+    await user.click(screen.getByRole('button', { name: /Non-Veg Pickles/i }));
     const main = screen.getByRole('main');
-    expect(within(main).getByText(/Tangy Lemon Pickle/i)).toBeInTheDocument();
-    expect(within(main).queryByText(/Spicy Gongura Pickle/i)).not.toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
+    expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();
   });
 
   it('updates price when switching pack size variant on ProductDetailPage', async () => {
     const user = userEvent.setup();
-    renderRoute('/product/garam-masala');
+    renderRoute('/product/mirchi-powder');
 
-    expect(screen.getByText('₹145')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /250 g — ₹320/i }));
-    expect(screen.getByText('₹320')).toBeInTheDocument();
+    expect(screen.getByText('₹150')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /500 g — ₹285/i }));
+    expect(screen.getByText('₹285')).toBeInTheDocument();
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {
@@ -82,30 +84,30 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
 
     await user.type(screen.getByLabelText(/Your Name/i), 'Rohan');
     await user.type(screen.getByLabelText(/Email Address/i), 'rohan@example.com');
-    await user.type(screen.getByLabelText(/Subject/i), 'Bulk pack question');
+    await user.type(screen.getByLabelText(/Subject/i), 'Batter availability');
     await user.type(
       screen.getByLabelText(/Message/i),
-      'Do you plan to offer 1 kg packs for sambar powder?',
+      'Do you deliver fresh Dosa Batter and Chicken Pickle locally?',
     );
     await user.click(screen.getByRole('button', { name: /Submit Demo Enquiry/i }));
     expect(screen.getByText(/Demo Feedback Received/i)).toBeInTheDocument();
 
     renderRoute('/faq');
-    const pickleBtn = screen.getByRole('button', {
-      name: /What is the best way to keep traditional pickles fresh\?/i,
+    const batterBtn = screen.getByRole('button', {
+      name: /How should Dosa Batter, Idli Batter, and Ginger-Garlic Paste be stored\?/i,
     });
-    expect(pickleBtn).toHaveAttribute('aria-expanded', 'false');
-    await user.click(pickleBtn);
-    expect(pickleBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(batterBtn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(batterBtn);
+    expect(batterBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles hero slides, advances dynamic spotlight across all 26 products, and switches home quick-shop tabs', async () => {
+  it('cycles hero slides, advances dynamic spotlight across all 17 products, and switches home quick-shop tabs', async () => {
     const user = userEvent.setup();
     renderRoute('/');
 
-    expect(screen.getByText('1 / 26')).toBeInTheDocument();
+    expect(screen.getByText('1 / 17')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Next featured product/i }));
-    expect(screen.getByText('2 / 26')).toBeInTheDocument();
+    expect(screen.getByText('2 / 17')).toBeInTheDocument();
 
     const pauseBtn = screen.getByRole('button', { name: /Pause product slide animation/i });
     await user.click(pauseBtn);
@@ -113,23 +115,26 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       screen.getByRole('button', { name: /Play product slide animation/i }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Slide 1 / 7')).toBeInTheDocument();
+    expect(screen.getByText('Slide 1 / 5')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Next product slide/i }));
-    expect(screen.getByText('Slide 2 / 7')).toBeInTheDocument();
+    expect(screen.getByText('Slide 2 / 5')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
     expect(
-      screen.getByRole('heading', { name: /Everyday Pantry Sets & Pickle Trios/i }),
+      screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /^Pickles$/i }));
     const main = screen.getByRole('main');
-    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+    const mangoTitleLink = within(main).getByRole('link', { name: 'Mango Pickle' });
+    expect(mangoTitleLink).toBeInTheDocument();
 
+    const mangoCard = mangoTitleLink.closest('article');
+    expect(mangoCard).not.toBeNull();
     const pickleCardVariants = within(main).getByRole('group', {
-      name: /Pack sizes for Traditional Mango Pickle/i,
+      name: /Pack sizes for Mango Pickle/i,
     });
     await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));
-    expect(within(main).getByText('₹360')).toBeInTheDocument();
+    expect(within(mangoCard as HTMLElement).getByText('₹360')).toBeInTheDocument();
   });
 });

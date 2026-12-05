@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FBF7EF"/>
+      <stop offset="100%" stop-color="#EDE2D0"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E120D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1E120D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bowl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C9805D"/>
+      <stop offset="100%" stop-color="#9A5337"/>
+    </linearGradient>
+    <linearGradient id="coco" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EFE7D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="385" cy="435" rx="225" ry="42" fill="url(#shadow)"/>
+  <ellipse cx="595" cy="420" rx="88" ry="22" fill="url(#shadow)"/>
+  <!-- Coconut half shell -->
+  <path d="M518 358 C518 415 660 415 660 358 Z" fill="#5A3825"/>
+  <ellipse cx="589" cy="358" rx="71" ry="22" fill="#8C6245"/>
+  <ellipse cx="589" cy="358" rx="60" ry="16" fill="#FFFFFF"/>
+  <ellipse cx="589" cy="358" rx="45" ry="10" fill="#F3ECE1"/>
+  <!-- Terracotta bowl -->
+  <path d="M195 292 C195 405 275 432 385 432 C495 432 575 405 575 292 Z" fill="url(#bowl)" stroke="#86452B" stroke-width="2"/>
+  <ellipse cx="385" cy="292" rx="190" ry="52" fill="#D59272" stroke="#86452B" stroke-width="2"/>
+  <ellipse cx="385" cy="292" rx="172" ry="44" fill="#EFE7DA"/>
+  <!-- Coconut powder mound -->
+  <path d="M222 296 Q385 162 548 296 Q385 340 222 296Z" fill="url(#coco)"/>
+  <circle cx="345" cy="252" r="2.5" fill="#D6CBB8"/>
+  <circle cx="405" cy="240" r="2.5" fill="#D6CBB8"/>
+  <circle cx="445" cy="272" r="2.5" fill="#D6CBB8"/>
+  <circle cx="315" cy="285" r="2.5" fill="#D6CBB8"/>
+</svg>

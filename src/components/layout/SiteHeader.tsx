@@ -55,7 +55,7 @@ export function SiteHeader() {
               value={searchValue}
               onChange={setSearchValue}
               onSubmit={handleSearch}
-              placeholder="Search Garam Masala, Turmeric, Mango Pickle..."
+              placeholder="Search Mirchi Powder, Dosa Batter, Chicken Pickle..."
             />
           </div>
 
@@ -122,7 +122,7 @@ export function SiteHeader() {
               </NavLink>
             </nav>
 
-            <span className={styles.stripTag}>26 Pantry Staples • INR Storefront</span>
+            <span className={styles.stripTag}>17 Kitchen Staples • INR Storefront</span>
           </div>
         </div>
 

@@ -64,32 +64,32 @@ const HERO_SLIDES: HeroSlide[] = [
       'Assorted Indian masalas, spices in brass bowls, and traditional glass pickle jars on cream linen',
   },
   {
-    id: 'combos',
-    eyebrow: 'Curated Kitchen Gift Boxes',
-    headline: 'Everyday Pantry Sets & Pickle Trios',
+    id: 'batters-pastes',
+    eyebrow: 'Fresh Kitchen Prep',
+    headline: 'Stone-Ground Batters & Ginger-Garlic Paste',
     description:
-      'Stock your spice rack with bundled everyday powders, regional blends, and tasting jars.',
-    primaryLabel: 'Explore Combo Packs',
-    primaryTo: '/category/combo-packs',
-    secondaryLabel: 'Browse Masalas',
-    secondaryTo: '/category/masalas',
+      'Skip daily grinding with crisp fermented Dosa Batter, fluffy Idli Batter, and smooth Ginger and Garlic Paste.',
+    primaryLabel: 'Shop Pastes & Batters',
+    primaryTo: '/category/batters-pastes',
+    secondaryLabel: 'Browse Pickles',
+    secondaryTo: '/category/pickles',
     image: '/images/hero/combo-offers.jpg',
     imageAlt:
-      'Curated kraft gift box with spice pouches, glass pickle jars, red chillies, and fresh curry leaves',
+      'Indian pantry jars, spices, dried red chillies, and fresh curry leaves arranged on cream linen',
   },
   {
     id: 'craft',
-    eyebrow: 'Whole Spices & Ground Blends',
-    headline: 'Aromatic Whole Spices for Every Tadka',
+    eyebrow: 'Spice Powders, Masalas & Podis',
+    headline: 'Vibrant Powders & Traditional Podis',
     description:
-      'From green cardamom pods and cinnamon quills to freshly ground turmeric and chilli.',
-    primaryLabel: 'Shop Whole Spices',
-    primaryTo: '/category/whole-spices',
+      'From Mirchi, Turmeric, and Coriander powders to Sambar, Rasam, Biryani Masala, and roasted Telugu podis.',
+    primaryLabel: 'Shop Masalas & Podis',
+    primaryTo: '/category/masalas',
     secondaryLabel: 'Shop Spice Powders',
     secondaryTo: '/category/spice-powders',
     image: '/images/hero/spice-craft.jpg',
     imageAlt:
-      'Stone mortar and pestle surrounded by cinnamon, star anise, cloves, cardamom, and peppercorns',
+      'Stone mortar and pestle surrounded by spices, cinnamon, cloves, cardamom, and curry leaves',
   },
 ];
 
@@ -175,7 +175,7 @@ export function HomePage() {
     safeGridPage * CARDS_PER_GRID_SLIDE + CARDS_PER_GRID_SLIDE,
   );
 
-  // Auto-slide product grid when viewing All 26 Products or multi-page category
+  // Auto-slide product grid when viewing All 17 Products or multi-page category
   useEffect(() => {
     if (
       totalGridPages <= 1 ||
@@ -463,8 +463,8 @@ export function HomePage() {
               <Sparkles size={20} />
             </span>
             <div>
-              <p className={styles.uspTitle}>5 Indian Pantry Categories</p>
-              <p className={styles.uspSub}>Masalas, powders, whole spices, pickles &amp; combos</p>
+              <p className={styles.uspTitle}>4 Kitchen Categories</p>
+              <p className={styles.uspSub}>Powders, Masalas &amp; Podis, Batters &amp; Pickles</p>
             </div>
           </div>
           <div className={styles.uspItem}>
@@ -505,11 +505,11 @@ export function HomePage() {
                 Shop by Category
               </h2>
               <p className="section-subtitle">
-                Explore authentic blends, everyday powders, whole aromatics, and traditional pickles.
+                Explore authentic spice powders, traditional podis, fresh batters, pastes, and pickles.
               </p>
             </div>
             <Button to="/shop" variant="ghost">
-              View All 26 Products <ArrowRight size={16} aria-hidden="true" />
+              View All 17 Products <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
 
@@ -534,7 +534,7 @@ export function HomePage() {
                 Explore All Products &amp; Bestsellers
               </h2>
               <p className="section-subtitle">
-                Slide through all 26 products or filter by category and switch pack sizes directly on any card.
+                Slide through all 17 products or filter by category and switch pack sizes directly on any card.
               </p>
             </div>
             <Button
@@ -561,7 +561,7 @@ export function HomePage() {
                 className={`${styles.tabBtn} ${activeTab === 'all-sliding' ? styles.tabActive : ''}`}
                 onClick={() => handleTabChange('all-sliding')}
               >
-                All 26 Products
+                All 17 Products
               </button>
               <button
                 type="button"
@@ -646,14 +646,14 @@ export function HomePage() {
           <div className="section-header">
             <div>
               <h2 id="offers-heading" className="section-title">
-                Curated Pantry Combos &amp; Offers
+                Signature Podis, Masalas &amp; Pickles
               </h2>
               <p className="section-subtitle">
-                Save on bundled kitchen essentials and gift-ready glass jar pickle trios.
+                Explore homestyle Telugu podis, everyday spice blends, and vegetarian &amp; chicken pickles.
               </p>
             </div>
-            <Button to="/category/combo-packs" variant="ghost">
-              Shop Combo Packs <ArrowRight size={16} aria-hidden="true" />
+            <Button to="/shop" variant="ghost">
+              Shop Full Range <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
 
@@ -669,8 +669,8 @@ export function HomePage() {
               </div>
               <div className={styles.promoMedia}>
                 <img
-                  src="/images/products/everyday-kitchen-masala-set.jpg"
-                  alt="Four kraft pouches and four glass jars in an Everyday Kitchen Masala Set tray"
+                  src="/images/products/pappula-talimpu-powder.jpg"
+                  alt="Pappula Talimpu Powder and roasted spice blends in terracotta bowl"
                   loading="lazy"
                   width={480}
                   height={360}
@@ -690,7 +690,7 @@ export function HomePage() {
               <div className={styles.promoMedia}>
                 <img
                   src="/images/products/mango-pickle.jpg"
-                  alt="Traditional Avakaya Mango Pickle in a glass jar with serving dish"
+                  alt="Traditional Mango Pickle in a glass jar with serving dish"
                   loading="lazy"
                   width={480}
                   height={360}
@@ -707,14 +707,14 @@ export function HomePage() {
             <div className="section-header">
               <div>
                 <h2 id="featured-heading" className="section-title">
-                  More Chef &amp; Regional Picks
+                  More Kitchen Essentials
                 </h2>
                 <p className="section-subtitle">
-                  Explore sambar powder, green cardamom pods, and multi-jar regional boxes.
+                  Explore Coriander Powder, Rasam Powder, Idli Batter, and Tomato Pickle.
                 </p>
               </div>
               <Button to="/shop" variant="ghost">
-                View All 26 Items <ArrowRight size={16} aria-hidden="true" />
+                View All 17 Items <ArrowRight size={16} aria-hidden="true" />
               </Button>
             </div>
             <ProductGrid products={featuredPicks} />

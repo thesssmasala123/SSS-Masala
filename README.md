@@ -44,7 +44,7 @@ npm run preview
 ## Project Structure & Key Files
 
 - **Brand & Store Config:** [src/config/site.ts](src/config/site.ts) — change brand name, demo contact details, and shipping threshold in one place.
-- **Catalogue Data:** [src/data/categories.json](src/data/categories.json) (5 categories) and [src/data/products.json](src/data/products.json) (26 products).
+- **Catalogue Data:** [src/data/categories.json](src/data/categories.json) (4 categories) and [src/data/products.json](src/data/products.json) (17 products: Spice Powders, Masalas & Podis, Pastes & Batters, and Pickles).
 - **Editorial & Policy Templates:** [src/data/content.ts](src/data/content.ts).
 - **Service Boundaries:** `src/services/` (`catalogueService.ts`, `cartStorage.ts`, `wishlistStorage.ts`, `checkoutService.ts`, `analyticsService.ts`).
 - **Asset Licensing & Notes:** [ASSETS.md](ASSETS.md).

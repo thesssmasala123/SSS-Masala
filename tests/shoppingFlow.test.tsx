@@ -13,14 +13,16 @@ function renderAt(initialRoute: string) {
 }
 
 describe('Storefront End-to-End Shopping Flow', () => {
-  it('renders home page hero copy, 5 categories, and allows navigation to shop', async () => {
+  it('renders home page hero copy, 4 categories, and allows navigation to shop', async () => {
     const user = userEvent.setup();
     renderAt('/');
 
     expect(
       screen.getByRole('heading', { name: /Bring Home the Taste of Tradition/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Masalas collection/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Spice Powders collection/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Masalas & Podis collection/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pastes & Batters collection/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Pickles collection/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Shop All Products/i }));
@@ -37,14 +39,14 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByText(/No matching products found/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Clear All Filters & Search/i }));
-    expect(screen.getByText(/Showing 12 of 26 products/i)).toBeInTheDocument();
+    expect(screen.getByText(/Showing 12 of 17 products/i)).toBeInTheDocument();
   });
 
   it('supports adding, updating, persisting, and removing cart items', async () => {
     const user = userEvent.setup();
-    renderAt('/product/garam-masala');
+    renderAt('/product/mirchi-powder');
 
-    expect(screen.getByRole('heading', { name: /Garam Masala/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Mirchi Powder/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
 
     const toast = screen.getByRole('status');
@@ -52,15 +54,15 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByRole('heading', { name: /Shopping Cart \(1\)/i })).toBeInTheDocument();
 
     const increaseBtn = screen.getByRole('button', {
-      name: /Increase quantity of Garam Masala/i,
+      name: /Increase quantity of Mirchi Powder/i,
     });
     await user.click(increaseBtn);
     expect(screen.getByRole('heading', { name: /Shopping Cart \(2\)/i })).toBeInTheDocument();
-    expect(screen.getAllByText('₹290').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('₹339')).toBeInTheDocument();
+    expect(screen.getAllByText('₹300').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('₹349')).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: /Remove Garam Masala .* from cart/i }),
+      screen.getByRole('button', { name: /Remove Mirchi Powder .* from cart/i }),
     );
     expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
   });
@@ -73,7 +75,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
 
   it('toggles wishlist items and filters by wishlist on Shop page', async () => {
     const user = userEvent.setup();
-    renderAt('/product/mango-pickle');
+    renderAt('/product/dosa-batter');
 
     const saveBtn = screen.getByRole('button', { name: /^Save$/i });
     await user.click(saveBtn);
@@ -82,12 +84,12 @@ describe('Storefront End-to-End Shopping Flow', () => {
     await user.click(screen.getByRole('link', { name: /Saved wishlist \(1 items\)/i }));
     const main = screen.getByRole('main');
     expect(within(main).getByRole('heading', { name: /Saved Wishlist Items/i })).toBeInTheDocument();
-    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Dosa Batter' })).toBeInTheDocument();
   });
 
   it('blocks invalid demo checkout, omits payment fields, and confirms demo order cleanly', async () => {
     const user = userEvent.setup();
-    renderAt('/product/mango-pickle');
+    renderAt('/product/chicken-pickle');
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
     const toast = screen.getByRole('status');
@@ -118,6 +120,6 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByText(/DEMO-SSS-/i)).toBeInTheDocument();
 
     const main = screen.getByRole('main');
-    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+    expect(within(main).getByText(/Chicken Pickle/i)).toBeInTheDocument();
   });
 });

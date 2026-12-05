@@ -9,38 +9,48 @@ import {
 } from '../src/services/catalogueService';
 
 describe('catalogueService', () => {
-  it('exposes all 5 categories and 26 sample products from PRD Section 9', () => {
-    expect(getAllCategories()).toHaveLength(5);
-    expect(getAllProducts()).toHaveLength(26);
-    expect(getCategoryBySlug('masalas')?.name).toBe('Masalas');
+  it('exposes all 4 categories and all 17 user products', () => {
+    expect(getAllCategories()).toHaveLength(4);
+    expect(getAllProducts()).toHaveLength(17);
+    expect(getCategoryBySlug('spice-powders')?.name).toBe('Spice Powders');
+    expect(getCategoryBySlug('masalas')?.name).toBe('Masalas & Podis');
+    expect(getCategoryBySlug('batters-pastes')?.name).toBe('Pastes & Batters');
     expect(getCategoryBySlug('pickles')?.name).toBe('Pickles');
     expect(getCategoryBySlug('unknown')).toBeUndefined();
   });
 
-  it('finds products by search term across name, category, and ingredients', () => {
-    const mangoResults = queryProducts({ query: 'mango pickle' });
-    expect(mangoResults.some((p) => p.slug === 'mango-pickle')).toBe(true);
-
-    const cardResults = queryProducts({ query: 'cardamom' });
-    expect(cardResults.some((p) => p.slug === 'green-cardamom')).toBe(true);
-    expect(cardResults.some((p) => p.slug === 'garam-masala')).toBe(true);
-
+  it('finds products by search term across name, category, tags, and ingredients', () => {
+    expect(queryProducts({ query: 'mango pickle' }).some((p) => p.slug === 'mango-pickle')).toBe(
+      true,
+    );
+    expect(
+      queryProducts({ query: 'ground nut' }).some((p) => p.slug === 'groundnut-seeds-powder'),
+    ).toBe(true);
+    expect(
+      queryProducts({ query: 'pappula' }).some((p) => p.slug === 'pappula-talimpu-powder'),
+    ).toBe(true);
+    expect(
+      queryProducts({ query: 'chicken pickle' }).some((p) => p.slug === 'chicken-pickle'),
+    ).toBe(true);
     expect(queryProducts({ query: 'nonexistent-spice-xyz' })).toHaveLength(0);
   });
 
   it('filters by category and price range accurately', () => {
-    const budgetSpices = queryProducts({
-      category: 'whole-spices',
+    const battersAndPastes = queryProducts({
+      category: 'batters-pastes',
       priceRange: 'under-150',
     });
-    expect(budgetSpices.length).toBeGreaterThan(0);
-    expect(budgetSpices.every((p) => p.categorySlug === 'whole-spices' && p.price < 150)).toBe(true);
+    expect(battersAndPastes).toHaveLength(3);
+    expect(
+      battersAndPastes.every((p) => p.categorySlug === 'batters-pastes' && p.price < 150),
+    ).toBe(true);
 
-    const premiumCombos = queryProducts({
-      category: 'combo-packs',
+    const chickenPickle = queryProducts({
+      category: 'pickles',
       priceRange: 'above-300',
     });
-    expect(premiumCombos).toHaveLength(3);
+    expect(chickenPickle).toHaveLength(1);
+    expect(chickenPickle[0].slug).toBe('chicken-pickle');
   });
 
   it('sorts products by price low-to-high and high-to-low', () => {
@@ -56,13 +66,13 @@ describe('catalogueService', () => {
   });
 
   it('looks up individual product slugs and returns related items excluding current item', () => {
-    const mango = getProductBySlug('mango-pickle');
-    expect(mango).toBeDefined();
-    if (!mango) return;
+    const chicken = getProductBySlug('chicken-pickle');
+    expect(chicken).toBeDefined();
+    if (!chicken) return;
 
-    const related = getRelatedProducts(mango, 4);
+    const related = getRelatedProducts(chicken, 4);
     expect(related).toHaveLength(4);
-    expect(related.every((item) => item.id !== mango.id)).toBe(true);
+    expect(related.every((item) => item.id !== chicken.id)).toBe(true);
     expect(getProductBySlug('missing-slug')).toBeUndefined();
   });
 });

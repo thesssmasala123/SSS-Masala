@@ -83,7 +83,7 @@ export function AboutPage() {
           ))}
         </div>
 
-        <h2>Explore Our Five Core Categories</h2>
+        <h2>Explore Our Four Core Categories</h2>
         <ul style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-3)' }}>
           {categories.map((cat) => (
             <li

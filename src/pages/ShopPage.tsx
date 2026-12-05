@@ -79,7 +79,7 @@ export function ShopPage() {
           {onlySaved ? 'Saved Wishlist Items' : 'Shop All Products'}
         </h1>
         <p className={styles.subtitle}>
-          Explore all 26 sample pantry products across Masalas, Spice Powders, Whole Spices, Pickles, and Combo Packs.
+          Explore all 17 kitchen staples across Spice Powders, Masalas &amp; Podis, Pastes &amp; Batters, and Pickles.
         </p>
       </div>
 
