@@ -54,7 +54,7 @@ export function CartPage() {
         <EmptyState
           icon={<ShoppingBag size={28} />}
           title="Your cart is currently empty"
-          description="Browse our sample masalas, spice powders, whole spices, pickles, and combo bundles to add items."
+          description="Browse our spice powders, masalas & podis, fresh batters, and pickles to add items."
           actions={
             <>
               <Button to="/shop">Shop All Products</Button>
@@ -67,7 +67,7 @@ export function CartPage() {
       ) : (
         <div className={styles.layout}>
           <div className={styles.list}>
-            <InlineMessage tone="info" title="Sample Cart Preview">
+            <InlineMessage tone="info" title="Your Cart Summary">
               {SITE_CONFIG.demoNoticeShort} Cart items stay saved in your browser while you browse.
             </InlineMessage>
 

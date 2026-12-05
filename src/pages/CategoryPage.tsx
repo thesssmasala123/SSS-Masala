@@ -2,7 +2,7 @@ import { PackageX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
-import { ActiveCartBanner } from '../components/store/ActiveCartBanner';
+import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
@@ -63,7 +63,8 @@ export function CategoryPage() {
   }
 
   return (
-    <div className="container section">
+    <>
+      <div className="container section">
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },
@@ -111,8 +112,6 @@ export function CategoryPage() {
         <SortControl value={sort} onChange={setSort} />
       </div>
 
-      <ActiveCartBanner />
-
       {products.length === 0 ? (
         <EmptyState
           icon={<PackageX size={28} />}
@@ -124,5 +123,7 @@ export function CategoryPage() {
         <ProductGrid products={products} />
       )}
     </div>
+      <PageCartSection />
+    </>
   );
 }

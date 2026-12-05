@@ -134,15 +134,16 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));
     expect(within(mangoCard as HTMLElement).getByText('₹360')).toBeInTheDocument();
 
-    // Adding from ProductCard switches to inline stepper and displays ActiveCartBanner
+    // Adding from ProductCard switches to inline stepper and populates the PageCartSection below
     await user.click(
       within(mangoCard as HTMLElement).getByRole('button', { name: /Add Mango Pickle to cart/i }),
     );
-    expect(
-      within(mangoCard as HTMLElement).getByRole('button', { name: /View Cart/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/1 item in Cart/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /See Added Items/i }));
+    const viewCartBtn = within(mangoCard as HTMLElement).getByRole('button', {
+      name: /View Cart/i,
+    });
+    expect(viewCartBtn).toBeInTheDocument();
+    expect(within(main).getByRole('heading', { name: /Your Cart \(1\)/i })).toBeInTheDocument();
+    await user.click(viewCartBtn);
     expect(screen.getByRole('dialog', { name: /Shopping cart drawer/i })).toBeInTheDocument();
   });
 });

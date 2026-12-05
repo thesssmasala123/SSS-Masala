@@ -2,8 +2,8 @@ import { SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
-import { ActiveCartBanner } from '../components/store/ActiveCartBanner';
 import { FilterDrawer } from '../components/store/FilterDrawer';
+import { PageCartSection } from '../components/store/PageCartSection';
 import { FilterSidebar } from '../components/store/FilterSidebar';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { SearchBar } from '../components/store/SearchBar';
@@ -73,7 +73,8 @@ export function ShopPage() {
   const activeCategoryInfo = category !== 'all' ? getCategoryBySlug(category) : undefined;
 
   return (
-    <div className="container section">
+    <>
+      <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shop' }]} />
 
       <div className={styles.header}>
@@ -173,8 +174,6 @@ export function ShopPage() {
             </div>
           </div>
 
-          <ActiveCartBanner />
-
           {products.length === 0 ? (
             <EmptyState
               icon={<SearchX size={28} />}
@@ -220,5 +219,7 @@ export function ShopPage() {
         onReset={resetAllFilters}
       />
     </div>
+      <PageCartSection />
+    </>
   );
 }
