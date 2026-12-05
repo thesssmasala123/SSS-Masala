@@ -1,4 +1,5 @@
 import { Heart, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
@@ -12,15 +13,26 @@ export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const { showToast } = useToast();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+
   const saved = isWishlisted(product.id);
+  const activeVariant = product.variants?.[selectedVariantIdx];
+  const currentPrice = activeVariant?.price ?? product.price;
+  const currentMrp = activeVariant?.mrp ?? product.mrp;
+  const currentPack = activeVariant?.label ?? product.packSize;
+
+  const discountPct =
+    currentMrp && currentMrp > currentPrice
+      ? Math.round(((currentMrp - currentPrice) / currentMrp) * 100)
+      : 0;
 
   const handleAdd = () => {
     addItem(product, {
-      variantLabel: product.packSize,
-      unitPrice: product.price,
+      variantLabel: currentPack,
+      unitPrice: currentPrice,
       quantity: 1,
     });
-    showToast(`Added ${product.name} (${product.packSize}) to cart`, {
+    showToast(`Added ${product.name} (${currentPack}) to cart`, {
       actionLabel: 'View Cart',
       actionTo: '/cart',
     });
@@ -42,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link to={`/product/${product.slug}`} aria-label={`View ${product.name}`}>
           <img
             src={product.image}
-            alt={`${product.name} — ${product.packSize}`}
+            alt={`${product.name} — ${currentPack}`}
             className={styles.img}
             loading="lazy"
             width={400}
@@ -50,9 +62,17 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </Link>
 
-        {product.stockStatus === 'sample_limited' && (
-          <span className={styles.badge}>Sample Limited</span>
-        )}
+        <div className={styles.badgeStack}>
+          {discountPct > 0 && (
+            <span className={styles.discountBadge}>{discountPct}% OFF</span>
+          )}
+          {product.bestSeller && (
+            <span className={styles.bestsellerBadge}>Best Seller</span>
+          )}
+          {product.stockStatus === 'sample_limited' && (
+            <span className={styles.limitedBadge}>Sample Limited</span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -66,10 +86,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.metaRow}>
-          <span>{product.category}</span>
-          <span className={styles.packSize}>{product.packSize}</span>
-        </div>
+        <span className={styles.categoryLabel}>{product.category}</span>
 
         <Link to={`/product/${product.slug}`} className={styles.titleLink}>
           {product.name}
@@ -77,17 +94,44 @@ export function ProductCard({ product }: { product: Product }) {
 
         <p className={styles.desc}>{product.description}</p>
 
+        {product.variants && product.variants.length > 0 ? (
+          <div className={styles.variantRow} role="group" aria-label={`Pack sizes for ${product.name}`}>
+            {product.variants.map((variant, idx) => (
+              <button
+                key={variant.label}
+                type="button"
+                className={`${styles.variantPill} ${
+                  idx === selectedVariantIdx ? styles.variantPillActive : ''
+                }`}
+                onClick={() => setSelectedVariantIdx(idx)}
+                aria-pressed={idx === selectedVariantIdx}
+              >
+                {variant.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className={styles.packOnly}>{currentPack}</span>
+        )}
+
         <div className={styles.footer}>
-          <div className={styles.priceWrap}>
-            <span className={`${styles.price} tabular-nums`}>{formatINR(product.price)}</span>
-            {product.mrp && product.mrp > product.price && (
-              <span className={`${styles.mrp} tabular-nums`}>{formatINR(product.mrp)}</span>
+          <div className={styles.priceRow}>
+            <div className={styles.priceWrap}>
+              <span className={`${styles.price} tabular-nums`}>{formatINR(currentPrice)}</span>
+              {currentMrp && currentMrp > currentPrice && (
+                <span className={`${styles.mrp} tabular-nums`}>{formatINR(currentMrp)}</span>
+              )}
+            </div>
+            {currentMrp && currentMrp > currentPrice && (
+              <span className={styles.saveText}>
+                Save {formatINR(currentMrp - currentPrice)}
+              </span>
             )}
           </div>
 
-          <Button size="sm" onClick={handleAdd} aria-label={`Add ${product.name} to cart`}>
+          <Button size="sm" fullWidth onClick={handleAdd} aria-label={`Add ${product.name} to cart`}>
             <ShoppingBag size={15} aria-hidden="true" />
-            Add
+            Add to Cart
           </Button>
         </div>
       </div>

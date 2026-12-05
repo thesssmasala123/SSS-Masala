@@ -98,4 +98,24 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     await user.click(pickleBtn);
     expect(pickleBtn).toHaveAttribute('aria-expanded', 'true');
   });
+
+  it('cycles hero slides, switches home quick-shop tabs, and changes ProductCard pack variant', async () => {
+    const user = userEvent.setup();
+    renderRoute('/');
+
+    await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
+    expect(
+      screen.getByRole('heading', { name: /Everyday Pantry Sets & Pickle Trios/i }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /^Pickles$/i }));
+    const main = screen.getByRole('main');
+    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+
+    const pickleCardVariants = within(main).getByRole('group', {
+      name: /Pack sizes for Traditional Mango Pickle/i,
+    });
+    await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));
+    expect(within(main).getByText('₹360')).toBeInTheDocument();
+  });
 });

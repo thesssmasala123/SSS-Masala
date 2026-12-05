@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { trackEvent } from '../../services/analyticsService';
 import { getCategoryProductCount } from '../../services/catalogueService';
@@ -22,10 +23,13 @@ export function CategoryCard({ category }: { category: CategoryInfo }) {
           width={400}
           height={300}
         />
+        <span className={styles.countPill}>{count} items</span>
       </div>
       <div className={styles.body}>
         <h3 className={styles.name}>{category.name}</h3>
-        <p className={styles.meta}>{count} sample items</p>
+        <span className={styles.arrow} aria-hidden="true">
+          <ArrowRight size={15} />
+        </span>
       </div>
     </Link>
   );

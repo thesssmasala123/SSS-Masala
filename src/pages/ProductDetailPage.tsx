@@ -169,7 +169,21 @@ export function ProductDetailPage() {
           <div className={styles.priceRow}>
             <span className={`${styles.price} tabular-nums`}>{formatINR(currentPrice)}</span>
             {currentMrp && currentMrp > currentPrice && (
-              <span className={`${styles.mrp} tabular-nums`}>{formatINR(currentMrp)}</span>
+              <>
+                <span className={`${styles.mrp} tabular-nums`}>{formatINR(currentMrp)}</span>
+                <span
+                  style={{
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--color-secondary-bg)',
+                    color: 'var(--color-secondary)',
+                  }}
+                >
+                  Save {Math.round(((currentMrp - currentPrice) / currentMrp) * 100)}%
+                </span>
+              </>
             )}
             <span className={styles.packLabel}>• {currentPack}</span>
           </div>

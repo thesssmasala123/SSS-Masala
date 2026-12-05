@@ -1,25 +1,29 @@
 :root {
-  /* Palette — Contemporary Indian Pantry (WCAG 2.2 AA checked) */
-  --color-primary: #a63426;
-  --color-primary-hover: #88271b;
-  --color-primary-tint: #f9ecea;
+  /* Luxury Indian D2C Spice & Pantry Theme (WCAG 2.2 AA checked) */
+  --color-primary: #b22e22;
+  --color-primary-hover: #8f2218;
+  --color-primary-tint: #faecea;
 
-  --color-accent-gold: #d98e16;
-  --color-accent-gold-dark: #8c5605;
-  --color-accent-gold-bg: #fdf4e3;
+  --color-accent-gold: #df9017;
+  --color-accent-gold-bright: #f4b740;
+  --color-accent-gold-dark: #7d4a02;
+  --color-accent-gold-bg: #fef5e4;
 
-  --color-secondary: #2b613e;
-  --color-secondary-hover: #214c30;
-  --color-secondary-bg: #edf5ef;
+  --color-secondary: #235d3a;
+  --color-secondary-hover: #1a472c;
+  --color-secondary-bg: #eaf4ee;
 
-  --color-bg: #faf6f0;
+  --color-espresso: #1e120d;
+  --color-espresso-soft: #2e1d16;
+
+  --color-bg: #fbf8f3;
   --color-surface: #ffffff;
-  --color-surface-alt: #f2eae0;
-  --color-border: #e2d7c8;
-  --color-border-strong: #c8b8a4;
+  --color-surface-alt: #f3ece2;
+  --color-border: #e7ddd0;
+  --color-border-strong: #cdbea9;
 
-  --color-text: #1f1b16;
-  --color-text-muted: #595147;
+  --color-text: #1c1512;
+  --color-text-muted: #5d534b;
   --color-text-inverse: #ffffff;
 
   --color-error: #b42318;
@@ -29,7 +33,7 @@
   --color-warning: #7a4b04;
   --color-warning-bg: #fef7e6;
 
-  /* Typography (max 2 font families per PRD Section 7) */
+  /* Typography (2 font families) */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
@@ -40,8 +44,8 @@
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-3xl: clamp(1.75rem, 2.5vw, 2.25rem);
-  --text-4xl: clamp(2.125rem, 4vw, 3.25rem);
+  --text-3xl: clamp(1.65rem, 2.5vw, 2.15rem);
+  --text-4xl: clamp(2rem, 3.8vw, 3.15rem);
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -56,17 +60,17 @@
   --space-16: 4rem;
 
   /* Layout & Radii */
-  --container-max: 1240px;
+  --container-max: 1280px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
   --radius-pill: 9999px;
 
   /* Elevation */
-  --shadow-sm: 0 1px 3px rgba(31, 27, 22, 0.06), 0 1px 2px rgba(31, 27, 22, 0.04);
-  --shadow-md: 0 6px 20px rgba(31, 27, 22, 0.08);
-  --shadow-lg: 0 16px 36px rgba(31, 27, 22, 0.14);
+  --shadow-sm: 0 1px 3px rgba(30, 18, 13, 0.06), 0 1px 2px rgba(30, 18, 13, 0.04);
+  --shadow-md: 0 8px 24px rgba(30, 18, 13, 0.08);
+  --shadow-lg: 0 18px 40px rgba(30, 18, 13, 0.14);
 
   /* Z-index layers */
   --z-header: 30;

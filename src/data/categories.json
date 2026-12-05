@@ -4,7 +4,7 @@
     "name": "Masalas",
     "shortDescription": "Balanced regional and everyday spice blends for curries, rice, and tiffins.",
     "intro": "Aromatic roasted spice blends crafted in classic Indian proportions for everyday sabzis, biryanis, sambar, and street-style tiffin dishes. Sample recipes and pack details shown below for demonstration.",
-    "image": "/images/categories/masalas.jpg",
+    "image": "/images/products/garam-masala.jpg",
     "filterLabel": "Blend style",
     "subcategories": [
       "Everyday Blends",
@@ -18,7 +18,7 @@
     "name": "Spice Powders",
     "shortDescription": "Single-origin ground powders for colour, warmth, and daily cooking.",
     "intro": "Essential single-spice ground powders including turmeric, red chilli, coriander, roasted cumin, and black pepper to build the base of every Indian tadka and gravy.",
-    "image": "/images/categories/spice-powders.jpg",
+    "image": "/images/products/andhra-chilli-powder.jpg",
     "filterLabel": "Powder type",
     "subcategories": [
       "Root Powders",
@@ -46,7 +46,7 @@
     "name": "Pickles",
     "shortDescription": "Tangy, spiced traditional Indian pickles packed in sealed jars.",
     "intro": "Bold regional pickles spanning raw mango, lemon, gongura, tomato, roasted garlic, and mixed vegetables—paired cleanly with steamed rice, rotis, parathas, and curd rice.",
-    "image": "/images/categories/pickles.jpg",
+    "image": "/images/products/mango-pickle.jpg",
     "filterLabel": "Flavour & main ingredient",
     "subcategories": [
       "Mango & Raw Fruit",
@@ -62,7 +62,7 @@
     "name": "Combo Packs",
     "shortDescription": "Curated pantry bundles and tasting packs for home kitchens and gifting.",
     "intro": "Thoughtfully grouped pantry sets combining everyday masalas, South Indian staples, or pickle tasting jars—ideal for stocking a new kitchen or gifting food lovers.",
-    "image": "/images/categories/combo-packs.jpg",
+    "image": "/images/products/everyday-kitchen-masala-set.jpg",
     "filterLabel": "Bundle type",
     "subcategories": [
       "Kitchen Starter",

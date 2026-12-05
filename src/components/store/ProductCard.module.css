@@ -7,12 +7,13 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
 }
 
 .card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
 }
 
 .mediaLink {
@@ -27,11 +28,50 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 320ms ease;
+  transition: transform 360ms ease;
 }
 
 .card:hover .img {
-  transform: scale(1.03);
+  transform: scale(1.04);
+}
+
+.badgeStack {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.discountBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary);
+  color: var(--color-text-inverse);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bestsellerBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-gold-bg);
+  color: var(--color-accent-gold-dark);
+  border: 1px solid #f0d49a;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.limitedBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-espresso);
+  color: #ffd98a;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .wishlistBtn {
@@ -47,11 +87,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   transition: color var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
 }
 
 .wishlistBtn:hover {
-  transform: scale(1.06);
+  transform: scale(1.08);
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
@@ -59,19 +100,6 @@
 .wishlisted {
   color: var(--color-primary);
   border-color: var(--color-primary);
-}
-
-.badge {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-gold-bg);
-  color: var(--color-accent-gold-dark);
-  border: 1px solid #f0d49a;
-  font-size: 0.72rem;
-  font-weight: 700;
 }
 
 .body {
@@ -82,21 +110,12 @@
   gap: var(--space-2);
 }
 
-.metaRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-weight: 600;
-}
-
-.packSize {
-  background: var(--color-surface-alt);
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
+.categoryLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
 }
 
 .titleLink {
@@ -112,12 +131,47 @@
 }
 
 .desc {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.45;
+}
+
+.variantRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-1);
+}
+
+.variantPill {
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.variantPillActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.packOnly {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .footer {
@@ -125,9 +179,15 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-3);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .priceWrap {
@@ -137,7 +197,7 @@
 }
 
 .price {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--color-text);
 }
@@ -146,4 +206,10 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   text-decoration: line-through;
+}
+
+.saveText {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-secondary);
 }
