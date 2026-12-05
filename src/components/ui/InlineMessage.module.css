@@ -1,0 +1,48 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: var(--text-sm);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.info {
+  background-color: var(--color-info-bg);
+  border-color: #c2dcf2;
+  color: var(--color-info);
+}
+
+.warning {
+  background-color: var(--color-warning-bg);
+  border-color: #f2cf88;
+  color: var(--color-warning);
+}
+
+.success {
+  background-color: var(--color-secondary-bg);
+  border-color: #b7dec3;
+  color: var(--color-secondary);
+}
+
+.error {
+  background-color: var(--color-error-bg);
+  border-color: #f3c4be;
+  color: var(--color-error);
+}

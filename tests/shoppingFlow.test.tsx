@@ -1,0 +1,123 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import App from '../src/App';
+
+function renderAt(initialRoute: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialRoute]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+describe('Storefront End-to-End Shopping Flow', () => {
+  it('renders home page hero copy, 5 categories, and allows navigation to shop', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+
+    expect(
+      screen.getByRole('heading', { name: /Bring Home the Taste of Tradition/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Masalas collection/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pickles collection/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Shop All Products/i }));
+    expect(screen.getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
+  });
+
+  it('supports live search and empty-state reset on Shop page', async () => {
+    const user = userEvent.setup();
+    renderAt('/shop');
+
+    const main = screen.getByRole('main');
+    const searchInput = within(main).getByLabelText(/Search products/i);
+    await user.type(searchInput, 'unmatched-spice-xyz');
+    expect(screen.getByText(/No matching products found/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Clear All Filters & Search/i }));
+    expect(screen.getByText(/Showing 12 of 26 products/i)).toBeInTheDocument();
+  });
+
+  it('supports adding, updating, persisting, and removing cart items', async () => {
+    const user = userEvent.setup();
+    renderAt('/product/garam-masala');
+
+    expect(screen.getByRole('heading', { name: /Garam Masala/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+
+    const toast = screen.getByRole('status');
+    await user.click(within(toast).getByRole('link', { name: /View Cart/i }));
+    expect(screen.getByRole('heading', { name: /Shopping Cart \(1\)/i })).toBeInTheDocument();
+
+    const increaseBtn = screen.getByRole('button', {
+      name: /Increase quantity of Garam Masala/i,
+    });
+    await user.click(increaseBtn);
+    expect(screen.getByRole('heading', { name: /Shopping Cart \(2\)/i })).toBeInTheDocument();
+    expect(screen.getAllByText('₹290').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('₹339')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: /Remove Garam Masala .* from cart/i }),
+    );
+    expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
+  });
+
+  it('recovers gracefully from corrupted localStorage cart data', () => {
+    window.localStorage.setItem('sss_masala_demo_cart_v1', '{invalid-json');
+    renderAt('/cart');
+    expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
+  });
+
+  it('toggles wishlist items and filters by wishlist on Shop page', async () => {
+    const user = userEvent.setup();
+    renderAt('/product/mango-pickle');
+
+    const saveBtn = screen.getByRole('button', { name: /^Save$/i });
+    await user.click(saveBtn);
+    expect(screen.getByRole('button', { name: /^Saved$/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /Saved wishlist \(1 items\)/i }));
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { name: /Saved Wishlist Items/i })).toBeInTheDocument();
+    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+  });
+
+  it('blocks invalid demo checkout, omits payment fields, and confirms demo order cleanly', async () => {
+    const user = userEvent.setup();
+    renderAt('/product/mango-pickle');
+
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    const toast = screen.getByRole('status');
+    await user.click(within(toast).getByRole('link', { name: /View Cart/i }));
+    await user.click(screen.getByRole('link', { name: /Proceed to Demo Checkout/i }));
+
+    expect(
+      screen.getByText(/Demonstration Only — No Real Order or Payment/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText(/card|cvv|upi/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Place Demo Order/i }));
+    expect(screen.getByText(/Please check highlighted fields/i)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Full Name/i), 'Kavya Reddy');
+    await user.type(screen.getByLabelText(/Email Address/i), 'kavya@example.com');
+    await user.type(screen.getByLabelText(/Street Address/i), '42 Banjara Hills');
+    await user.type(screen.getByLabelText(/City/i), 'Hyderabad');
+    await user.selectOptions(screen.getByLabelText(/State/i), 'Telangana');
+    await user.type(screen.getByLabelText(/PIN Code/i), '500034');
+
+    await user.click(screen.getByRole('button', { name: /Place Demo Order/i }));
+
+    expect(
+      screen.getByText(/Demo Confirmation — No Real Order Placed/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Thank you, Kavya Reddy/i })).toBeInTheDocument();
+    expect(screen.getByText(/DEMO-SSS-/i)).toBeInTheDocument();
+
+    const main = screen.getByRole('main');
+    expect(within(main).getByText(/Traditional Mango Pickle/i)).toBeInTheDocument();
+  });
+});

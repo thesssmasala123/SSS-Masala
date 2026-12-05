@@ -1,0 +1,13 @@
+.bar {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--text-xs);
+  text-align: center;
+  padding: var(--space-2) var(--space-4);
+  line-height: 1.4;
+}
+
+.highlight {
+  color: #ffd17a;
+  font-weight: 700;
+}

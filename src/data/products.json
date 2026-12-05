@@ -1,0 +1,832 @@
+[
+  {
+    "id": "MAS-001",
+    "slug": "garam-masala",
+    "name": "Garam Masala",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "Everyday Blends",
+    "description": "Warm, fragrant finishing spice blend crafted to bring depth to everyday dals, sabzis, and rich gravies.",
+    "ingredients": [
+      "Coriander seeds",
+      "Cumin seeds",
+      "Black peppercorns",
+      "Cinnamon",
+      "Green cardamom",
+      "Cloves",
+      "Bay leaf",
+      "Nutmeg (sample recipe list — verify before launch)"
+    ],
+    "allergenNote": "Packed in a facility that handles mustard and sesame seeds (sample note).",
+    "price": 145,
+    "mrp": 165,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 145, "mrp": 165 },
+      { "label": "250 g", "price": 320, "mrp": 360 }
+    ],
+    "image": "/images/products/garam-masala.jpg",
+    "gallery": [
+      "/images/products/garam-masala.jpg",
+      "/images/categories/masalas.jpg",
+      "/images/hero/spice-craft.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in an airtight container in a cool, dry place away from direct sunlight and moisture.",
+    "tags": ["aromatic", "everyday", "vegetarian", "warming"]
+  },
+  {
+    "id": "MAS-002",
+    "slug": "chicken-masala",
+    "name": "Chicken Masala",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "Meat & Biryani",
+    "description": "Balanced spice blend tailored for home-style chicken curries, pan roasts, and masala gravies. Contains plant spices only.",
+    "ingredients": [
+      "Coriander seeds",
+      "Red chillies",
+      "Cumin",
+      "Turmeric",
+      "Black pepper",
+      "Fenugreek leaves",
+      "Fennel",
+      "Cloves (sample recipe list — verify before launch)"
+    ],
+    "allergenNote": "Verify trace allergen handling against production facility specs.",
+    "price": 135,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 135 },
+      { "label": "250 g", "price": 295 }
+    ],
+    "image": "/images/products/chicken-masala.jpg",
+    "gallery": [
+      "/images/products/chicken-masala.jpg",
+      "/images/categories/masalas.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Reseal pouch tightly after use; keep in a cool, dry pantry cupboard.",
+    "tags": ["savory", "curry", "spicy"]
+  },
+  {
+    "id": "MAS-003",
+    "slug": "biryani-masala",
+    "name": "Hyderabadi-Style Biryani Masala",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "Meat & Biryani",
+    "description": "Fragrant whole-spice blend with cardamom, star anise, and mace notes for layered rice dishes and pulaos.",
+    "ingredients": [
+      "Shahi jeera",
+      "Green cardamom",
+      "Black cardamom",
+      "Star anise",
+      "Cinnamon",
+      "Mace",
+      "Bay leaves",
+      "Coriander (sample recipe list — verify before launch)"
+    ],
+    "price": 160,
+    "mrp": 185,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 160, "mrp": 185 },
+      { "label": "250 g", "price": 360, "mrp": 410 }
+    ],
+    "image": "/images/products/biryani-masala.jpg",
+    "gallery": [
+      "/images/products/biryani-masala.jpg",
+      "/images/categories/masalas.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep airtight in a dark, dry spice cabinet to preserve volatile oils.",
+    "tags": ["aromatic", "festive", "regional", "vegetarian"]
+  },
+  {
+    "id": "MAS-004",
+    "slug": "sambar-powder",
+    "name": "Traditional Sambar Powder",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "South Indian",
+    "description": "Roasted lentil and spice blend built for comforting South Indian lentil-vegetable sambar with bright aroma.",
+    "ingredients": [
+      "Coriander seeds",
+      "Toor dal",
+      "Chana dal",
+      "Byadagi-style chillies",
+      "Fenugreek seeds",
+      "Turmeric",
+      "Curry leaves",
+      "Asafoetida (sample recipe list — verify before launch)"
+    ],
+    "allergenNote": "Contains pulses/lentils and compounded asafoetida (may contain wheat starch; verify recipe).",
+    "price": 140,
+    "packSize": "200 g",
+    "variants": [
+      { "label": "200 g", "price": 140 },
+      { "label": "500 g", "price": 315 }
+    ],
+    "image": "/images/products/sambar-powder.jpg",
+    "gallery": [
+      "/images/products/sambar-powder.jpg",
+      "/images/categories/masalas.jpg"
+    ],
+    "featured": true,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in an airtight glass or steel tin away from steam and stove heat.",
+    "tags": ["south-indian", "everyday", "vegetarian", "tangy"]
+  },
+  {
+    "id": "MAS-005",
+    "slug": "rasam-powder",
+    "name": "Pepper-Garlic Rasam Powder",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "South Indian",
+    "description": "Zesty black pepper and roasted cumin blend crafted for clear, soothing tomato and tamarind rasam.",
+    "ingredients": [
+      "Coriander seeds",
+      "Cumin seeds",
+      "Black peppercorns",
+      "Toor dal",
+      "Dried red chillies",
+      "Turmeric",
+      "Curry leaves (sample recipe list — verify before launch)"
+    ],
+    "price": 125,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 125 },
+      { "label": "250 g", "price": 280 }
+    ],
+    "image": "/images/products/rasam-powder.jpg",
+    "gallery": [
+      "/images/products/rasam-powder.jpg",
+      "/images/categories/masalas.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Always use a dry spoon and seal tightly between uses.",
+    "tags": ["south-indian", "peppery", "vegetarian"]
+  },
+  {
+    "id": "MAS-006",
+    "slug": "pav-bhaji-masala",
+    "name": "Pav Bhaji Masala",
+    "category": "Masalas",
+    "categorySlug": "masalas",
+    "subcategory": "Street & Tiffin",
+    "description": "Tangy, warming Mumbai-style tiffin masala for buttery vegetable bhaji, tawa pulao, and spiced toasties.",
+    "ingredients": [
+      "Coriander",
+      "Red chillies",
+      "Cumin",
+      "Dry mango powder (amchur)",
+      "Fennel",
+      "Black pepper",
+      "Black salt",
+      "Dry ginger (sample recipe list — verify before launch)"
+    ],
+    "price": 120,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 120 },
+      { "label": "250 g", "price": 265 }
+    ],
+    "image": "/images/products/pav-bhaji-masala.jpg",
+    "gallery": [
+      "/images/products/pav-bhaji-masala.jpg",
+      "/images/categories/masalas.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_limited",
+    "storage": "Store in a cool, dry place; keep pouch zip tightly sealed.",
+    "tags": ["tangy", "tiffin", "vegetarian"]
+  },
+  {
+    "id": "PWD-001",
+    "slug": "turmeric-powder",
+    "name": "Golden Turmeric Powder (Haldi)",
+    "category": "Spice Powders",
+    "categorySlug": "spice-powders",
+    "subcategory": "Root Powders",
+    "description": "Vibrant, earthy turmeric powder suited for daily tadkas, curries, pickles, and warm spiced milk.",
+    "ingredients": [
+      "Ground dried turmeric rhizomes (sample listing — verify origin/grade before launch)"
+    ],
+    "price": 110,
+    "packSize": "250 g",
+    "variants": [
+      { "label": "250 g", "price": 110 },
+      { "label": "500 g", "price": 205 },
+      { "label": "1 kg", "price": 385 }
+    ],
+    "image": "/images/products/turmeric-powder.jpg",
+    "gallery": [
+      "/images/products/turmeric-powder.jpg",
+      "/images/categories/spice-powders.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep away from sunlight in an opaque airtight jar to retain natural colour.",
+    "tags": ["everyday", "earthy", "vegetarian"]
+  },
+  {
+    "id": "PWD-002",
+    "slug": "andhra-chilli-powder",
+    "name": "Andhra Chilli Powder",
+    "category": "Spice Powders",
+    "categorySlug": "spice-powders",
+    "subcategory": "Chilli Powders",
+    "description": "Deep crimson, bold-heat red chilli powder ideal for spicy curries, stir-fries, and pickle preparation.",
+    "ingredients": [
+      "Ground stemless sun-dried red chillies (sample listing — verify Scoville heat & cultivar)"
+    ],
+    "price": 155,
+    "mrp": 175,
+    "packSize": "250 g",
+    "variants": [
+      { "label": "250 g", "price": 155, "mrp": 175 },
+      { "label": "500 g", "price": 295, "mrp": 335 },
+      { "label": "1 kg", "price": 560 }
+    ],
+    "image": "/images/products/andhra-chilli-powder.jpg",
+    "gallery": [
+      "/images/products/andhra-chilli-powder.jpg",
+      "/images/categories/spice-powders.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in an airtight container in a cool, dry place. May be refrigerated in humid climates.",
+    "tags": ["spicy", "regional", "everyday", "vegetarian"]
+  },
+  {
+    "id": "PWD-003",
+    "slug": "coriander-powder",
+    "name": "Aromatic Coriander Powder (Dhania)",
+    "category": "Spice Powders",
+    "categorySlug": "spice-powders",
+    "subcategory": "Seed Powders",
+    "description": "Fragrant, mild citrus-noted ground coriander seeds that lend body and gentle sweetness to gravies.",
+    "ingredients": [
+      "Ground dried coriander seeds (sample listing — verify before launch)"
+    ],
+    "price": 105,
+    "packSize": "250 g",
+    "variants": [
+      { "label": "250 g", "price": 105 },
+      { "label": "500 g", "price": 195 }
+    ],
+    "image": "/images/products/coriander-powder.jpg",
+    "gallery": [
+      "/images/products/coriander-powder.jpg",
+      "/images/categories/spice-powders.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in a dry, sealed jar away from cooking steam.",
+    "tags": ["everyday", "mild", "vegetarian"]
+  },
+  {
+    "id": "PWD-004",
+    "slug": "cumin-powder",
+    "name": "Roasted Cumin Powder (Jeera)",
+    "category": "Spice Powders",
+    "categorySlug": "spice-powders",
+    "subcategory": "Seed Powders",
+    "description": "Nutty roasted cumin ground for raitas, chaats, buttermilk, and finishing spiced lentil bowls.",
+    "ingredients": [
+      "Dry-roasted ground cumin seeds (sample listing — verify before launch)"
+    ],
+    "price": 130,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 130 },
+      { "label": "250 g", "price": 290 }
+    ],
+    "image": "/images/products/cumin-powder.jpg",
+    "gallery": [
+      "/images/products/cumin-powder.jpg",
+      "/images/categories/spice-powders.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Seal immediately after scooping to preserve roasted aroma.",
+    "tags": ["roasted", "aromatic", "everyday", "vegetarian"]
+  },
+  {
+    "id": "PWD-005",
+    "slug": "black-pepper-powder",
+    "name": "Cracked Black Pepper Powder",
+    "category": "Spice Powders",
+    "categorySlug": "spice-powders",
+    "subcategory": "Pepper & Heat",
+    "description": "Sharp, aromatic ground black pepper for soups, stir-fries, rasam, eggs, and dry masala rubs.",
+    "ingredients": [
+      "Ground dried black peppercorns (sample listing — verify before launch)"
+    ],
+    "price": 170,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 170 },
+      { "label": "250 g", "price": 395 }
+    ],
+    "image": "/images/products/black-pepper-powder.jpg",
+    "gallery": [
+      "/images/products/black-pepper-powder.jpg",
+      "/images/categories/spice-powders.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep tightly sealed in a cool, dark pantry.",
+    "tags": ["spicy", "peppery", "vegetarian"]
+  },
+  {
+    "id": "WHL-001",
+    "slug": "cumin-seeds",
+    "name": "Whole Cumin Seeds (Jeera)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Tempering Seeds",
+    "description": "Plump, fragrant cumin seeds essential for hot oil tadka, jeera rice, and homemade roasted blends.",
+    "ingredients": [
+      "Whole dried cumin seeds (sample listing — verify origin/cleaning grade)"
+    ],
+    "price": 140,
+    "packSize": "250 g",
+    "variants": [
+      { "label": "250 g", "price": 140 },
+      { "label": "500 g", "price": 265 }
+    ],
+    "image": "/images/products/cumin-seeds.jpg",
+    "gallery": [
+      "/images/products/cumin-seeds.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep airtight in a cool, dry cabinet away from heat.",
+    "tags": ["everyday", "tempering", "vegetarian"]
+  },
+  {
+    "id": "WHL-002",
+    "slug": "mustard-seeds",
+    "name": "Black Mustard Seeds (Rai)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Tempering Seeds",
+    "description": "Sharp, nutty mustard seeds for crackling South and West Indian tempering, chutneys, and pickles.",
+    "ingredients": [
+      "Whole black mustard seeds (sample listing)"
+    ],
+    "allergenNote": "Mustard is an allergen; verify pack labelling.",
+    "price": 85,
+    "packSize": "250 g",
+    "variants": [
+      { "label": "250 g", "price": 85 },
+      { "label": "500 g", "price": 155 }
+    ],
+    "image": "/images/products/mustard-seeds.jpg",
+    "gallery": [
+      "/images/products/mustard-seeds.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in a dry, airtight jar.",
+    "tags": ["everyday", "tempering", "south-indian", "vegetarian"]
+  },
+  {
+    "id": "WHL-003",
+    "slug": "cloves",
+    "name": "Whole Cloves (Laung)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Warm Aromatics",
+    "description": "Oil-rich flower buds delivering bold, sweet-warm aroma to biryanis, masala chai, and festive curries.",
+    "ingredients": [
+      "Whole dried cloves (sample listing)"
+    ],
+    "price": 185,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 185 },
+      { "label": "250 g", "price": 430 }
+    ],
+    "image": "/images/products/cloves.jpg",
+    "gallery": [
+      "/images/products/cloves.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store in a sealed glass jar away from moisture.",
+    "tags": ["aromatic", "festive", "vegetarian"]
+  },
+  {
+    "id": "WHL-004",
+    "slug": "green-cardamom",
+    "name": "Green Cardamom Pods (Elaichi)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Warm Aromatics",
+    "description": "Fragrant green pods packed with sweet, floral seeds for chai, kheer, mithai, and biryanis.",
+    "ingredients": [
+      "Whole dried green cardamom pods (sample listing)"
+    ],
+    "price": 240,
+    "mrp": 275,
+    "packSize": "50 g",
+    "variants": [
+      { "label": "50 g", "price": 240, "mrp": 275 },
+      { "label": "100 g", "price": 450, "mrp": 510 }
+    ],
+    "image": "/images/products/green-cardamom.jpg",
+    "gallery": [
+      "/images/products/green-cardamom.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": true,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep tightly sealed in a cool, dark place to preserve green colour and oil.",
+    "tags": ["aromatic", "festive", "sweet-savoury", "vegetarian"]
+  },
+  {
+    "id": "WHL-005",
+    "slug": "cinnamon",
+    "name": "Cinnamon Quills (Dalchini)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Bark & Pods",
+    "description": "Delicate rolled bark quills offering gentle warmth to pulao, slow-cooked stews, and spiced teas.",
+    "ingredients": [
+      "Dried whole cinnamon bark quills (sample listing — verify Ceylon vs Cassia before launch)"
+    ],
+    "price": 165,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 165 },
+      { "label": "250 g", "price": 380 }
+    ],
+    "image": "/images/products/cinnamon.jpg",
+    "gallery": [
+      "/images/products/cinnamon.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store upright in an airtight dry canister.",
+    "tags": ["aromatic", "warming", "vegetarian"]
+  },
+  {
+    "id": "WHL-006",
+    "slug": "black-peppercorns",
+    "name": "Whole Black Peppercorns (Kali Mirch)",
+    "category": "Whole Spices",
+    "categorySlug": "whole-spices",
+    "subcategory": "Pepper & Heat",
+    "description": "Bold, pungent whole peppercorns suited for freshly cracked finishing, pepper mills, and whole-spice broths.",
+    "ingredients": [
+      "Whole dried black peppercorns (sample listing)"
+    ],
+    "price": 180,
+    "packSize": "100 g",
+    "variants": [
+      { "label": "100 g", "price": 180 },
+      { "label": "250 g", "price": 415 }
+    ],
+    "image": "/images/products/black-peppercorns.jpg",
+    "gallery": [
+      "/images/products/black-peppercorns.jpg",
+      "/images/categories/whole-spices.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep airtight away from humidity.",
+    "tags": ["peppery", "everyday", "vegetarian"]
+  },
+  {
+    "id": "PCK-001",
+    "slug": "mango-pickle",
+    "name": "Traditional Mango Pickle (Avakaya Style)",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Mango & Raw Fruit",
+    "description": "Tangy raw mango pieces tossed with roasted mustard, red chilli, fenugreek, and cold-pressed sesame oil.",
+    "ingredients": [
+      "Raw mango pieces",
+      "Sesame oil",
+      "Red chilli powder",
+      "Mustard powder",
+      "Salt",
+      "Fenugreek seeds",
+      "Turmeric",
+      "Garlic (sample recipe — verify oil & preservatives before launch)"
+    ],
+    "allergenNote": "Contains mustard and sesame oil (sample allergen notice).",
+    "price": 225,
+    "mrp": 250,
+    "packSize": "300 g Glass Jar",
+    "variants": [
+      { "label": "300 g Glass Jar", "price": 225, "mrp": 250 },
+      { "label": "500 g Glass Jar", "price": 360, "mrp": 395 }
+    ],
+    "image": "/images/products/mango-pickle.jpg",
+    "gallery": [
+      "/images/products/mango-pickle.jpg",
+      "/images/categories/pickles.jpg",
+      "/images/hero/spice-craft.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep jar tightly capped in a cool, dry place. Always use a clean, dry spoon and keep oil covering the surface.",
+    "tags": ["tangy", "spicy", "regional", "vegetarian"]
+  },
+  {
+    "id": "PCK-002",
+    "slug": "lemon-pickle",
+    "name": "Tangy Lemon Pickle (Nimbu Achar)",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Citrus & Tangy",
+    "description": "Bright, zesty cured lemon wedges seasoned with turmeric, chilli, ajwain, and mild warming spices.",
+    "ingredients": [
+      "Lemons",
+      "Salt",
+      "Red chilli powder",
+      "Turmeric",
+      "Carom seeds (ajwain)",
+      "Asafoetida",
+      "Refined vegetable/sesame oil (sample recipe — verify before launch)"
+    ],
+    "allergenNote": "Check asafoetida carrier and oil base against final production recipe.",
+    "price": 195,
+    "packSize": "300 g Glass Jar",
+    "variants": [
+      { "label": "300 g Glass Jar", "price": 195 },
+      { "label": "500 g Glass Jar", "price": 310 }
+    ],
+    "image": "/images/products/lemon-pickle.jpg",
+    "gallery": [
+      "/images/products/lemon-pickle.jpg",
+      "/images/categories/pickles.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store away from sunlight; use a completely dry spoon every time.",
+    "tags": ["tangy", "citrus", "vegetarian"]
+  },
+  {
+    "id": "PCK-003",
+    "slug": "gongura-pickle",
+    "name": "Spicy Gongura Pickle",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Leafy & Regional",
+    "description": "Distinctively tart roselle (gongura) leaves tempered with roasted red chillies, garlic, and mustard seeds.",
+    "ingredients": [
+      "Gongura (sorrel) leaves",
+      "Sesame oil",
+      "Dried red chillies",
+      "Garlic",
+      "Mustard seeds",
+      "Cumin",
+      "Salt",
+      "Tamarind (sample recipe — verify before launch)"
+    ],
+    "allergenNote": "Contains mustard and sesame oil (sample allergen notice).",
+    "price": 235,
+    "packSize": "300 g Glass Jar",
+    "variants": [
+      { "label": "300 g Glass Jar", "price": 235 },
+      { "label": "500 g Glass Jar", "price": 375 }
+    ],
+    "image": "/images/products/gongura-pickle.jpg",
+    "gallery": [
+      "/images/products/gongura-pickle.jpg",
+      "/images/categories/pickles.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep refrigerated after opening if desired, or in a cool cupboard with a dry spoon.",
+    "tags": ["tangy", "spicy", "regional", "south-indian", "vegetarian"]
+  },
+  {
+    "id": "PCK-004",
+    "slug": "tomato-pickle",
+    "name": "Sun-Style Tomato Pickle",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Tomato & Savoury",
+    "description": "Rich, slow-simmered tomato pickle infused with tamarind, garlic, and roasted fenugreek—ready for hot rice or dosas.",
+    "ingredients": [
+      "Ripe tomatoes",
+      "Tamarind",
+      "Sesame/groundnut oil",
+      "Red chilli powder",
+      "Garlic",
+      "Mustard seeds",
+      "Fenugreek",
+      "Salt (sample recipe — verify before launch)"
+    ],
+    "allergenNote": "Contains mustard and sesame/groundnut oil depending on final recipe.",
+    "price": 210,
+    "packSize": "300 g Glass Jar",
+    "variants": [
+      { "label": "300 g Glass Jar", "price": 210 },
+      { "label": "500 g Glass Jar", "price": 340 }
+    ],
+    "image": "/images/products/tomato-pickle.jpg",
+    "gallery": [
+      "/images/products/tomato-pickle.jpg",
+      "/images/categories/pickles.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Seal tightly and store in a cool, dry place; use a dry spoon.",
+    "tags": ["tangy", "savoury", "south-indian", "vegetarian"]
+  },
+  {
+    "id": "PCK-005",
+    "slug": "mixed-vegetable-pickle",
+    "name": "Crunchy Mixed Vegetable Pickle",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Mixed & Crunch",
+    "description": "Crisp seasonal carrots, cauliflower florets, turnip, and mango tossed in bold mustard-chilli masala.",
+    "ingredients": [
+      "Carrot",
+      "Cauliflower",
+      "Turnip",
+      "Raw mango",
+      "Mustard oil",
+      "Crushed mustard seeds",
+      "Red chilli",
+      "Turmeric",
+      "Salt (sample recipe — verify before launch)"
+    ],
+    "allergenNote": "Contains mustard oil and mustard seeds (sample allergen notice).",
+    "price": 205,
+    "packSize": "350 g Glass Jar",
+    "variants": [
+      { "label": "350 g Glass Jar", "price": 205 },
+      { "label": "600 g Glass Jar", "price": 345 }
+    ],
+    "image": "/images/products/mixed-vegetable-pickle.jpg",
+    "gallery": [
+      "/images/products/mixed-vegetable-pickle.jpg",
+      "/images/categories/pickles.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep tightly capped at room temperature away from humidity.",
+    "tags": ["crunchy", "tangy", "everyday", "vegetarian"]
+  },
+  {
+    "id": "PCK-006",
+    "slug": "garlic-pickle",
+    "name": "Roasted Garlic Pickle (Lahsun Achar)",
+    "category": "Pickles",
+    "categorySlug": "pickles",
+    "subcategory": "Garlic & Bold",
+    "description": "Whole tender garlic cloves mellowed in spiced oil with red chilli, cumin, and tangy tamarind notes.",
+    "ingredients": [
+      "Peeled garlic cloves",
+      "Sesame/mustard oil",
+      "Red chilli powder",
+      "Tamarind",
+      "Mustard seeds",
+      "Fenugreek",
+      "Salt (sample recipe — verify before launch)"
+    ],
+    "allergenNote": "Contains mustard and sesame oil depending on final recipe.",
+    "price": 245,
+    "packSize": "300 g Glass Jar",
+    "variants": [
+      { "label": "300 g Glass Jar", "price": 245 },
+      { "label": "500 g Glass Jar", "price": 395 }
+    ],
+    "image": "/images/products/garlic-pickle.jpg",
+    "gallery": [
+      "/images/products/garlic-pickle.jpg",
+      "/images/categories/pickles.jpg"
+    ],
+    "featured": false,
+    "bestSeller": false,
+    "stockStatus": "sample_limited",
+    "storage": "Always scoop with a clean, dry spoon and ensure lid is sealed securely.",
+    "tags": ["spicy", "bold", "garlic", "vegetarian"]
+  },
+  {
+    "id": "CMB-001",
+    "slug": "everyday-kitchen-masala-set",
+    "name": "Everyday Kitchen Masala Set",
+    "category": "Combo Packs",
+    "categorySlug": "combo-packs",
+    "subcategory": "Kitchen Starter",
+    "description": "Four daily pantry staples bundled together: Turmeric Powder (250 g), Andhra Chilli Powder (250 g), Coriander Powder (250 g), and Garam Masala (100 g).",
+    "ingredients": [
+      "Turmeric Powder 250 g",
+      "Andhra Chilli Powder 250 g",
+      "Coriander Powder 250 g",
+      "Garam Masala 100 g (sample bundle contents)"
+    ],
+    "price": 475,
+    "mrp": 515,
+    "packSize": "4-Pack Bundle (850 g)",
+    "image": "/images/products/everyday-kitchen-masala-set.jpg",
+    "gallery": [
+      "/images/products/everyday-kitchen-masala-set.jpg",
+      "/images/categories/combo-packs.jpg"
+    ],
+    "featured": true,
+    "bestSeller": true,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep each pouch sealed or transfer into individual airtight spice jars.",
+    "tags": ["bundle", "everyday", "gift", "vegetarian"]
+  },
+  {
+    "id": "CMB-002",
+    "slug": "south-indian-essentials",
+    "name": "South Indian Essentials Pack",
+    "category": "Combo Packs",
+    "categorySlug": "combo-packs",
+    "subcategory": "Regional Box",
+    "description": "Bring home classic tiffin and lunch staples: Traditional Sambar Powder (200 g), Rasam Powder (100 g), Black Mustard Seeds (250 g), and Gongura Pickle (300 g).",
+    "ingredients": [
+      "Traditional Sambar Powder 200 g",
+      "Rasam Powder 100 g",
+      "Black Mustard Seeds 250 g",
+      "Spicy Gongura Pickle 300 g (sample bundle contents)"
+    ],
+    "allergenNote": "Bundle includes mustard, sesame oil, and pulses in individual packs.",
+    "price": 545,
+    "mrp": 585,
+    "packSize": "4-Item Regional Pack",
+    "image": "/images/products/south-indian-essentials.jpg",
+    "gallery": [
+      "/images/products/south-indian-essentials.jpg",
+      "/images/categories/combo-packs.jpg"
+    ],
+    "featured": true,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Store dry spice packs in a cool cupboard and keep pickle jar upright and tightly sealed.",
+    "tags": ["bundle", "south-indian", "regional", "gift"]
+  },
+  {
+    "id": "CMB-003",
+    "slug": "pickle-tasting-pack",
+    "name": "Pickle Tasting Trio Pack",
+    "category": "Combo Packs",
+    "categorySlug": "combo-packs",
+    "subcategory": "Gift & Tasting",
+    "description": "Sample three crowd-favourite Indian pickles in one curated box: Mango Pickle, Lemon Pickle, and Roasted Garlic Pickle.",
+    "ingredients": [
+      "Mango Pickle 300 g jar",
+      "Lemon Pickle 300 g jar",
+      "Roasted Garlic Pickle 300 g jar (sample tasting pack)"
+    ],
+    "allergenNote": "Includes mustard and sesame oil across pickle jars (sample note).",
+    "price": 615,
+    "mrp": 665,
+    "packSize": "3 × 300 g Glass Jars",
+    "image": "/images/products/pickle-tasting-pack.jpg",
+    "gallery": [
+      "/images/products/pickle-tasting-pack.jpg",
+      "/images/categories/combo-packs.jpg"
+    ],
+    "featured": true,
+    "bestSeller": false,
+    "stockStatus": "sample_in_stock",
+    "storage": "Keep jars sealed cleanly and serve with dry spoons.",
+    "tags": ["bundle", "pickles", "gift", "tangy"]
+  }
+]

@@ -1,0 +1,124 @@
+import { PackageX } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { ProductGrid } from '../components/store/ProductGrid';
+import { SortControl } from '../components/store/SortControl';
+import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { getCategoryBySlug, queryProducts } from '../services/catalogueService';
+import type { SortOption } from '../types/store';
+import styles from './CategoryPage.module.css';
+
+export function CategoryPage() {
+  const { categorySlug = '' } = useParams<{ categorySlug: string }>();
+  const category = getCategoryBySlug(categorySlug);
+
+  const [selectedSub, setSelectedSub] = useState('all');
+  const [sort, setSort] = useState<SortOption>('featured');
+
+  useEffect(() => {
+    setSelectedSub('all');
+    setSort('featured');
+  }, [categorySlug]);
+
+  usePageMeta({
+    title: category ? category.name : 'Category Not Found',
+    description:
+      category?.shortDescription ??
+      'Requested spice or pickle category could not be found in the sample catalogue.',
+  });
+
+  const products = useMemo(() => {
+    if (!category) return [];
+    return queryProducts({
+      category: category.slug,
+      subcategory: selectedSub,
+      sort,
+    });
+  }, [category, selectedSub, sort]);
+
+  if (!category) {
+    return (
+      <div className="container section">
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Category Not Found' }]} />
+        <EmptyState
+          icon={<PackageX size={28} />}
+          title="Category not available"
+          description="We could not find that product category in the current sample storefront."
+          actions={
+            <>
+              <Button to="/shop">Browse All Products</Button>
+              <Button to="/" variant="secondary">
+                Return Home
+              </Button>
+            </>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="container section">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Shop', to: '/shop' },
+          { label: category.name },
+        ]}
+      />
+
+      <div className={styles.banner}>
+        <div>
+          <h1 className={styles.title}>{category.name}</h1>
+          <p className={styles.intro}>{category.intro}</p>
+        </div>
+        <div className={styles.media}>
+          <img
+            src={category.image}
+            alt={`${category.name} sample category`}
+            width={480}
+            height={360}
+          />
+        </div>
+      </div>
+
+      <div className={styles.controls}>
+        <div className={styles.chips} role="group" aria-label={`Filter ${category.name} by ${category.filterLabel}`}>
+          <button
+            type="button"
+            className={`${styles.chipBtn} ${selectedSub === 'all' ? styles.chipActive : ''}`}
+            onClick={() => setSelectedSub('all')}
+          >
+            All {category.name}
+          </button>
+          {category.subcategories.map((sub) => (
+            <button
+              key={sub}
+              type="button"
+              className={`${styles.chipBtn} ${selectedSub === sub ? styles.chipActive : ''}`}
+              onClick={() => setSelectedSub(sub)}
+            >
+              {sub}
+            </button>
+          ))}
+        </div>
+
+        <SortControl value={sort} onChange={setSort} />
+      </div>
+
+      {products.length === 0 ? (
+        <EmptyState
+          icon={<PackageX size={28} />}
+          title="No items match this filter"
+          description="Try selecting All to see every sample item in this category."
+          actions={<Button onClick={() => setSelectedSub('all')}>Reset Category Filter</Button>}
+        />
+      ) : (
+        <ProductGrid products={products} />
+      )}
+    </div>
+  );
+}
