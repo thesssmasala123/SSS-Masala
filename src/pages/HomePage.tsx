@@ -428,11 +428,17 @@ export function HomePage() {
             </div>
           </div>
 
-          <ProductGrid products={displayedProducts} />
+          <div className={styles.catalogLayout}>
+            <div className={styles.homeProductsWrap}>
+              <ProductGrid products={displayedProducts} />
+            </div>
+
+            <div className={styles.stickyCartCol}>
+              <PageCartSection variant="sidebar" />
+            </div>
+          </div>
         </div>
       </section>
-
-      <PageCartSection />
     </>
   );
 }

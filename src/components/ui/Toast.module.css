@@ -15,7 +15,7 @@
     top: 86px;
     bottom: auto;
     left: auto;
-    width: min(380px, calc(100vw - 2rem));
+    width: min(420px, calc(100vw - 2rem));
   }
 }
 
