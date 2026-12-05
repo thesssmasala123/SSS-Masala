@@ -243,12 +243,3 @@
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
 }
-
-.stripTag {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-secondary);
-  background: var(--color-secondary-bg);
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-pill);
-}

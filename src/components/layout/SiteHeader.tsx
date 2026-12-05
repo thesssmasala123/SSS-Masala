@@ -121,8 +121,6 @@ export function SiteHeader() {
                 About
               </NavLink>
             </nav>
-
-            <span className={styles.stripTag}>17 Kitchen Staples • INR Storefront</span>
           </div>
         </div>
 
