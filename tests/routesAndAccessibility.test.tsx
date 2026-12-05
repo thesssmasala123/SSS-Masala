@@ -99,9 +99,23 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(pickleBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles hero slides, switches home quick-shop tabs, and changes ProductCard pack variant', async () => {
+  it('cycles hero slides, advances dynamic spotlight across all 26 products, and switches home quick-shop tabs', async () => {
     const user = userEvent.setup();
     renderRoute('/');
+
+    expect(screen.getByText('1 / 26')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Next featured product/i }));
+    expect(screen.getByText('2 / 26')).toBeInTheDocument();
+
+    const pauseBtn = screen.getByRole('button', { name: /Pause product slide animation/i });
+    await user.click(pauseBtn);
+    expect(
+      screen.getByRole('button', { name: /Play product slide animation/i }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText('Slide 1 / 7')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Next product slide/i }));
+    expect(screen.getByText('Slide 2 / 7')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
     expect(
