@@ -1,4 +1,13 @@
-import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { formatINR } from '../../utils/formatCurrency';
@@ -8,10 +17,10 @@ import { CartSummary } from './CartSummary';
 import styles from './PageCartSection.module.css';
 
 interface PageCartSectionProps {
-  variant?: 'full' | 'sidebar';
+  variant?: 'bar' | 'full';
 }
 
-export function PageCartSection({ variant = 'full' }: PageCartSectionProps) {
+export function PageCartSection({ variant = 'bar' }: PageCartSectionProps) {
   const {
     items,
     totalItems,
@@ -23,78 +32,95 @@ export function PageCartSection({ variant = 'full' }: PageCartSectionProps) {
     removeItem,
     clearCart,
   } = useCart();
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  if (variant === 'sidebar') {
+  useEffect(() => {
+    if (items.length === 0) {
+      setIsExpanded(false);
+    }
+  }, [items.length]);
+
+  if (variant === 'bar') {
     return (
-      <aside
+      <section
         id="page-cart"
-        className={styles.sidebarCard}
+        className={styles.barDock}
         aria-labelledby="page-cart-heading"
       >
-        <div className={styles.sidebarHeader}>
-          <h2 id="page-cart-heading" className={styles.sidebarTitle}>
-            <ShoppingBag size={18} aria-hidden="true" />
-            <span>Your Cart ({totalItems})</span>
-          </h2>
-          {items.length > 0 && (
-            <button
-              type="button"
-              className={styles.sidebarClearBtn}
-              onClick={clearCart}
-            >
-              Clear
-            </button>
-          )}
-        </div>
+        {isExpanded && items.length > 0 && (
+          <div id="downside-cart-tray" className={styles.barTray}>
+            <div className="container">
+              <div className={styles.barTrayHeader}>
+                <div>
+                  <p className={styles.barTrayHeading}>
+                    Added Products ({totalItems} {totalItems === 1 ? 'item' : 'items'})
+                  </p>
+                  <div className={`${styles.barTrayMeta} tabular-nums`}>
+                    <span>Subtotal: {formatINR(subtotal)}</span>
+                    <span>•</span>
+                    <span>
+                      Shipping:{' '}
+                      {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
+                    </span>
+                    {freeShippingRemaining > 0 && (
+                      <>
+                        <span>•</span>
+                        <span>
+                          Add {formatINR(freeShippingRemaining)} more for free shipping
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
 
-        {items.length === 0 ? (
-          <div className={styles.sidebarEmpty}>
-            <span className={styles.sidebarEmptyIcon} aria-hidden="true">
-              <ShoppingBag size={22} />
-            </span>
-            <p style={{ fontWeight: 700, fontSize: 'var(--text-sm)' }}>
-              No items added yet
-            </p>
-            <p className={styles.emptyText}>
-              Click <strong>Add to Cart</strong> on any product to see your order list and total here.
-            </p>
-          </div>
-        ) : (
-          <>
-            <ul className={styles.sidebarList}>
-              {items.map((item) => (
-                <li
-                  key={`${item.productId}-${item.variantLabel}`}
-                  className={styles.sidebarItem}
-                >
-                  <Link to={`/product/${item.slug}`}>
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className={styles.sidebarThumb}
-                      width={54}
-                      height={44}
-                    />
-                  </Link>
-                  <div className={styles.sidebarItemMain}>
-                    <div className={styles.sidebarItemTop}>
-                      <div>
-                        <Link
-                          to={`/product/${item.slug}`}
-                          className={styles.sidebarItemName}
-                        >
-                          {item.name}
-                        </Link>
-                        <p className={styles.sidebarItemMeta}>
-                          {item.variantLabel} • {formatINR(item.unitPrice)}
-                        </p>
-                      </div>
-                      <span className={`${styles.sidebarItemPrice} tabular-nums`}>
-                        {formatINR(item.unitPrice * item.quantity)}
-                      </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  <button
+                    type="button"
+                    className={styles.barTrayClearBtn}
+                    onClick={clearCart}
+                  >
+                    Clear Cart
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.barExpandBtn}
+                    onClick={() => setIsExpanded(false)}
+                    aria-label="Hide cart items tray"
+                  >
+                    Hide <ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <ul className={styles.barTrayList}>
+                {items.map((item) => (
+                  <li
+                    key={`${item.productId}-${item.variantLabel}`}
+                    className={styles.barTrayItem}
+                  >
+                    <Link to={`/product/${item.slug}`}>
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className={styles.barThumb}
+                        width={50}
+                        height={42}
+                      />
+                    </Link>
+
+                    <div className={styles.barTrayInfo}>
+                      <Link
+                        to={`/product/${item.slug}`}
+                        className={styles.barTrayName}
+                      >
+                        {item.name}
+                      </Link>
+                      <p className={styles.barTraySub}>
+                        {item.variantLabel} • {formatINR(item.unitPrice)} each
+                      </p>
                     </div>
 
-                    <div className={styles.sidebarItemBottom}>
+                    <div className={styles.barTrayControls}>
                       <div className={styles.miniStepper}>
                         <button
                           type="button"
@@ -129,47 +155,125 @@ export function PageCartSection({ variant = 'full' }: PageCartSectionProps) {
                         </button>
                       </div>
 
+                      <span className={`${styles.barTrayPrice} tabular-nums`}>
+                        {formatINR(item.unitPrice * item.quantity)}
+                      </span>
+
                       <button
                         type="button"
-                        className={styles.miniRemoveBtn}
+                        className={styles.barRemoveIconBtn}
                         onClick={() => removeItem(item.productId, item.variantLabel)}
+                        aria-label={`Remove ${item.name} (${item.variantLabel}) from cart`}
                       >
-                        Remove
+                        <Trash2 size={14} aria-hidden="true" />
                       </button>
                     </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
 
-            <div className={styles.sidebarSummary}>
-              <div className={styles.sumLine}>
-                <span>Subtotal ({totalItems} items)</span>
-                <span className="tabular-nums">{formatINR(subtotal)}</span>
-              </div>
-              <div className={styles.sumLine}>
-                <span>Shipping estimate</span>
-                <span className="tabular-nums">
-                  {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
+        <div className={`container ${styles.barMain}`}>
+          {items.length === 0 ? (
+            <div className={styles.barEmptyRow}>
+              <div className={styles.barEmptyLeft}>
+                <h2 id="page-cart-heading" className={styles.barTitleEmpty}>
+                  <ShoppingBag size={18} className={styles.titleIcon} aria-hidden="true" />
+                  <span>Your Cart (0)</span>
+                </h2>
+                <span className={styles.barHintText}>
+                  Tap <strong>Add to Cart</strong> on any product above to see your added items and order summary here.
                 </span>
               </div>
-              <div className={styles.sumTotal}>
-                <span>Order Total</span>
-                <span className="tabular-nums">{formatINR(totalEstimate)}</span>
+              <span className={`${styles.barZeroPill} tabular-nums`}>0 items • ₹0</span>
+            </div>
+          ) : (
+            <div className={styles.barActiveRow}>
+              <div className={styles.barLeftSection}>
+                <h2 id="page-cart-heading" className={styles.barHeadingPill}>
+                  <ShoppingBag size={16} aria-hidden="true" />
+                  <span>Your Cart ({totalItems})</span>
+                </h2>
+
+                <div
+                  className={styles.barChipsScroll}
+                  aria-label="Added products in your cart"
+                >
+                  {items.map((item) => (
+                    <div
+                      key={`${item.productId}-${item.variantLabel}`}
+                      className={styles.barItemChip}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className={styles.barChipImg}
+                        width={26}
+                        height={26}
+                      />
+                      <span className={styles.barChipName}>{item.name}</span>
+                      <span className={styles.barChipPack}>
+                        ({item.variantLabel}) ×{item.quantity}
+                      </span>
+                      <span className={`${styles.barChipPrice} tabular-nums`}>
+                        {formatINR(item.unitPrice * item.quantity)}
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.barChipRemove}
+                        onClick={() => removeItem(item.productId, item.variantLabel)}
+                        aria-label={`Remove ${item.name} from cart`}
+                      >
+                        <X size={12} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className={styles.sidebarActions}>
-                <Button to="/cart" variant="secondary" size="sm">
-                  View Cart
-                </Button>
-                <Button to="/checkout" size="sm">
-                  Order Now
-                </Button>
+              <div className={styles.barRightSection}>
+                <div className={styles.barTotals}>
+                  <span className={`${styles.barTotalValue} tabular-nums`}>
+                    Order Total: {formatINR(totalEstimate)}
+                  </span>
+                  <span className={`${styles.barTotalSub} tabular-nums`}>
+                    Subtotal {formatINR(subtotal)} •{' '}
+                    {shippingEstimate === 0
+                      ? 'Free shipping'
+                      : `+${formatINR(shippingEstimate)} shipping`}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.barExpandBtn}
+                  onClick={() => setIsExpanded((prev) => !prev)}
+                  aria-expanded={isExpanded}
+                  aria-controls="downside-cart-tray"
+                >
+                  <span>{isExpanded ? 'Hide Items' : `Items (${items.length})`}</span>
+                  {isExpanded ? (
+                    <ChevronDown size={14} aria-hidden="true" />
+                  ) : (
+                    <ChevronUp size={14} aria-hidden="true" />
+                  )}
+                </button>
+
+                <div className={styles.barBtnGroup}>
+                  <Button to="/cart" variant="secondary" size="sm">
+                    View Cart
+                  </Button>
+                  <Button to="/checkout" size="sm">
+                    Order Now
+                  </Button>
+                </div>
               </div>
             </div>
-          </>
-        )}
-      </aside>
+          )}
+        </div>
+      </section>
     );
   }
 

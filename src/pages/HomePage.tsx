@@ -1,10 +1,9 @@
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShoppingBag } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { SITE_CONFIG } from '../config/site';
-import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './HomePage.module.css';
@@ -80,7 +79,6 @@ export function HomePage() {
       'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
-  const { totalItems } = useCart();
   const { categories, products: allProducts, queryProducts } = useCatalogue();
 
   // Full-page hero slideshow state
@@ -253,17 +251,9 @@ export function HomePage() {
                 Switch pack sizes directly on any product card or filter by category below.
               </p>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-              {totalItems > 0 && (
-                <Button to="/cart" size="sm">
-                  <ShoppingBag size={15} aria-hidden="true" />
-                  View Cart ({totalItems})
-                </Button>
-              )}
-              <Button to="/shop" variant="secondary" size="sm">
-                Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            </div>
+            <Button to="/shop" variant="secondary" size="sm">
+              Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
+            </Button>
           </div>
 
           <div className={styles.tabsToolbar}>
@@ -292,17 +282,11 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className={styles.catalogLayout}>
-            <div className={styles.homeProductsWrap}>
-              <ProductGrid products={displayedProducts} />
-            </div>
-
-            <div className={styles.stickyCartCol}>
-              <PageCartSection variant="sidebar" />
-            </div>
-          </div>
+          <ProductGrid products={displayedProducts} />
         </div>
       </section>
+
+      <PageCartSection variant="bar" />
     </>
   );
 }
