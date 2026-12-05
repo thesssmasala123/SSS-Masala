@@ -101,21 +101,19 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(batterBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles hero slides, advances dynamic spotlight across all 17 products, and filters all products by category tab', async () => {
+  it('cycles full-page hero slides, pauses slideshow, and filters all products by category tab', async () => {
     const user = userEvent.setup();
     renderRoute('/');
 
-    expect(screen.getByText('1 / 17')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Next featured product/i }));
-    expect(screen.getByText('2 / 17')).toBeInTheDocument();
+    expect(screen.queryByText(/Featured Showcase/i)).not.toBeInTheDocument();
+    expect(screen.getByText('01 / 03')).toBeInTheDocument();
 
-    const pauseBtn = screen.getByRole('button', { name: /Pause product slide animation/i });
+    const pauseBtn = screen.getByRole('button', { name: /Pause hero slideshow/i });
     await user.click(pauseBtn);
-    expect(
-      screen.getByRole('button', { name: /Play product slide animation/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play hero slideshow/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
+    expect(screen.getByText('02 / 03')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
     ).toBeInTheDocument();

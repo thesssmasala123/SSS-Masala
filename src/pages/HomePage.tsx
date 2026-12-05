@@ -1,22 +1,12 @@
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  ShoppingBag,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
-import { useToast } from '../context/ToastContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { formatINR } from '../utils/formatCurrency';
 import styles from './HomePage.module.css';
 
 interface HeroSlide {
@@ -90,79 +80,68 @@ export function HomePage() {
       'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
-  const { addItem, totalItems } = useCart();
-  const { showToast } = useToast();
+  const { totalItems } = useCart();
   const { categories, products: allProducts, queryProducts } = useCatalogue();
 
-  // Hero background banner state
+  // Full-page hero slideshow state
   const [slideIdx, setSlideIdx] = useState(0);
-
-  // Dynamic Hero Product Spotlight Slider (cycles through all products)
-  const [productSlideIdx, setProductSlideIdx] = useState(0);
-  const [productSlideDir, setProductSlideDir] = useState<'next' | 'prev'>('next');
-  const [isSpotlightPaused, setIsSpotlightPaused] = useState(false);
-  const [isSpotlightHovered, setIsSpotlightHovered] = useState(false);
+  const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
+  const [isHeroHovered, setIsHeroHovered] = useState(false);
 
   // Category filter tab for the full product grid below the banner
   const [activeTab, setActiveTab] = useState<string>('all');
 
   const currentSlide = HERO_SLIDES[slideIdx];
-  const activeSpotlightProduct = allProducts[productSlideIdx % allProducts.length];
-  const spotlightDiscount =
-    activeSpotlightProduct.mrp && activeSpotlightProduct.mrp > activeSpotlightProduct.price
-      ? Math.round(
-          ((activeSpotlightProduct.mrp - activeSpotlightProduct.price) /
-            activeSpotlightProduct.mrp) *
-            100,
-        )
-      : 0;
 
-  // Auto-advance Hero Product Spotlight every 3.5 seconds across all products
+  // Auto-advance full-page hero banner every 5 seconds
   useEffect(() => {
-    if (isSpotlightPaused || isSpotlightHovered || prefersReducedMotion()) return;
+    if (isHeroPaused || isHeroHovered || prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
-      setProductSlideDir('next');
-      setProductSlideIdx((prev) => (prev + 1) % allProducts.length);
-    }, 3500);
+      setSlideDir('next');
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [isSpotlightPaused, isSpotlightHovered, allProducts.length]);
+  }, [isHeroPaused, isHeroHovered]);
 
   const displayedProducts =
     activeTab === 'all'
       ? allProducts
       : queryProducts({ category: activeTab, sort: 'featured' });
 
-  const handleHeroProductNext = () => {
-    setProductSlideDir('next');
-    setProductSlideIdx((prev) => (prev + 1) % allProducts.length);
+  const handleHeroNext = () => {
+    setSlideDir('next');
+    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
   };
 
-  const handleHeroProductPrev = () => {
-    setProductSlideDir('prev');
-    setProductSlideIdx((prev) => (prev === 0 ? allProducts.length - 1 : prev - 1));
+  const handleHeroPrev = () => {
+    setSlideDir('prev');
+    setSlideIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
   };
 
-  const handleAddSpotlightToCart = () => {
-    addItem(activeSpotlightProduct, {
-      variantLabel: activeSpotlightProduct.packSize,
-      unitPrice: activeSpotlightProduct.price,
-      quantity: 1,
-    });
-    showToast(
-      `Added ${activeSpotlightProduct.name} (${activeSpotlightProduct.packSize}) to cart`,
-      { actionLabel: 'View Cart', actionTo: '/cart' },
-    );
+  const handleDotSelect = (idx: number) => {
+    setSlideDir(idx >= slideIdx ? 'next' : 'prev');
+    setSlideIdx(idx);
   };
 
   return (
     <>
-      <section className={styles.heroSection} aria-labelledby="hero-heading">
+      <section
+        className={styles.heroSection}
+        aria-labelledby="hero-heading"
+        onMouseEnter={() => setIsHeroHovered(true)}
+        onMouseLeave={() => setIsHeroHovered(false)}
+        onFocus={() => setIsHeroHovered(true)}
+        onBlur={() => setIsHeroHovered(false)}
+      >
         <div className={styles.heroSlide}>
           <img
             key={currentSlide.id}
             src={currentSlide.image}
             alt={currentSlide.imageAlt}
-            className={styles.heroBgImg}
+            className={`${styles.heroBgImg} ${
+              slideDir === 'next' ? styles.heroBgSlideNext : styles.heroBgSlidePrev
+            }`}
             width={1376}
             height={768}
             loading="eager"
@@ -170,215 +149,100 @@ export function HomePage() {
           <div className={styles.heroOverlay} aria-hidden="true" />
 
           <div className={`container ${styles.heroContentWrap}`}>
-            <div className={styles.heroGrid}>
-              <div className={styles.heroContent}>
-                <span className={styles.heroEyebrow}>{currentSlide.eyebrow}</span>
-                <h1 id="hero-heading" className={styles.heroTitle}>
-                  {currentSlide.headline}
-                </h1>
-                <p className={styles.heroSubtitle}>{currentSlide.description}</p>
-                <div className={styles.heroActions}>
-                  <Button to={currentSlide.primaryTo} size="lg">
-                    {currentSlide.primaryLabel}
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </Button>
-                  <Button
-                    to={currentSlide.secondaryTo}
-                    variant="secondary"
-                    size="lg"
-                    className={styles.heroSecondaryBtn}
-                  >
-                    {currentSlide.secondaryLabel}
-                  </Button>
-                </div>
-
-                <div className={styles.heroControls}>
-                  <div className={styles.dots} role="group" aria-label="Hero slide selection">
-                    {HERO_SLIDES.map((slide, idx) => (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        className={`${styles.dotBtn} ${idx === slideIdx ? styles.dotActive : ''}`}
-                        onClick={() => setSlideIdx(idx)}
-                        aria-label={`Show slide ${idx + 1}: ${slide.headline}`}
-                        aria-pressed={idx === slideIdx}
-                      />
-                    ))}
-                  </div>
-
-                  <div className={styles.arrows}>
-                    <button
-                      type="button"
-                      className={styles.arrowBtn}
-                      onClick={() =>
-                        setSlideIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1))
-                      }
-                      aria-label="Previous hero slide"
-                    >
-                      <ChevronLeft size={17} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.arrowBtn}
-                      onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-                      aria-label="Next hero slide"
-                    >
-                      <ChevronRight size={17} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dynamic Sliding Product Spotlight across all products */}
-              <div
-                className={styles.heroSpotlightWrap}
-                onMouseEnter={() => setIsSpotlightHovered(true)}
-                onMouseLeave={() => setIsSpotlightHovered(false)}
-                onFocus={() => setIsSpotlightHovered(true)}
-                onBlur={() => setIsSpotlightHovered(false)}
-                aria-label="Dynamic product showcase slider"
-              >
-                <div className={styles.spotlightShell}>
-                  <div className={styles.spotlightTopBar}>
-                    <span className={styles.spotlightLabel}>
-                      <span className={styles.liveDot} aria-hidden="true" />
-                      Featured Showcase
-                    </span>
-
-                    <div className={styles.spotlightControls}>
-                      <span className={`${styles.spotlightCounter} tabular-nums`}>
-                        {productSlideIdx + 1} / {allProducts.length}
-                      </span>
-                      <button
-                        type="button"
-                        className={styles.spotCtrlBtn}
-                        onClick={handleHeroProductPrev}
-                        aria-label="Previous featured product"
-                      >
-                        <ChevronLeft size={14} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.spotCtrlBtn}
-                        onClick={() => setIsSpotlightPaused((prev) => !prev)}
-                        aria-pressed={isSpotlightPaused}
-                        aria-label={
-                          isSpotlightPaused
-                            ? 'Play product slide animation'
-                            : 'Pause product slide animation'
-                        }
-                      >
-                        {isSpotlightPaused ? (
-                          <Play size={13} aria-hidden="true" />
-                        ) : (
-                          <Pause size={13} aria-hidden="true" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.spotCtrlBtn}
-                        onClick={handleHeroProductNext}
-                        aria-label="Next featured product"
-                      >
-                        <ChevronRight size={14} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className={styles.spotlightViewport}>
-                    <div
-                      key={activeSpotlightProduct.id}
-                      className={
-                        productSlideDir === 'next'
-                          ? styles.spotlightCardNext
-                          : styles.spotlightCardPrev
-                      }
-                    >
-                      <Link
-                        to={`/product/${activeSpotlightProduct.slug}`}
-                        className={styles.spotlightMedia}
-                        aria-label={`Explore ${activeSpotlightProduct.name}`}
-                      >
-                        <img
-                          src={activeSpotlightProduct.image}
-                          alt={`${activeSpotlightProduct.name} — ${activeSpotlightProduct.packSize}`}
-                          className={styles.spotlightImg}
-                          width={400}
-                          height={300}
-                        />
-                        <div className={styles.spotlightBadges}>
-                          <span className={styles.spotBadgeCategory}>
-                            {activeSpotlightProduct.category}
-                          </span>
-                          {spotlightDiscount > 0 && (
-                            <span className={styles.spotBadgeDiscount}>
-                              {spotlightDiscount}% OFF
-                            </span>
-                          )}
-                        </div>
-                      </Link>
-
-                      <div className={styles.spotlightBody}>
-                        <Link
-                          to={`/product/${activeSpotlightProduct.slug}`}
-                          className={styles.spotlightTitle}
-                        >
-                          {activeSpotlightProduct.name}
-                        </Link>
-                        <p className={styles.spotlightDesc}>
-                          {activeSpotlightProduct.description}
-                        </p>
-
-                        <div className={styles.spotlightPriceRow}>
-                          <div>
-                            <span className={`${styles.spotlightPrice} tabular-nums`}>
-                              {formatINR(activeSpotlightProduct.price)}
-                            </span>
-                            {activeSpotlightProduct.mrp &&
-                              activeSpotlightProduct.mrp > activeSpotlightProduct.price && (
-                                <span className={`${styles.spotlightMrp} tabular-nums`}>
-                                  {formatINR(activeSpotlightProduct.mrp)}
-                                </span>
-                              )}
-                          </div>
-                          <span className={styles.spotlightPack}>
-                            {activeSpotlightProduct.packSize}
-                          </span>
-                        </div>
-
-                        <div className={styles.spotlightActions}>
-                          <Button size="sm" fullWidth onClick={handleAddSpotlightToCart}>
-                            <ShoppingBag size={14} aria-hidden="true" />
-                            Add to Cart
-                          </Button>
-                          <Button
-                            to={`/product/${activeSpotlightProduct.slug}`}
-                            variant="secondary"
-                            size="sm"
-                          >
-                            View
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.progressTrack} aria-hidden="true">
-                    <div
-                      key={`${activeSpotlightProduct.id}-${isSpotlightPaused}`}
-                      className={`${styles.progressBar} ${
-                        isSpotlightPaused || isSpotlightHovered ? styles.progressPaused : ''
-                      }`}
-                    />
-                  </div>
-                </div>
+            <div key={currentSlide.id} className={styles.heroContent}>
+              <span className={styles.heroEyebrow}>{currentSlide.eyebrow}</span>
+              <h1 id="hero-heading" className={styles.heroTitle}>
+                {currentSlide.headline}
+              </h1>
+              <p className={styles.heroSubtitle}>{currentSlide.description}</p>
+              <div className={styles.heroActions}>
+                <Button to={currentSlide.primaryTo} size="lg">
+                  {currentSlide.primaryLabel}
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Button>
+                <Button
+                  to={currentSlide.secondaryTo}
+                  variant="secondary"
+                  size="lg"
+                  className={styles.heroSecondaryBtn}
+                >
+                  {currentSlide.secondaryLabel}
+                </Button>
               </div>
             </div>
+
+            <div className={styles.heroBottomBar}>
+              <div className={styles.heroControls}>
+                <span className={`${styles.slideCounter} tabular-nums`}>
+                  {String(slideIdx + 1).padStart(2, '0')} /{' '}
+                  {String(HERO_SLIDES.length).padStart(2, '0')}
+                </span>
+
+                <div className={styles.dots} role="group" aria-label="Hero slide selection">
+                  {HERO_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      className={`${styles.dotBtn} ${idx === slideIdx ? styles.dotActive : ''}`}
+                      onClick={() => handleDotSelect(idx)}
+                      aria-label={`Show slide ${idx + 1}: ${slide.headline}`}
+                      aria-pressed={idx === slideIdx}
+                    />
+                  ))}
+                </div>
+
+                <div className={styles.arrows}>
+                  <button
+                    type="button"
+                    className={styles.arrowBtn}
+                    onClick={handleHeroPrev}
+                    aria-label="Previous hero slide"
+                  >
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.arrowBtn}
+                    onClick={() => setIsHeroPaused((prev) => !prev)}
+                    aria-pressed={isHeroPaused}
+                    aria-label={isHeroPaused ? 'Play hero slideshow' : 'Pause hero slideshow'}
+                  >
+                    {isHeroPaused ? (
+                      <Play size={15} aria-hidden="true" />
+                    ) : (
+                      <Pause size={15} aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.arrowBtn}
+                    onClick={handleHeroNext}
+                    aria-label="Next hero slide"
+                  >
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <a href="#all-products-section" className={styles.scrollCueBtn}>
+                <span>Browse All {allProducts.length} Products</span>
+                <ArrowDown size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className={styles.heroProgressTrack} aria-hidden="true">
+            <div
+              key={`${currentSlide.id}-${isHeroPaused}`}
+              className={`${styles.heroProgressBar} ${
+                isHeroPaused || isHeroHovered ? styles.progressPaused : ''
+              }`}
+            />
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="all-products-heading">
+      <section id="all-products-section" className="section" aria-labelledby="all-products-heading">
         <div className="container">
           <div className="section-header">
             <div>
