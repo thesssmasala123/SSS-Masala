@@ -101,7 +101,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(batterBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles hero slides, advances dynamic spotlight across all 17 products, and switches home quick-shop tabs', async () => {
+  it('cycles hero slides, advances dynamic spotlight across all 17 products, and filters all products by category tab', async () => {
     const user = userEvent.setup();
     renderRoute('/');
 
@@ -115,10 +115,6 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       screen.getByRole('button', { name: /Play product slide animation/i }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Slide 1 / 5')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Next product slide/i }));
-    expect(screen.getByText('Slide 2 / 5')).toBeInTheDocument();
-
     await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
     expect(
       screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
@@ -126,6 +122,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
 
     await user.click(screen.getByRole('tab', { name: /^Pickles$/i }));
     const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { name: /All Products \(4\)/i })).toBeInTheDocument();
     const mangoTitleLink = within(main).getByRole('link', { name: 'Mango Pickle' });
     expect(mangoTitleLink).toBeInTheDocument();
 

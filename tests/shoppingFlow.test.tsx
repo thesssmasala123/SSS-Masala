@@ -13,17 +13,18 @@ function renderAt(initialRoute: string) {
 }
 
 describe('Storefront End-to-End Shopping Flow', () => {
-  it('renders home page hero copy, 4 categories, and allows navigation to shop', async () => {
+  it('renders home page hero copy, category navigation, all 17 products, and allows navigation to shop', async () => {
     const user = userEvent.setup();
     renderAt('/');
 
     expect(
       screen.getByRole('heading', { name: /Bring Home the Taste of Tradition/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Spice Powders collection/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Masalas & Podis collection/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Pastes & Batters collection/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Pickles collection/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /All Products \(17\)/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Mirchi Powder' }).length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(screen.getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Shop All Products/i }));
     expect(screen.getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();

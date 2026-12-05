@@ -1,33 +1,21 @@
 import {
   ArrowRight,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Package,
   Pause,
   Play,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CategoryCard } from '../components/store/CategoryCard';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
-import { InlineMessage } from '../components/ui/InlineMessage';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { useToast } from '../context/ToastContext';
-import {
-  BRAND_PILLARS,
-  HOME_OFFERS,
-  SAMPLE_TESTIMONIALS,
-} from '../data/content';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { formatINR } from '../utils/formatCurrency';
-import { isValidEmail } from '../utils/validators';
 import styles from './HomePage.module.css';
 
 interface HeroSlide {
@@ -87,8 +75,6 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-const CARDS_PER_GRID_SLIDE = 4;
-
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
@@ -98,46 +84,26 @@ function prefersReducedMotion(): boolean {
 
 export function HomePage() {
   usePageMeta({
-    title: 'Indian Masalas, Spices & Pickles (Demo Storefront)',
+    title: 'Indian Masalas, Spices & Pickles',
     description:
-      'Explore flavourful Indian masalas, spice powders, whole spices, and traditional pickles on our static demonstration storefront.',
+      'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
   const { addItem } = useCart();
   const { showToast } = useToast();
-  const {
-    categories,
-    products: allProducts,
-    getBestSellers,
-    getFeaturedProducts,
-    queryProducts,
-  } = useCatalogue();
-
-  const bestSellers = getBestSellers(8);
-  const featuredPicks = getFeaturedProducts(8)
-    .filter((item) => !bestSellers.some((best) => best.id === item.id))
-    .slice(0, 4);
+  const { categories, products: allProducts, queryProducts } = useCatalogue();
 
   // Hero background banner state
   const [slideIdx, setSlideIdx] = useState(0);
 
-  // Dynamic Hero Product Spotlight Slider (cycles through all 26 products)
+  // Dynamic Hero Product Spotlight Slider (cycles through all products)
   const [productSlideIdx, setProductSlideIdx] = useState(0);
   const [productSlideDir, setProductSlideDir] = useState<'next' | 'prev'>('next');
   const [isSpotlightPaused, setIsSpotlightPaused] = useState(false);
   const [isSpotlightHovered, setIsSpotlightHovered] = useState(false);
 
-  // Bestsellers / Quick-Shop Carousel Tabs
-  const [activeTab, setActiveTab] = useState<string>('all-sliding');
-  const [gridPageIdx, setGridPageIdx] = useState(0);
-  const [gridSlideDir, setGridSlideDir] = useState<'next' | 'prev'>('next');
-  const [isGridHovered, setIsGridHovered] = useState(false);
-  const [isGridPaused, setIsGridPaused] = useState(false);
-
-  // Newsletter state
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterError, setNewsletterError] = useState('');
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  // Category filter tab for the full product grid below the banner
+  const [activeTab, setActiveTab] = useState<string>('all');
 
   const currentSlide = HERO_SLIDES[slideIdx];
   const activeSpotlightProduct = allProducts[productSlideIdx % allProducts.length];
@@ -150,7 +116,7 @@ export function HomePage() {
         )
       : 0;
 
-  // Auto-advance Hero Product Spotlight every 3.5 seconds across all 26 products
+  // Auto-advance Hero Product Spotlight every 3.5 seconds across all products
   useEffect(() => {
     if (isSpotlightPaused || isSpotlightHovered || prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
@@ -160,42 +126,10 @@ export function HomePage() {
     return () => window.clearInterval(timer);
   }, [isSpotlightPaused, isSpotlightHovered, allProducts.length]);
 
-  const tabProducts =
-    activeTab === 'all-sliding'
+  const displayedProducts =
+    activeTab === 'all'
       ? allProducts
-      : activeTab === 'best-sellers'
-        ? bestSellers
-        : queryProducts({ category: activeTab, sort: 'featured' });
-
-  const totalGridPages = Math.max(1, Math.ceil(tabProducts.length / CARDS_PER_GRID_SLIDE));
-  const safeGridPage = gridPageIdx % totalGridPages;
-  const visibleTabProducts = tabProducts.slice(
-    safeGridPage * CARDS_PER_GRID_SLIDE,
-    safeGridPage * CARDS_PER_GRID_SLIDE + CARDS_PER_GRID_SLIDE,
-  );
-
-  // Auto-slide product grid when viewing All 17 Products or multi-page category
-  useEffect(() => {
-    if (
-      totalGridPages <= 1 ||
-      isGridPaused ||
-      isGridHovered ||
-      prefersReducedMotion()
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setGridSlideDir('next');
-      setGridPageIdx((prev) => (prev + 1) % totalGridPages);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [totalGridPages, isGridPaused, isGridHovered]);
-
-  const handleTabChange = (nextTab: string) => {
-    setActiveTab(nextTab);
-    setGridPageIdx(0);
-    setGridSlideDir('next');
-  };
+      : queryProducts({ category: activeTab, sort: 'featured' });
 
   const handleHeroProductNext = () => {
     setProductSlideDir('next');
@@ -217,18 +151,6 @@ export function HomePage() {
       `Added ${activeSpotlightProduct.name} (${activeSpotlightProduct.packSize}) to cart`,
       { actionLabel: 'View Cart', actionTo: '/cart' },
     );
-  };
-
-  const handleNewsletterSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!isValidEmail(newsletterEmail)) {
-      setNewsletterError('Please enter a valid email address for the demo preview.');
-      setNewsletterSubmitted(false);
-      return;
-    }
-    setNewsletterError('');
-    setNewsletterSubmitted(true);
-    setNewsletterEmail('');
   };
 
   return (
@@ -306,7 +228,7 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Dynamic Sliding Product Spotlight across all 26 products */}
+              {/* Dynamic Sliding Product Spotlight across all products */}
               <div
                 className={styles.heroSpotlightWrap}
                 onMouseEnter={() => setIsSpotlightHovered(true)}
@@ -455,121 +377,32 @@ export function HomePage() {
         </div>
       </section>
 
-      <div className={styles.uspStrip} role="region" aria-label="Storefront highlights">
-        <div className={`container ${styles.uspGrid}`}>
-          <div className={styles.uspItem}>
-            <span className={styles.uspIcon} aria-hidden="true">
-              <Sparkles size={20} />
-            </span>
-            <div>
-              <p className={styles.uspTitle}>4 Kitchen Categories</p>
-              <p className={styles.uspSub}>Powders, Masalas &amp; Podis, Batters &amp; Pickles</p>
-            </div>
-          </div>
-          <div className={styles.uspItem}>
-            <span className={styles.uspIcon} aria-hidden="true">
-              <Package size={20} />
-            </span>
-            <div>
-              <p className={styles.uspTitle}>Flexible Pack Sizes</p>
-              <p className={styles.uspSub}>Select 100 g – 1 kg packs or sealed glass jars</p>
-            </div>
-          </div>
-          <div className={styles.uspItem}>
-            <span className={styles.uspIcon} aria-hidden="true">
-              <CheckCircle2 size={20} />
-            </span>
-            <div>
-              <p className={styles.uspTitle}>Ingredient Transparency</p>
-              <p className={styles.uspSub}>Clear sample ingredient, allergen &amp; storage notes</p>
-            </div>
-          </div>
-          <div className={styles.uspItem}>
-            <span className={styles.uspIcon} aria-hidden="true">
-              <ShieldCheck size={20} />
-            </span>
-            <div>
-              <p className={styles.uspTitle}>Transparent Demo Checkout</p>
-              <p className={styles.uspSub}>No real charges or payment data collected</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section className="section" aria-labelledby="categories-heading">
+      <section className="section" aria-labelledby="all-products-heading">
         <div className="container">
           <div className="section-header">
             <div>
-              <h2 id="categories-heading" className="section-title">
-                Shop by Category
+              <h2 id="all-products-heading" className="section-title">
+                All Products ({displayedProducts.length})
               </h2>
               <p className="section-subtitle">
-                Explore authentic spice powders, traditional podis, fresh batters, pastes, and pickles.
+                Switch pack sizes directly on any product card or filter by category below.
               </p>
             </div>
-            <Button to="/shop" variant="ghost">
-              View All 17 Products <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </div>
-
-          <div className="category-grid">
-            {categories.map((category) => (
-              <CategoryCard key={category.slug} category={category} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="section"
-        aria-labelledby="bestsellers-heading"
-        onMouseEnter={() => setIsGridHovered(true)}
-        onMouseLeave={() => setIsGridHovered(false)}
-      >
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 id="bestsellers-heading" className="section-title">
-                Explore All Products &amp; Bestsellers
-              </h2>
-              <p className="section-subtitle">
-                Slide through all 17 products or filter by category and switch pack sizes directly on any card.
-              </p>
-            </div>
-            <Button
-              to={
-                activeTab === 'all-sliding' || activeTab === 'best-sellers'
-                  ? '/shop'
-                  : `/category/${activeTab}`
-              }
-              variant="secondary"
-              size="sm"
-            >
-              {activeTab === 'all-sliding' || activeTab === 'best-sellers'
-                ? 'Browse Full Shop'
-                : 'See All in Category'}
+            <Button to="/shop" variant="secondary" size="sm">
+              Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
 
           <div className={styles.tabsToolbar}>
-            <div className={styles.tabsRow} role="tablist" aria-label="Quick category filter">
+            <div className={styles.tabsRow} role="tablist" aria-label="Filter products by category">
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'all-sliding'}
-                className={`${styles.tabBtn} ${activeTab === 'all-sliding' ? styles.tabActive : ''}`}
-                onClick={() => handleTabChange('all-sliding')}
+                aria-selected={activeTab === 'all'}
+                className={`${styles.tabBtn} ${activeTab === 'all' ? styles.tabActive : ''}`}
+                onClick={() => setActiveTab('all')}
               >
-                All 17 Products
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'best-sellers'}
-                className={`${styles.tabBtn} ${activeTab === 'best-sellers' ? styles.tabActive : ''}`}
-                onClick={() => handleTabChange('best-sellers')}
-              >
-                Best Sellers
+                All Products ({allProducts.length})
               </button>
               {categories.map((cat) => (
                 <button
@@ -578,260 +411,15 @@ export function HomePage() {
                   role="tab"
                   aria-selected={activeTab === cat.slug}
                   className={`${styles.tabBtn} ${activeTab === cat.slug ? styles.tabActive : ''}`}
-                  onClick={() => handleTabChange(cat.slug)}
+                  onClick={() => setActiveTab(cat.slug)}
                 >
                   {cat.name}
                 </button>
               ))}
             </div>
-
-            {totalGridPages > 1 && (
-              <div className={styles.gridCarouselControls}>
-                <span className={`${styles.gridPageIndicator} tabular-nums`}>
-                  Slide {safeGridPage + 1} / {totalGridPages}
-                </span>
-                <button
-                  type="button"
-                  className={styles.gridSlideBtn}
-                  onClick={() => {
-                    setGridSlideDir('prev');
-                    setGridPageIdx((prev) => (prev === 0 ? totalGridPages - 1 : prev - 1));
-                  }}
-                  aria-label="Previous product slide"
-                >
-                  <ChevronLeft size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className={styles.gridSlideBtn}
-                  onClick={() => setIsGridPaused((prev) => !prev)}
-                  aria-pressed={isGridPaused}
-                  aria-label={isGridPaused ? 'Auto-slide products' : 'Pause product carousel'}
-                >
-                  {isGridPaused ? (
-                    <Play size={14} aria-hidden="true" />
-                  ) : (
-                    <Pause size={14} aria-hidden="true" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className={styles.gridSlideBtn}
-                  onClick={() => {
-                    setGridSlideDir('next');
-                    setGridPageIdx((prev) => (prev + 1) % totalGridPages);
-                  }}
-                  aria-label="Next product slide"
-                >
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            )}
           </div>
 
-          <div
-            key={`${activeTab}-${safeGridPage}`}
-            className={
-              gridSlideDir === 'next' ? styles.gridSlideWrapNext : styles.gridSlideWrapPrev
-            }
-          >
-            <ProductGrid products={visibleTabProducts} />
-          </div>
-        </div>
-      </section>
-
-      <section className={`section ${styles.offersBand}`} aria-labelledby="offers-heading">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 id="offers-heading" className="section-title">
-                Signature Podis, Masalas &amp; Pickles
-              </h2>
-              <p className="section-subtitle">
-                Explore homestyle Telugu podis, everyday spice blends, and vegetarian &amp; chicken pickles.
-              </p>
-            </div>
-            <Button to="/shop" variant="ghost">
-              Shop Full Range <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </div>
-
-          <div className={styles.promoGrid}>
-            <article className={`${styles.promoCard} ${styles.promoDark}`}>
-              <div className={styles.promoBody}>
-                <span className={styles.promoBadge}>{HOME_OFFERS[0].badge}</span>
-                <h3 className={styles.promoTitle}>{HOME_OFFERS[0].title}</h3>
-                <p className={styles.promoDesc}>{HOME_OFFERS[0].description}</p>
-                <Button to={HOME_OFFERS[0].ctaTo} size="sm">
-                  {HOME_OFFERS[0].ctaLabel}
-                </Button>
-              </div>
-              <div className={styles.promoMedia}>
-                <img
-                  src="/images/products/pappula-talimpu-powder.jpg"
-                  alt="Pappula Talimpu Powder and roasted spice blends in terracotta bowl"
-                  loading="lazy"
-                  width={480}
-                  height={360}
-                />
-              </div>
-            </article>
-
-            <article className={`${styles.promoCard} ${styles.promoCrimson}`}>
-              <div className={styles.promoBody}>
-                <span className={styles.promoBadge}>{HOME_OFFERS[1].badge}</span>
-                <h3 className={styles.promoTitle}>{HOME_OFFERS[1].title}</h3>
-                <p className={styles.promoDesc}>{HOME_OFFERS[1].description}</p>
-                <Button to={HOME_OFFERS[1].ctaTo} variant="secondary" size="sm">
-                  {HOME_OFFERS[1].ctaLabel}
-                </Button>
-              </div>
-              <div className={styles.promoMedia}>
-                <img
-                  src="/images/products/mango-pickle.jpg"
-                  alt="Traditional Mango Pickle in a glass jar with serving dish"
-                  loading="lazy"
-                  width={480}
-                  height={360}
-                />
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {featuredPicks.length > 0 && (
-        <section className="section" aria-labelledby="featured-heading">
-          <div className="container">
-            <div className="section-header">
-              <div>
-                <h2 id="featured-heading" className="section-title">
-                  More Kitchen Essentials
-                </h2>
-                <p className="section-subtitle">
-                  Explore Coriander Powder, Rasam Powder, Idli Batter, and Tomato Pickle.
-                </p>
-              </div>
-              <Button to="/shop" variant="ghost">
-                View All 17 Items <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            </div>
-            <ProductGrid products={featuredPicks} />
-          </div>
-        </section>
-      )}
-
-      <section className="section" aria-labelledby="brand-promise-heading">
-        <div className={`container ${styles.storyGrid}`}>
-          <div className={styles.storyMedia}>
-            <img
-              src="/images/hero/spice-craft.jpg"
-              alt="Stone mortar and pestle surrounded by cinnamon, star anise, cloves, cardamom, and peppercorns"
-              loading="lazy"
-              width={1376}
-              height={768}
-            />
-          </div>
-
-          <div>
-            <h2 id="brand-promise-heading" className="section-title">
-              Thoughtful Indian Pantry Essentials
-            </h2>
-            <p className="section-subtitle">{SITE_CONFIG.brandPromise}</p>
-
-            <div className={styles.pillarsGrid}>
-              {BRAND_PILLARS.map((pillar) => (
-                <div key={pillar.title} className={styles.pillarCard}>
-                  <h3 className={styles.pillarTitle}>{pillar.title}</h3>
-                  <p className={styles.pillarDesc}>{pillar.description}</p>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ marginTop: 'var(--space-6)' }}>
-              <Button to="/about" variant="secondary">
-                Read Our Brand Philosophy
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className={`section ${styles.quotesBand}`} aria-labelledby="quotes-heading">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 id="quotes-heading" className="section-title">
-                What Home Cooks Say (Sample Quotes)
-              </h2>
-              <p className="section-subtitle">
-                Illustrative placeholder customer quotes demonstrating layout until verified reviews are collected.
-              </p>
-            </div>
-          </div>
-
-          <div className={styles.quotesGrid}>
-            {SAMPLE_TESTIMONIALS.map((item) => (
-              <figure key={item.id} className={styles.quoteCard} style={{ margin: 0 }}>
-                <blockquote style={{ margin: 0 }}>
-                  <p className={styles.quoteSampleTag}>{item.sampleLabel}</p>
-                  <p className={styles.quoteText} style={{ marginTop: 'var(--space-2)' }}>
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                </blockquote>
-                <figcaption>
-                  <p className={styles.quoteAuthor}>{item.author}</p>
-                  <p className={styles.quoteLoc}>{item.location}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="newsletter-heading">
-        <div className="container">
-          <div className={styles.newsletterBox}>
-            <div>
-              <h2 id="newsletter-heading" className={styles.newsletterTitle}>
-                Get Seasonal Pickle &amp; Spice Updates
-              </h2>
-              <p className={styles.newsletterSub}>
-                Preview our newsletter signup layout. No email address is saved or transmitted in this Version 1 demo.
-              </p>
-            </div>
-
-            <div>
-              {newsletterSubmitted ? (
-                <InlineMessage tone="success" title="Demo Signup Confirmed">
-                  Preview feedback only — no email address was saved or transmitted to a mailing list.
-                </InlineMessage>
-              ) : (
-                <form className={styles.newsletterForm} onSubmit={handleNewsletterSubmit} noValidate>
-                  <label htmlFor="home-newsletter-email" className="sr-only">
-                    Email address for demo newsletter preview
-                  </label>
-                  <input
-                    id="home-newsletter-email"
-                    type="email"
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className={styles.newsletterInput}
-                  />
-                  <Button type="submit">Subscribe Preview</Button>
-                  {newsletterError && (
-                    <p className={styles.newsletterError} role="alert">
-                      {newsletterError}
-                    </p>
-                  )}
-                  <p className={styles.newsletterNote}>
-                    Static demo UI only — email entries remain purely in your browser.
-                  </p>
-                </form>
-              )}
-            </div>
-          </div>
+          <ProductGrid products={displayedProducts} />
         </div>
       </section>
     </>
