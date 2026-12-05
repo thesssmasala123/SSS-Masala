@@ -213,3 +213,52 @@
   font-weight: 700;
   color: var(--color-secondary);
 }
+
+.inCartControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-secondary-bg);
+  border: 1.5px solid var(--color-secondary);
+}
+
+.cardStepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.stepBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: var(--color-secondary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepBtn:hover {
+  background: var(--color-secondary-hover);
+}
+
+.stepQty {
+  min-width: 24px;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.inCartLink {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-secondary);
+  padding: 0 8px;
+  text-decoration: underline;
+}

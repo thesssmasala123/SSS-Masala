@@ -1,4 +1,4 @@
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
@@ -10,7 +10,7 @@ import { Button } from '../ui/Button';
 import styles from './ProductCard.module.css';
 
 export function ProductCard({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { items, addItem, updateQuantity, openDrawer } = useCart();
   const { showToast } = useToast();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
@@ -20,6 +20,10 @@ export function ProductCard({ product }: { product: Product }) {
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
   const currentPack = activeVariant?.label ?? product.packSize;
+
+  const cartEntry = items.find(
+    (item) => item.productId === product.id && item.variantLabel === currentPack,
+  );
 
   const discountPct =
     currentMrp && currentMrp > currentPrice
@@ -129,10 +133,43 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
 
-          <Button size="sm" fullWidth onClick={handleAdd} aria-label={`Add ${product.name} to cart`}>
-            <ShoppingBag size={15} aria-hidden="true" />
-            Add to Cart
-          </Button>
+          {cartEntry ? (
+            <div className={styles.inCartControls}>
+              <div className={styles.cardStepper}>
+                <button
+                  type="button"
+                  className={styles.stepBtn}
+                  onClick={() =>
+                    updateQuantity(product.id, currentPack, cartEntry.quantity - 1)
+                  }
+                  aria-label={`Decrease quantity of ${product.name}`}
+                >
+                  <Minus size={14} aria-hidden="true" />
+                </button>
+                <span className={`${styles.stepQty} tabular-nums`}>
+                  {cartEntry.quantity}
+                </span>
+                <button
+                  type="button"
+                  className={styles.stepBtn}
+                  onClick={() =>
+                    updateQuantity(product.id, currentPack, cartEntry.quantity + 1)
+                  }
+                  aria-label={`Increase quantity of ${product.name}`}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                </button>
+              </div>
+              <button type="button" className={styles.inCartLink} onClick={openDrawer}>
+                In Cart (View)
+              </button>
+            </div>
+          ) : (
+            <Button size="sm" fullWidth onClick={handleAdd} aria-label={`Add ${product.name} to cart`}>
+              <ShoppingBag size={15} aria-hidden="true" />
+              Add to Cart
+            </Button>
+          )}
         </div>
       </div>
     </article>

@@ -56,7 +56,7 @@ export function CartDrawer() {
             <EmptyState
               icon={<ShoppingBag size={26} />}
               title="Your cart is empty"
-              description="Explore our masalas, spice powders, whole spices, and pickles to try the demo cart."
+              description="Explore our spice powders, masalas & podis, fresh batters, and pickles to get started."
               actions={
                 <Button to="/shop" onClick={closeDrawer}>
                   Browse Shop

@@ -4,6 +4,7 @@ import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { CartDrawer } from './components/store/CartDrawer';
+import { FloatingCartBar } from './components/store/FloatingCartBar';
 import { ToastRegion } from './components/ui/Toast';
 import { CartProvider } from './context/CartContext';
 import { CatalogueProvider } from './context/CatalogueContext';
@@ -73,6 +74,7 @@ export function App() {
             </main>
 
             <Footer />
+            <FloatingCartBar />
             <CartDrawer />
             <ToastRegion />
           </CartProvider>
