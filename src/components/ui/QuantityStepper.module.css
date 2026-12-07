@@ -28,10 +28,22 @@
   cursor: not-allowed;
 }
 
+.stepper:focus-within {
+  border-color: var(--color-primary);
+}
+
 .value {
-  min-width: 36px;
+  width: 44px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
   text-align: center;
   font-weight: 600;
   font-size: var(--text-sm);
   padding-inline: var(--space-1);
+}
+
+.value:focus {
+  outline: none;
 }

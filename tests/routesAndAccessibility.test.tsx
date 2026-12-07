@@ -67,8 +67,15 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText('₹570')).toBeInTheDocument();
     expect(screen.getByText(/• 2 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
 
+    const qtyInput = screen.getByRole('spinbutton', { name: /Quantity for Mirchi Powder/i });
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '5');
+    expect(qtyInput).toHaveValue('5');
+    expect(screen.getByText('₹1,425')).toBeInTheDocument();
+    expect(screen.getByText(/• 5 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
-    expect(screen.getByText(/Added 2 × Mirchi Powder \(500 g\) to cart/i)).toBeInTheDocument();
+    expect(screen.getByText(/Added 5 × Mirchi Powder \(500 g\) to cart/i)).toBeInTheDocument();
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {
