@@ -227,12 +227,34 @@ export function ProductDetailPage() {
                     </button>
                   );
                 })}
+                {bulkVariants.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPackSelection((prev) =>
+                        prev.group === 'bulk' ? prev : { group: 'bulk', index: 0 },
+                      )
+                    }
+                    aria-pressed={packSelection.group === 'bulk'}
+                    className={`${styles.variantBtn} ${styles.bulkTriggerBtn} ${
+                      packSelection.group === 'bulk' ? styles.variantActive : ''
+                    }`}
+                  >
+                    <Package size={15} aria-hidden="true" />
+                    <span>Bulk</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
 
           {bulkVariants.length > 0 && (
-            <section className={styles.bulkBox} aria-labelledby="bulk-orders-heading">
+            <section
+              className={`${styles.bulkBox} ${
+                packSelection.group === 'bulk' ? styles.bulkBoxActive : ''
+              }`}
+              aria-labelledby="bulk-orders-heading"
+            >
               <div className={styles.bulkHeader}>
                 <h2 id="bulk-orders-heading" className={styles.bulkTitle}>
                   <Package size={16} aria-hidden="true" />
