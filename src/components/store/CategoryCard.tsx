@@ -24,16 +24,13 @@ export function CategoryCard({ category }: { category: CategoryInfo }) {
           width={400}
           height={300}
         />
+        <span className={styles.countPill}>{count} items</span>
       </div>
       <div className={styles.body}>
-        <div className={styles.metaRow}>
-          <span className={styles.countText}>{count} Kitchen Staples</span>
-          <span className={styles.arrow} aria-hidden="true">
-            <ArrowRight size={15} />
-          </span>
-        </div>
         <h3 className={styles.name}>{category.name}</h3>
-        <p className={styles.desc}>{category.shortDescription}</p>
+        <span className={styles.arrow} aria-hidden="true">
+          <ArrowRight size={15} />
+        </span>
       </div>
     </Link>
   );

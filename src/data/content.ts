@@ -66,9 +66,9 @@ export const BRAND_PILLARS = [
       'Care instructions tailored to dry spice powders, chilled batters/pastes, and oil-cured pickles.',
   },
   {
-    title: 'Cash on Delivery & Enquiry',
+    title: 'Honest Demo Storefront',
     description:
-      'Compare pack sizes clearly, add to your cart, and place orders or enquiries without collecting card or UPI credentials.',
+      'Built as a transparent front-end prototype: browse, filter, manage your cart, and preview checkout with zero payment collection.',
   },
 ];
 

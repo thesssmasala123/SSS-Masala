@@ -104,9 +104,9 @@
       { "label": "200 g", "price": 135 },
       { "label": "400 g", "price": 255 }
     ],
-    "image": "/images/products/coconut-powder.jpg",
+    "image": "/images/products/coconut-powder.svg",
     "gallery": [
-      "/images/products/coconut-powder.jpg",
+      "/images/products/coconut-powder.svg",
       "/images/hero/pantry-hero.jpg"
     ],
     "featured": false,
@@ -245,9 +245,9 @@
       { "label": "150 g", "price": 155 },
       { "label": "300 g", "price": 290 }
     ],
-    "image": "/images/products/tamarind-leaves-powder.jpg",
+    "image": "/images/products/tamarind-leaves-powder.svg",
     "gallery": [
-      "/images/products/tamarind-leaves-powder.jpg",
+      "/images/products/tamarind-leaves-powder.svg",
       "/images/hero/pantry-hero.jpg"
     ],
     "featured": true,
@@ -345,9 +345,9 @@
       { "label": "250 g Jar", "price": 95, "mrp": 110 },
       { "label": "500 g Jar", "price": 175, "mrp": 199 }
     ],
-    "image": "/images/products/ginger-garlic-paste.jpg",
+    "image": "/images/products/ginger-garlic-paste.svg",
     "gallery": [
-      "/images/products/ginger-garlic-paste.jpg",
+      "/images/products/ginger-garlic-paste.svg",
       "/images/hero/pantry-hero.jpg"
     ],
     "featured": true,

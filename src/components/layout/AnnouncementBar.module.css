@@ -1,9 +1,9 @@
 .bar {
-  background-color: var(--color-primary);
-  color: #f3efe4;
+  background-color: var(--color-espresso);
+  color: #f6efe6;
   font-size: var(--text-xs);
   padding: 0.45rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .inner {
@@ -32,7 +32,6 @@
 .highlight {
   color: var(--color-accent-gold-bright);
   font-weight: 700;
-  letter-spacing: 0.03em;
 }
 
 .utilityLinks {
@@ -44,16 +43,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    color: #dfe6dc;
+    color: #d9cbb9;
   }
 }
 
-.utilityLink {
-  transition: color var(--transition-fast);
-}
-
 .utilityLink:hover {
-  color: var(--color-accent-gold-bright);
+  color: #ffffff;
   text-decoration: underline;
-  text-underline-offset: 3px;
 }

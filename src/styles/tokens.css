@@ -1,49 +1,40 @@
 :root {
-  /* Modern Artisanal Indian D2C Design System (WCAG 2.2 AA Checked) */
-  --color-bg: #f8f5ed;              /* Warm ivory / natural cream */
-  --color-surface: #ffffff;         /* Pure clean card paper */
-  --color-surface-ivory: #fcfaf4;   /* Soft warm ivory card tint */
-  --color-surface-alt: #f0ebe0;     /* Subtle parchment stone */
+  /* Luxury Indian D2C Spice & Pantry Theme (WCAG 2.2 AA checked) */
+  --color-primary: #b22e22;
+  --color-primary-hover: #8f2218;
+  --color-primary-tint: #faecea;
 
-  /* Primary: Deep Forest Green */
-  --color-primary: #254b36;
-  --color-primary-hover: #1b3828;
-  --color-primary-tint: #ebf2ee;
+  --color-accent-gold: #df9017;
+  --color-accent-gold-bright: #f4b740;
+  --color-accent-gold-dark: #7d4a02;
+  --color-accent-gold-bg: #fef5e4;
 
-  /* Secondary: Muted Terracotta (subtly echoing heritage spice warmth) */
-  --color-secondary: #a74732;
-  --color-secondary-hover: #893725;
-  --color-secondary-bg: #f8ebe7;
+  --color-secondary: #235d3a;
+  --color-secondary-hover: #1a472c;
+  --color-secondary-bg: #eaf4ee;
 
-  /* Accent: Soft Turmeric Gold */
-  --color-accent-gold: #d6a644;
-  --color-accent-gold-bright: #e4bc65;
-  --color-accent-gold-dark: #755410;
-  --color-accent-gold-bg: #fbf4e2;
+  --color-espresso: #1e120d;
+  --color-espresso-soft: #2e1d16;
 
-  /* Botanical Deep Umber / Forest Charcoal for dark bands & footers */
-  --color-espresso: #1c2e22;
-  --color-espresso-soft: #273e2f;
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3ece2;
+  --color-border: #e7ddd0;
+  --color-border-strong: #cdbea9;
 
-  /* Hairline Neutral Borders */
-  --color-border: #e4dec9;
-  --color-border-strong: #ccc3aa;
+  --color-text: #1c1512;
+  --color-text-muted: #5d534b;
+  --color-text-inverse: #ffffff;
 
-  /* Typography Ink */
-  --color-text: #292820;            /* Dark charcoal */
-  --color-text-muted: #5d594c;      /* Warm olive slate */
-  --color-text-inverse: #f8f5ed;
+  --color-error: #b42318;
+  --color-error-bg: #fef3f2;
+  --color-info: #1e4e79;
+  --color-info-bg: #eff6fb;
+  --color-warning: #7a4b04;
+  --color-warning-bg: #fef7e6;
 
-  /* Semantic Status */
-  --color-error: #a63226;
-  --color-error-bg: #fbeceb;
-  --color-info: #254b36;
-  --color-info-bg: #eef4f0;
-  --color-warning: #755410;
-  --color-warning-bg: #fbf4e2;
-
-  /* Editorial Typography */
-  --font-display: 'Fraunces', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  /* Typography (2 font families) */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Type Scale */
@@ -52,9 +43,9 @@
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
-  --text-2xl: 1.55rem;
-  --text-3xl: clamp(1.75rem, 2.6vw, 2.35rem);
-  --text-4xl: clamp(2.25rem, 4.2vw, 3.45rem);
+  --text-2xl: 1.5rem;
+  --text-3xl: clamp(1.65rem, 2.5vw, 2.15rem);
+  --text-4xl: clamp(2rem, 3.8vw, 3.15rem);
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -65,8 +56,8 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
-  --space-12: 3.25rem;
-  --space-16: 4.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
 
   /* Layout & Radii */
   --container-max: 1280px;
@@ -76,10 +67,10 @@
   --radius-xl: 20px;
   --radius-pill: 9999px;
 
-  /* Subtle Archival Elevation (avoiding heavy shadows) */
-  --shadow-sm: 0 1px 2px rgba(41, 40, 32, 0.04);
-  --shadow-md: 0 6px 18px rgba(41, 40, 32, 0.06);
-  --shadow-lg: 0 14px 32px rgba(28, 46, 34, 0.1);
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(30, 18, 13, 0.06), 0 1px 2px rgba(30, 18, 13, 0.04);
+  --shadow-md: 0 8px 24px rgba(30, 18, 13, 0.08);
+  --shadow-lg: 0 18px 40px rgba(30, 18, 13, 0.14);
 
   /* Z-index layers */
   --z-header: 30;
@@ -87,6 +78,6 @@
   --z-toast: 60;
 
   /* Motion */
-  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
 }

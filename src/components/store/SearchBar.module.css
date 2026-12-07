@@ -7,7 +7,7 @@
 
 .icon {
   position: absolute;
-  left: 14px;
+  left: 12px;
   color: var(--color-text-muted);
   pointer-events: none;
 }
@@ -15,18 +15,17 @@
 .input {
   width: 100%;
   min-height: 40px;
-  padding: 0.45rem 4.8rem 0.45rem 2.45rem;
-  border: 1px solid var(--color-border-strong);
+  padding: 0.45rem 4.8rem 0.45rem 2.35rem;
+  border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-sm);
-  transition: border-color var(--transition-fast);
 }
 
 .compact .input {
   min-height: 38px;
-  background: var(--color-surface-ivory);
+  background: var(--color-bg);
 }
 
 .input:focus {
@@ -57,14 +56,13 @@
   position: absolute;
   right: 4px;
   height: 32px;
-  padding: 0 0.85rem;
+  padding: 0 0.7rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-text-inverse);
   font-size: var(--text-xs);
-  font-weight: 600;
-  transition: background-color var(--transition-fast);
+  font-weight: 700;
 }
 
 .submitBtn:hover {
