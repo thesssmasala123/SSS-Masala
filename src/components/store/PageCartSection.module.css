@@ -70,10 +70,9 @@
   right: 0;
   bottom: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  border-top: 2px solid var(--color-espresso);
-  box-shadow: 0 -10px 30px rgba(30, 18, 13, 0.14);
+  background: var(--color-surface);
+  border-top: 2px solid var(--color-primary);
+  box-shadow: 0 -4px 16px rgba(41, 40, 32, 0.08);
 }
 
 .barTray {
@@ -313,10 +312,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0.42rem 0.85rem;
+  padding: 0.42rem 0.9rem;
   border-radius: var(--radius-pill);
-  background: var(--color-espresso);
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 700;

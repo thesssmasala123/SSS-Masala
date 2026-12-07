@@ -101,32 +101,40 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(batterBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles full-page hero slides, pauses slideshow, and filters all products by category tab', async () => {
+  it('renders editorial homepage sections, submits newsletter form, filters category tabs, and updates downside bar cart', async () => {
     const user = userEvent.setup();
     renderRoute('/');
 
-    expect(screen.queryByText(/Featured Showcase/i)).not.toBeInTheDocument();
-    expect(screen.getByText('01 / 03')).toBeInTheDocument();
-
-    const pauseBtn = screen.getByRole('button', { name: /Pause hero slideshow/i });
-    await user.click(pauseBtn);
-    expect(screen.getByRole('button', { name: /Play hero slideshow/i })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
-    expect(screen.getByText('02 / 03')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explore Our Products/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Discover Our Story/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Shop by Category/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Bestselling Products/i })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
+      screen.getByRole('heading', { name: /Honest Ingredients, Familiar Home Flavours/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Featured Collections/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Why Choose Our Products/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Customer Reviews/i })).toBeInTheDocument();
+
+    const newsletterInput = screen.getByLabelText(/Email address for newsletter/i);
+    await user.type(newsletterInput, 'chef@example.in');
+    await user.click(screen.getByRole('button', { name: /Subscribe/i }));
+    expect(
+      screen.getByText(/chef@example\.in has been noted for seasonal kitchen notes/i),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /^Pickles$/i }));
     const main = screen.getByRole('main');
-    expect(within(main).getByRole('heading', { name: /All Products \(4\)/i })).toBeInTheDocument();
-    const mangoTitleLink = within(main).getByRole('link', { name: 'Mango Pickle' });
+    const collectionsSection = within(main).getByRole('region', {
+      name: /Featured Collections/i,
+    });
+    expect(within(collectionsSection).getByRole('heading', { name: /All Products \(4\)/i })).toBeInTheDocument();
+    const mangoTitleLink = within(collectionsSection).getByRole('link', { name: 'Mango Pickle' });
     expect(mangoTitleLink).toBeInTheDocument();
 
     const mangoCard = mangoTitleLink.closest('article');
     expect(mangoCard).not.toBeNull();
-    const pickleCardVariants = within(main).getByRole('group', {
+    const pickleCardVariants = within(mangoCard as HTMLElement).getByRole('group', {
       name: /Pack sizes for Mango Pickle/i,
     });
     await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));

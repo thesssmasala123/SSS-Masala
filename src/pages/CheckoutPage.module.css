@@ -99,6 +99,13 @@
   gap: var(--space-4);
 }
 
+@media (min-width: 900px) {
+  .summaryCard {
+    position: sticky;
+    top: 132px;
+  }
+}
+
 .summaryList {
   display: flex;
   flex-direction: column;

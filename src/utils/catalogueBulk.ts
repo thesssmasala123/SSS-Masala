@@ -36,7 +36,7 @@ export interface BulkCsvParseRow {
 export const CATEGORY_DEFAULT_IMAGE: Record<CategorySlug, string> = {
   'spice-powders': '/images/products/mirchi-powder.jpg',
   masalas: '/images/products/biryani-masala.jpg',
-  'batters-pastes': '/images/products/dosa-batter.svg',
+  'batters-pastes': '/images/products/ginger-garlic-paste.jpg',
   pickles: '/images/products/mango-pickle.jpg',
 };
 
@@ -44,14 +44,14 @@ export const STORE_IMAGE_PRESETS: Array<{ label: string; path: string }> = [
   { label: 'Mirchi Powder', path: '/images/products/mirchi-powder.jpg' },
   { label: 'Coriander Powder', path: '/images/products/coriander-powder.jpg' },
   { label: 'Turmeric Powder', path: '/images/products/turmeric-powder.jpg' },
-  { label: 'Coconut Powder', path: '/images/products/coconut-powder.svg' },
+  { label: 'Coconut Powder', path: '/images/products/coconut-powder.jpg' },
   { label: 'Rasam Powder', path: '/images/products/rasam-powder.jpg' },
   { label: 'Sambar Powder', path: '/images/products/sambar-powder.jpg' },
   { label: 'Biryani Masala', path: '/images/products/biryani-masala.jpg' },
-  { label: 'Tamarind Leaves Powder', path: '/images/products/tamarind-leaves-powder.svg' },
+  { label: 'Tamarind Leaves Powder', path: '/images/products/tamarind-leaves-powder.jpg' },
   { label: 'Groundnut Seeds Powder', path: '/images/products/groundnut-seeds-powder.jpg' },
   { label: 'Pappula (Talimpu) Powder', path: '/images/products/pappula-talimpu-powder.jpg' },
-  { label: 'Ginger & Garlic Paste', path: '/images/products/ginger-garlic-paste.svg' },
+  { label: 'Ginger & Garlic Paste', path: '/images/products/ginger-garlic-paste.jpg' },
   { label: 'Dosa Batter', path: '/images/products/dosa-batter.svg' },
   { label: 'Idli Batter', path: '/images/products/idli-batter.svg' },
   { label: 'Mango Pickle', path: '/images/products/mango-pickle.jpg' },

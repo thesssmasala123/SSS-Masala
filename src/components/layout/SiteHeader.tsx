@@ -1,4 +1,4 @@
-import { Heart, Menu, PlusCircle, ShoppingBag } from 'lucide-react';
+import { Heart, Menu, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
@@ -81,7 +81,7 @@ export function SiteHeader() {
               onClick={openDrawer}
               aria-label={`Open cart (${totalItems} items)`}
             >
-              <ShoppingBag size={18} aria-hidden="true" />
+              <ShoppingBag size={17} aria-hidden="true" />
               <span className={styles.cartLabel}>Cart</span>
               {subtotal > 0 && (
                 <span className={`${styles.hideMobile} tabular-nums`}>
@@ -121,18 +121,17 @@ export function SiteHeader() {
                   `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
                 }
               >
-                About
+                About Us
               </NavLink>
             </nav>
 
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `${styles.adminNavPill} ${isActive ? styles.adminNavPillActive : ''}`
+                `${styles.adminNavLink} ${isActive ? styles.adminNavLinkActive : ''}`
               }
             >
-              <PlusCircle size={15} aria-hidden="true" />
-              <span>Shop Manager</span>
+              Shop Manager
             </NavLink>
           </div>
         </div>

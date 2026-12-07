@@ -69,7 +69,10 @@ describe('Shop Manager — Bulk Products & Variants', () => {
 
     await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
     expect(screen.getByRole('heading', { name: /All Products \(20\)/i })).toBeInTheDocument();
-    const mirchiCard = screen.getByRole('link', { name: 'Mirchi Powder' }).closest('article')!;
+    const collectionsSection = screen.getByRole('region', { name: /Featured Collections/i });
+    const mirchiCard = within(collectionsSection)
+      .getByRole('link', { name: 'Mirchi Powder' })
+      .closest('article')!;
     expect(within(mirchiCard).getByRole('button', { name: '1 kg Bulk Pack' })).toBeInTheDocument();
   });
 });

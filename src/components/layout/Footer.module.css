@@ -1,9 +1,10 @@
 .footer {
   background: var(--color-espresso);
-  color: #e9e2d8;
+  color: #e6e2d5;
   padding-top: var(--space-12);
-  padding-bottom: calc(var(--space-12) + 64px);
-  margin-top: var(--space-12);
+  padding-bottom: calc(var(--space-12) + 72px);
+  margin-top: var(--space-16);
+  border-top: 3px solid var(--color-accent-gold);
 }
 
 .grid {
@@ -20,38 +21,42 @@
 
 @media (min-width: 1024px) {
   .grid {
-    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.55fr repeat(3, minmax(0, 1fr));
   }
 }
 
 .brandHeading {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  color: var(--color-surface);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-bg);
   margin-bottom: var(--space-3);
 }
 
 .brandDesc {
   font-size: var(--text-sm);
-  color: #cfc5b7;
-  max-width: 36ch;
+  color: #cbcabf;
+  max-width: 38ch;
+  line-height: 1.6;
 }
 
 .demoNote {
   margin-top: var(--space-4);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(248, 245, 237, 0.08);
+  border: 1px solid rgba(214, 166, 68, 0.28);
   font-size: var(--text-xs);
-  color: #ffd17a;
+  color: var(--color-accent-gold-bright);
+  line-height: 1.5;
 }
 
 .colTitle {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-surface);
-  margin-bottom: var(--space-3);
+  letter-spacing: 0.08em;
+  color: var(--color-accent-gold-bright);
+  margin-bottom: var(--space-4);
 }
 
 .linkList {
@@ -62,23 +67,24 @@
 }
 
 .link {
-  color: #cfc5b7;
+  color: #d6d3c7;
   transition: color var(--transition-fast);
 }
 
 .link:hover {
   color: #ffffff;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .bottom {
   margin-top: var(--space-10);
   padding-top: var(--space-6);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(248, 245, 237, 0.14);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-3);
   font-size: var(--text-xs);
-  color: #b8ad9e;
+  color: #bab6a8;
 }

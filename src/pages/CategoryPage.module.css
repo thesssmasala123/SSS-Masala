@@ -3,37 +3,38 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: center;
-  background: linear-gradient(135deg, var(--color-espresso) 0%, var(--color-espresso-soft) 100%);
-  color: #ffffff;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
   margin-bottom: var(--space-8);
-  box-shadow: var(--shadow-md);
 }
 
 @media (min-width: 768px) {
   .banner {
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: 1.35fr 1fr;
     padding: var(--space-8);
   }
 }
 
 .title {
   font-size: var(--text-3xl);
-  color: #ffffff;
-  margin-bottom: var(--space-2);
+  color: var(--color-text);
+  margin-bottom: var(--space-3);
 }
 
 .intro {
-  color: #e4d7c9;
+  color: var(--color-text-muted);
   max-width: 58ch;
+  line-height: 1.65;
 }
 
 .media {
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--color-border);
   background: var(--color-surface-alt);
 }
 
@@ -60,9 +61,9 @@
 
 .chipBtn {
   min-height: 38px;
-  padding: 0.4rem 0.95rem;
+  padding: 0.4rem 1rem;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -76,8 +77,8 @@
 }
 
 .chipActive {
-  background: var(--color-espresso);
-  border-color: var(--color-espresso);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: var(--color-text-inverse);
 }
 

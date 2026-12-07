@@ -114,6 +114,30 @@ function saveCatalogueOverlay(overlay: CatalogueOverlay) {
   }
 }
 
+const PHOTO_UPGRADES: Record<string, string> = {
+  '/images/products/coconut-powder.svg': '/images/products/coconut-powder.jpg',
+  '/images/products/tamarind-leaves-powder.svg': '/images/products/tamarind-leaves-powder.jpg',
+  '/images/products/ginger-garlic-paste.svg': '/images/products/ginger-garlic-paste.jpg',
+};
+
+function upgradeCategoryPhotos(list: CategoryInfo[]): CategoryInfo[] {
+  return list.map((cat) =>
+    cat.slug === 'batters-pastes' && cat.image === '/images/products/dosa-batter.svg'
+      ? { ...cat, image: '/images/products/ginger-garlic-paste.jpg' }
+      : cat,
+  );
+}
+
+function upgradeProductPhotos(list: Product[]): Product[] {
+  return list.map((p) => {
+    const upgradedImage = PHOTO_UPGRADES[p.image] ?? p.image;
+    const upgradedGallery = p.gallery.map((img) => PHOTO_UPGRADES[img] ?? img);
+    return upgradedImage !== p.image
+      ? { ...p, image: upgradedImage, gallery: upgradedGallery }
+      : p;
+  });
+}
+
 function mergeCatalogueWithOverlay(base: Product[], overlay: CatalogueOverlay): Product[] {
   const deletedSet = new Set(overlay.deletedIds);
   const existingIds = new Set<string>();
@@ -163,7 +187,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             Array.isArray(catJson.categories) &&
             catJson.categories.length > 0
           ) {
-            setCategories(catJson.categories);
+            setCategories(upgradeCategoryPhotos(catJson.categories));
           }
         }
 
@@ -177,7 +201,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             Array.isArray(prodJson.products) &&
             prodJson.products.length > 0
           ) {
-            setBaseProducts(prodJson.products);
+            setBaseProducts(upgradeProductPhotos(prodJson.products));
             setDataSource('mongodb');
           }
         }
