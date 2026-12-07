@@ -58,6 +58,15 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText('₹150')).toBeInTheDocument();
     expect(screen.getByText('₹175')).toBeInTheDocument();
 
+    const thumbGroup = screen.getByRole('group', { name: /Product gallery images/i });
+    const thumbButtons = within(thumbGroup).getAllByRole('button');
+    expect(thumbButtons).toHaveLength(4);
+    await user.click(within(thumbGroup).getByRole('button', { name: /Show image 4 of Chilli Powder/i }));
+    expect(within(thumbGroup).getByRole('button', { name: /Show image 4 of Chilli Powder/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
     await user.click(screen.getByRole('button', { name: /Increase quantity of Chilli Powder/i }));
     expect(screen.getByText('₹300')).toBeInTheDocument();
     expect(screen.getByText('₹350')).toBeInTheDocument();

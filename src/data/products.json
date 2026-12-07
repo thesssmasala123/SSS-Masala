@@ -14,20 +14,38 @@
     "mrp": 175,
     "packSize": "250 g",
     "variants": [
-      { "label": "250 g", "price": 150, "mrp": 175 },
-      { "label": "500 g", "price": 285, "mrp": 330 },
-      { "label": "1 kg", "price": 540 }
+      {
+        "label": "250 g",
+        "price": 150,
+        "mrp": 175
+      },
+      {
+        "label": "500 g",
+        "price": 285,
+        "mrp": 330
+      },
+      {
+        "label": "1 kg",
+        "price": 540
+      }
     ],
     "image": "/images/products/mirchi-powder.jpg",
     "gallery": [
       "/images/products/mirchi-powder.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/mirchi-powder-2-closeup.jpg",
+      "/images/products/gallery/mirchi-powder-3-packs.jpg",
+      "/images/products/gallery/mirchi-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Store in an airtight jar in a cool, dry cupboard away from moisture and direct sunlight.",
-    "tags": ["spicy", "everyday", "vegetarian", "chilli"]
+    "tags": [
+      "spicy",
+      "everyday",
+      "vegetarian",
+      "chilli"
+    ]
   },
   {
     "id": "PWD-002",
@@ -43,19 +61,32 @@
     "price": 105,
     "packSize": "250 g",
     "variants": [
-      { "label": "250 g", "price": 105 },
-      { "label": "500 g", "price": 195 }
+      {
+        "label": "250 g",
+        "price": 105
+      },
+      {
+        "label": "500 g",
+        "price": 195
+      }
     ],
     "image": "/images/products/coriander-powder.jpg",
     "gallery": [
       "/images/products/coriander-powder.jpg",
-      "/images/hero/spice-craft.jpg"
+      "/images/products/gallery/coriander-powder-2-closeup.jpg",
+      "/images/products/gallery/coriander-powder-3-packs.jpg",
+      "/images/products/gallery/coriander-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Keep tightly sealed in a dry container away from cooking steam.",
-    "tags": ["everyday", "mild", "aromatic", "vegetarian"]
+    "tags": [
+      "everyday",
+      "mild",
+      "aromatic",
+      "vegetarian"
+    ]
   },
   {
     "id": "PWD-003",
@@ -71,20 +102,36 @@
     "price": 115,
     "packSize": "250 g",
     "variants": [
-      { "label": "250 g", "price": 115 },
-      { "label": "500 g", "price": 215 },
-      { "label": "1 kg", "price": 395 }
+      {
+        "label": "250 g",
+        "price": 115
+      },
+      {
+        "label": "500 g",
+        "price": 215
+      },
+      {
+        "label": "1 kg",
+        "price": 395
+      }
     ],
     "image": "/images/products/turmeric-powder.jpg",
     "gallery": [
       "/images/products/turmeric-powder.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/turmeric-powder-2-closeup.jpg",
+      "/images/products/gallery/turmeric-powder-3-packs.jpg",
+      "/images/products/gallery/turmeric-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Keep in an opaque, airtight container away from direct light to preserve natural colour.",
-    "tags": ["everyday", "earthy", "vegetarian", "haldi"]
+    "tags": [
+      "everyday",
+      "earthy",
+      "vegetarian",
+      "haldi"
+    ]
   },
   {
     "id": "PWD-004",
@@ -101,19 +148,31 @@
     "price": 135,
     "packSize": "200 g",
     "variants": [
-      { "label": "200 g", "price": 135 },
-      { "label": "400 g", "price": 255 }
+      {
+        "label": "200 g",
+        "price": 135
+      },
+      {
+        "label": "400 g",
+        "price": 255
+      }
     ],
     "image": "/images/products/coconut-powder.svg",
     "gallery": [
       "/images/products/coconut-powder.svg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/coconut-powder-2-closeup.jpg",
+      "/images/products/gallery/coconut-powder-3-packs.jpg",
+      "/images/products/gallery/coconut-powder-4-info.jpg"
     ],
     "featured": false,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Store sealed in a cool, dry place or refrigerate in humid weather for extended freshness.",
-    "tags": ["kobbari", "curry-base", "vegetarian"]
+    "tags": [
+      "kobbari",
+      "curry-base",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-001",
@@ -135,19 +194,32 @@
     "price": 125,
     "packSize": "100 g",
     "variants": [
-      { "label": "100 g", "price": 125 },
-      { "label": "250 g", "price": 280 }
+      {
+        "label": "100 g",
+        "price": 125
+      },
+      {
+        "label": "250 g",
+        "price": 280
+      }
     ],
     "image": "/images/products/rasam-powder.jpg",
     "gallery": [
       "/images/products/rasam-powder.jpg",
-      "/images/hero/spice-craft.jpg"
+      "/images/products/gallery/rasam-powder-2-closeup.jpg",
+      "/images/products/gallery/rasam-powder-3-packs.jpg",
+      "/images/products/gallery/rasam-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Use a clean dry spoon and reseal tightly after each scoop.",
-    "tags": ["south-indian", "peppery", "everyday", "vegetarian"]
+    "tags": [
+      "south-indian",
+      "peppery",
+      "everyday",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-002",
@@ -172,19 +244,34 @@
     "mrp": 160,
     "packSize": "200 g",
     "variants": [
-      { "label": "200 g", "price": 140, "mrp": 160 },
-      { "label": "500 g", "price": 320, "mrp": 360 }
+      {
+        "label": "200 g",
+        "price": 140,
+        "mrp": 160
+      },
+      {
+        "label": "500 g",
+        "price": 320,
+        "mrp": 360
+      }
     ],
     "image": "/images/products/sambar-powder.jpg",
     "gallery": [
       "/images/products/sambar-powder.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/sambar-powder-2-closeup.jpg",
+      "/images/products/gallery/sambar-powder-3-packs.jpg",
+      "/images/products/gallery/sambar-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Store in an airtight glass or steel container away from stove steam.",
-    "tags": ["south-indian", "everyday", "tangy", "vegetarian"]
+    "tags": [
+      "south-indian",
+      "everyday",
+      "tangy",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-003",
@@ -208,19 +295,34 @@
     "mrp": 185,
     "packSize": "100 g",
     "variants": [
-      { "label": "100 g", "price": 160, "mrp": 185 },
-      { "label": "250 g", "price": 360, "mrp": 410 }
+      {
+        "label": "100 g",
+        "price": 160,
+        "mrp": 185
+      },
+      {
+        "label": "250 g",
+        "price": 360,
+        "mrp": 410
+      }
     ],
     "image": "/images/products/biryani-masala.jpg",
     "gallery": [
       "/images/products/biryani-masala.jpg",
-      "/images/hero/spice-craft.jpg"
+      "/images/products/gallery/biryani-masala-2-closeup.jpg",
+      "/images/products/gallery/biryani-masala-3-packs.jpg",
+      "/images/products/gallery/biryani-masala-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Keep tightly sealed in a cool, dark cabinet to retain aroma.",
-    "tags": ["aromatic", "festive", "rice", "vegetarian"]
+    "tags": [
+      "aromatic",
+      "festive",
+      "rice",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-004",
@@ -242,19 +344,32 @@
     "price": 155,
     "packSize": "150 g",
     "variants": [
-      { "label": "150 g", "price": 155 },
-      { "label": "300 g", "price": 290 }
+      {
+        "label": "150 g",
+        "price": 155
+      },
+      {
+        "label": "300 g",
+        "price": 290
+      }
     ],
     "image": "/images/products/tamarind-leaves-powder.svg",
     "gallery": [
       "/images/products/tamarind-leaves-powder.svg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/tamarind-leaves-powder-2-closeup.jpg",
+      "/images/products/gallery/tamarind-leaves-powder-3-packs.jpg",
+      "/images/products/gallery/tamarind-leaves-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Keep airtight away from humidity; serve with hot rice and a spoon of ghee.",
-    "tags": ["podi", "tangy", "regional", "vegetarian"]
+    "tags": [
+      "podi",
+      "tangy",
+      "regional",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-005",
@@ -276,19 +391,33 @@
     "price": 145,
     "packSize": "200 g",
     "variants": [
-      { "label": "200 g", "price": 145 },
-      { "label": "400 g", "price": 270 }
+      {
+        "label": "200 g",
+        "price": 145
+      },
+      {
+        "label": "400 g",
+        "price": 270
+      }
     ],
     "image": "/images/products/groundnut-seeds-powder.jpg",
     "gallery": [
       "/images/products/groundnut-seeds-powder.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/groundnut-seeds-powder-2-closeup.jpg",
+      "/images/products/gallery/groundnut-seeds-powder-3-packs.jpg",
+      "/images/products/gallery/groundnut-seeds-powder-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Store airtight in a cool pantry; refrigerate if kept long-term to preserve roasted peanut flavour.",
-    "tags": ["podi", "ground nut", "peanut", "nutty", "vegetarian"]
+    "tags": [
+      "podi",
+      "ground nut",
+      "peanut",
+      "nutty",
+      "vegetarian"
+    ]
   },
   {
     "id": "MAS-006",
@@ -310,19 +439,33 @@
     "price": 135,
     "packSize": "200 g",
     "variants": [
-      { "label": "200 g", "price": 135 },
-      { "label": "400 g", "price": 255 }
+      {
+        "label": "200 g",
+        "price": 135
+      },
+      {
+        "label": "400 g",
+        "price": 255
+      }
     ],
     "image": "/images/products/pappula-talimpu-powder.jpg",
     "gallery": [
       "/images/products/pappula-talimpu-powder.jpg",
-      "/images/hero/spice-craft.jpg"
+      "/images/products/gallery/pappula-talimpu-powder-2-closeup.jpg",
+      "/images/products/gallery/pappula-talimpu-powder-3-packs.jpg",
+      "/images/products/gallery/pappula-talimpu-powder-4-info.jpg"
     ],
     "featured": false,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Seal tightly after use in a dry container away from sunlight.",
-    "tags": ["podi", "talimpu", "pappula", "tiffin", "vegetarian"]
+    "tags": [
+      "podi",
+      "talimpu",
+      "pappula",
+      "tiffin",
+      "vegetarian"
+    ]
   },
   {
     "id": "PST-001",
@@ -342,19 +485,34 @@
     "mrp": 110,
     "packSize": "250 g Jar",
     "variants": [
-      { "label": "250 g Jar", "price": 95, "mrp": 110 },
-      { "label": "500 g Jar", "price": 175, "mrp": 199 }
+      {
+        "label": "250 g Jar",
+        "price": 95,
+        "mrp": 110
+      },
+      {
+        "label": "500 g Jar",
+        "price": 175,
+        "mrp": 199
+      }
     ],
     "image": "/images/products/ginger-garlic-paste.svg",
     "gallery": [
       "/images/products/ginger-garlic-paste.svg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/ginger-garlic-paste-2-closeup.jpg",
+      "/images/products/gallery/ginger-garlic-paste-3-packs.jpg",
+      "/images/products/gallery/ginger-garlic-paste-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Refrigerate immediately after opening; always scoop with a clean, dry spoon.",
-    "tags": ["paste", "everyday", "aromatic", "vegetarian"]
+    "tags": [
+      "paste",
+      "everyday",
+      "aromatic",
+      "vegetarian"
+    ]
   },
   {
     "id": "PST-002",
@@ -373,18 +531,33 @@
     "price": 85,
     "packSize": "1 kg Pack",
     "variants": [
-      { "label": "1 kg Pack", "price": 85 },
-      { "label": "2 kg Family Pack", "price": 160 }
+      {
+        "label": "1 kg Pack",
+        "price": 85
+      },
+      {
+        "label": "2 kg Family Pack",
+        "price": 160
+      }
     ],
     "image": "/images/products/dosa-batter.svg",
     "gallery": [
-      "/images/products/dosa-batter.svg"
+      "/images/products/dosa-batter.svg",
+      "/images/products/gallery/dosa-batter-2-closeup.jpg",
+      "/images/products/gallery/dosa-batter-3-packs.jpg",
+      "/images/products/gallery/dosa-batter-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Keep refrigerated at 0–4 °C at all times. Bring portion to room temperature briefly before pouring on hot tawa.",
-    "tags": ["batter", "tiffin", "fresh", "south-indian", "vegetarian"]
+    "tags": [
+      "batter",
+      "tiffin",
+      "fresh",
+      "south-indian",
+      "vegetarian"
+    ]
   },
   {
     "id": "PST-003",
@@ -403,18 +576,33 @@
     "price": 85,
     "packSize": "1 kg Pack",
     "variants": [
-      { "label": "1 kg Pack", "price": 85 },
-      { "label": "2 kg Family Pack", "price": 160 }
+      {
+        "label": "1 kg Pack",
+        "price": 85
+      },
+      {
+        "label": "2 kg Family Pack",
+        "price": 160
+      }
     ],
     "image": "/images/products/idli-batter.svg",
     "gallery": [
-      "/images/products/idli-batter.svg"
+      "/images/products/idli-batter.svg",
+      "/images/products/gallery/idli-batter-2-closeup.jpg",
+      "/images/products/gallery/idli-batter-3-packs.jpg",
+      "/images/products/gallery/idli-batter-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Keep continuously refrigerated at 0–4 °C; do not freeze. Stir gently before steaming.",
-    "tags": ["batter", "tiffin", "fresh", "south-indian", "vegetarian"]
+    "tags": [
+      "batter",
+      "tiffin",
+      "fresh",
+      "south-indian",
+      "vegetarian"
+    ]
   },
   {
     "id": "PCK-001",
@@ -439,19 +627,34 @@
     "mrp": 250,
     "packSize": "300 g Glass Jar",
     "variants": [
-      { "label": "300 g Glass Jar", "price": 225, "mrp": 250 },
-      { "label": "500 g Glass Jar", "price": 360, "mrp": 395 }
+      {
+        "label": "300 g Glass Jar",
+        "price": 225,
+        "mrp": 250
+      },
+      {
+        "label": "500 g Glass Jar",
+        "price": 360,
+        "mrp": 395
+      }
     ],
     "image": "/images/products/mango-pickle.jpg",
     "gallery": [
       "/images/products/mango-pickle.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/mango-pickle-2-closeup.jpg",
+      "/images/products/gallery/mango-pickle-3-packs.jpg",
+      "/images/products/gallery/mango-pickle-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Keep jar tightly capped in a cool, dry place. Always use a clean, dry spoon.",
-    "tags": ["tangy", "spicy", "regional", "vegetarian"]
+    "tags": [
+      "tangy",
+      "spicy",
+      "regional",
+      "vegetarian"
+    ]
   },
   {
     "id": "PCK-002",
@@ -475,19 +678,32 @@
     "price": 210,
     "packSize": "300 g Glass Jar",
     "variants": [
-      { "label": "300 g Glass Jar", "price": 210 },
-      { "label": "500 g Glass Jar", "price": 340 }
+      {
+        "label": "300 g Glass Jar",
+        "price": 210
+      },
+      {
+        "label": "500 g Glass Jar",
+        "price": 340
+      }
     ],
     "image": "/images/products/tomato-pickle.jpg",
     "gallery": [
       "/images/products/tomato-pickle.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/tomato-pickle-2-closeup.jpg",
+      "/images/products/gallery/tomato-pickle-3-packs.jpg",
+      "/images/products/gallery/tomato-pickle-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Seal tightly in a cool, dry cupboard; always use a dry spoon.",
-    "tags": ["tangy", "savoury", "south-indian", "vegetarian"]
+    "tags": [
+      "tangy",
+      "savoury",
+      "south-indian",
+      "vegetarian"
+    ]
   },
   {
     "id": "PCK-003",
@@ -510,19 +726,32 @@
     "price": 195,
     "packSize": "300 g Glass Jar",
     "variants": [
-      { "label": "300 g Glass Jar", "price": 195 },
-      { "label": "500 g Glass Jar", "price": 310 }
+      {
+        "label": "300 g Glass Jar",
+        "price": 195
+      },
+      {
+        "label": "500 g Glass Jar",
+        "price": 310
+      }
     ],
     "image": "/images/products/lemon-pickle.jpg",
     "gallery": [
       "/images/products/lemon-pickle.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/lemon-pickle-2-closeup.jpg",
+      "/images/products/gallery/lemon-pickle-3-packs.jpg",
+      "/images/products/gallery/lemon-pickle-4-info.jpg"
     ],
     "featured": false,
     "bestSeller": false,
     "stockStatus": "sample_in_stock",
     "storage": "Store away from direct sunlight and scoop only with a completely dry spoon.",
-    "tags": ["tangy", "citrus", "everyday", "vegetarian"]
+    "tags": [
+      "tangy",
+      "citrus",
+      "everyday",
+      "vegetarian"
+    ]
   },
   {
     "id": "PCK-004",
@@ -548,18 +777,34 @@
     "mrp": 360,
     "packSize": "250 g Glass Jar",
     "variants": [
-      { "label": "250 g Glass Jar", "price": 325, "mrp": 360 },
-      { "label": "500 g Glass Jar", "price": 620, "mrp": 685 }
+      {
+        "label": "250 g Glass Jar",
+        "price": 325,
+        "mrp": 360
+      },
+      {
+        "label": "500 g Glass Jar",
+        "price": 620,
+        "mrp": 685
+      }
     ],
     "image": "/images/products/chicken-pickle.jpg",
     "gallery": [
       "/images/products/chicken-pickle.jpg",
-      "/images/hero/pantry-hero.jpg"
+      "/images/products/gallery/chicken-pickle-2-closeup.jpg",
+      "/images/products/gallery/chicken-pickle-3-packs.jpg",
+      "/images/products/gallery/chicken-pickle-4-info.jpg"
     ],
     "featured": true,
     "bestSeller": true,
     "stockStatus": "sample_in_stock",
     "storage": "Keep tightly sealed in a cool place or refrigerate after opening. Always use a dry spoon and consume within verified shelf life.",
-    "tags": ["non-veg", "spicy", "regional", "protein", "pickle"]
+    "tags": [
+      "non-veg",
+      "spicy",
+      "regional",
+      "protein",
+      "pickle"
+    ]
   }
 ]
