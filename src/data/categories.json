@@ -4,7 +4,7 @@
     "name": "Spice Powders",
     "shortDescription": "Essential everyday ground powders including Chilli, Coriander, Turmeric, and Coconut powder.",
     "intro": "Vibrant single-ingredient spice and dry coconut powders crafted for everyday Indian curries, dals, tempering, and chutneys. Sample pack weights and prices shown for storefront review.",
-    "image": "/images/products/mirchi-powder.jpg",
+    "image": "/images/categories/spice-powders.jpg",
     "filterLabel": "Powder type",
     "subcategories": [
       "Chilli Powders",
@@ -18,7 +18,7 @@
     "name": "Masalas & Podis",
     "shortDescription": "Rasam, Sambar, Biryani masala, and traditional Telugu spice podis.",
     "intro": "Aromatic kitchen blends alongside classic roasted lentil and leaf podis including Tamarind Leaves Powder, Groundnut Seeds Powder, and Pappula (Talimpu) Powder.",
-    "image": "/images/products/biryani-masala.jpg",
+    "image": "/images/categories/masalas.jpg",
     "filterLabel": "Blend & podi style",
     "subcategories": [
       "South Indian Blends",
@@ -31,7 +31,7 @@
     "name": "Pastes & Batters",
     "shortDescription": "Fresh stone-ground Dosa and Idli batters plus smooth Ginger & Garlic paste.",
     "intro": "Daily cooking staples that save kitchen prep time—stone-ground fermented Dosa Batter, airy Idli Batter, and rich Ginger and Garlic Paste.",
-    "image": "/images/products/dosa-batter.jpg",
+    "image": "/images/categories/batters-pastes.jpg",
     "filterLabel": "Item type",
     "subcategories": [
       "Cooking Pastes",
@@ -43,7 +43,7 @@
     "name": "Pickles",
     "shortDescription": "Traditional Mango, Tomato, Lemon, and spicy Chicken pickles.",
     "intro": "Bold, homemade-style vegetarian and non-vegetarian pickles spanning tangy Mango, Tomato, and Lemon alongside spicy boneless Chicken Pickle.",
-    "image": "/images/products/mango-pickle.jpg",
+    "image": "/images/categories/pickles.jpg",
     "filterLabel": "Pickle style",
     "subcategories": [
       "Veg & Fruit Pickles",
