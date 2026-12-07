@@ -194,42 +194,17 @@
   gap: var(--space-2);
 }
 
-.dotBtn {
+.dotIndicator {
   width: 24px;
   height: 7px;
   border-radius: var(--radius-pill);
-  border: 0;
   background: rgba(255, 255, 255, 0.34);
-  padding: 0;
   transition: width var(--transition-fast), background-color var(--transition-fast);
 }
 
 .dotActive {
   width: 44px;
   background: var(--color-accent-gold-bright);
-}
-
-.arrows {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.arrowBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: rgba(18, 9, 5, 0.56);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.arrowBtn:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
 }
 
 .scrollCueBtn {
@@ -267,11 +242,7 @@
 .heroProgressBar {
   height: 100%;
   background: var(--color-accent-gold-bright);
-  animation: heroProgressFill 5s linear forwards;
-}
-
-.progressPaused {
-  animation-play-state: paused;
+  animation: heroProgressFill 4s linear forwards;
 }
 
 @keyframes heroProgressFill {

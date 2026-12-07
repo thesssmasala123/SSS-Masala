@@ -1,7 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
 function renderRoute(path: string) {
@@ -101,22 +101,30 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(batterBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('cycles full-page hero slides, pauses slideshow, and filters all products by category tab', async () => {
+  it('automatically advances full-page hero banner without manual slide buttons', () => {
+    vi.useFakeTimers();
+    try {
+      renderRoute('/');
+
+      expect(screen.queryByRole('button', { name: /Next hero slide/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Pause hero slideshow/i })).not.toBeInTheDocument();
+      expect(screen.getByText('01 / 03')).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(4100);
+      });
+      expect(screen.getByText('02 / 03')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('filters all products by category tab and populates downside bar cart', async () => {
     const user = userEvent.setup();
     renderRoute('/');
-
-    expect(screen.queryByText(/Featured Showcase/i)).not.toBeInTheDocument();
-    expect(screen.getByText('01 / 03')).toBeInTheDocument();
-
-    const pauseBtn = screen.getByRole('button', { name: /Pause hero slideshow/i });
-    await user.click(pauseBtn);
-    expect(screen.getByRole('button', { name: /Play hero slideshow/i })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Next hero slide/i }));
-    expect(screen.getByText('02 / 03')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
-    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /^Pickles$/i }));
     const main = screen.getByRole('main');

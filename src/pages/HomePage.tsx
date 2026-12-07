@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
@@ -81,65 +81,37 @@ export function HomePage() {
 
   const { categories, products: allProducts, queryProducts } = useCatalogue();
 
-  // Full-page hero slideshow state
+  // Full-page hero automatic slideshow state
   const [slideIdx, setSlideIdx] = useState(0);
-  const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
-  const [isHeroPaused, setIsHeroPaused] = useState(false);
-  const [isHeroHovered, setIsHeroHovered] = useState(false);
 
   // Category filter tab for the full product grid below the banner
   const [activeTab, setActiveTab] = useState<string>('all');
 
   const currentSlide = HERO_SLIDES[slideIdx];
 
-  // Auto-advance full-page hero banner every 5 seconds
+  // Continuously auto-advance full-page hero banner every 4 seconds
   useEffect(() => {
-    if (isHeroPaused || isHeroHovered || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
-      setSlideDir('next');
       setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, [isHeroPaused, isHeroHovered]);
+  }, []);
 
   const displayedProducts =
     activeTab === 'all'
       ? allProducts
       : queryProducts({ category: activeTab, sort: 'featured' });
 
-  const handleHeroNext = () => {
-    setSlideDir('next');
-    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
-
-  const handleHeroPrev = () => {
-    setSlideDir('prev');
-    setSlideIdx((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
-  };
-
-  const handleDotSelect = (idx: number) => {
-    setSlideDir(idx >= slideIdx ? 'next' : 'prev');
-    setSlideIdx(idx);
-  };
-
   return (
     <>
-      <section
-        className={styles.heroSection}
-        aria-labelledby="hero-heading"
-        onMouseEnter={() => setIsHeroHovered(true)}
-        onMouseLeave={() => setIsHeroHovered(false)}
-        onFocus={() => setIsHeroHovered(true)}
-        onBlur={() => setIsHeroHovered(false)}
-      >
+      <section className={styles.heroSection} aria-labelledby="hero-heading">
         <div className={styles.heroSlide}>
           <img
             key={currentSlide.id}
             src={currentSlide.image}
             alt={currentSlide.imageAlt}
-            className={`${styles.heroBgImg} ${
-              slideDir === 'next' ? styles.heroBgSlideNext : styles.heroBgSlidePrev
-            }`}
+            className={`${styles.heroBgImg} ${styles.heroBgSlideNext}`}
             width={1376}
             height={768}
             loading="eager"
@@ -176,49 +148,15 @@ export function HomePage() {
                   {String(HERO_SLIDES.length).padStart(2, '0')}
                 </span>
 
-                <div className={styles.dots} role="group" aria-label="Hero slide selection">
+                <div className={styles.dots} aria-hidden="true">
                   {HERO_SLIDES.map((slide, idx) => (
-                    <button
+                    <span
                       key={slide.id}
-                      type="button"
-                      className={`${styles.dotBtn} ${idx === slideIdx ? styles.dotActive : ''}`}
-                      onClick={() => handleDotSelect(idx)}
-                      aria-label={`Show slide ${idx + 1}: ${slide.headline}`}
-                      aria-pressed={idx === slideIdx}
+                      className={`${styles.dotIndicator} ${
+                        idx === slideIdx ? styles.dotActive : ''
+                      }`}
                     />
                   ))}
-                </div>
-
-                <div className={styles.arrows}>
-                  <button
-                    type="button"
-                    className={styles.arrowBtn}
-                    onClick={handleHeroPrev}
-                    aria-label="Previous hero slide"
-                  >
-                    <ChevronLeft size={18} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.arrowBtn}
-                    onClick={() => setIsHeroPaused((prev) => !prev)}
-                    aria-pressed={isHeroPaused}
-                    aria-label={isHeroPaused ? 'Play hero slideshow' : 'Pause hero slideshow'}
-                  >
-                    {isHeroPaused ? (
-                      <Play size={15} aria-hidden="true" />
-                    ) : (
-                      <Pause size={15} aria-hidden="true" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.arrowBtn}
-                    onClick={handleHeroNext}
-                    aria-label="Next hero slide"
-                  >
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </button>
                 </div>
               </div>
 
@@ -230,12 +168,7 @@ export function HomePage() {
           </div>
 
           <div className={styles.heroProgressTrack} aria-hidden="true">
-            <div
-              key={`${currentSlide.id}-${isHeroPaused}`}
-              className={`${styles.heroProgressBar} ${
-                isHeroPaused || isHeroHovered ? styles.progressPaused : ''
-              }`}
-            />
+            <div key={currentSlide.id} className={styles.heroProgressBar} />
           </div>
         </div>
       </section>
