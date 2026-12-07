@@ -88,7 +88,7 @@ describe('Shop Manager & Role-Based Authentication Flows', () => {
     expect(await screen.findByText(/Imported 3 product\(s\) from CSV/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /Bulk Variants & Catalog \(20\)/i }));
-    await user.click(screen.getByRole('checkbox', { name: /Select Mirchi Powder/i }));
+    await user.click(screen.getByRole('checkbox', { name: /Select Chilli Powder/i }));
     await user.click(screen.getByRole('checkbox', { name: /Select Turmeric Powder/i }));
 
     await user.click(screen.getByRole('button', { name: /Apply Variants to 2 Selected/i }));
@@ -98,7 +98,7 @@ describe('Shop Manager & Role-Based Authentication Flows', () => {
 
     await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
     expect(screen.getByRole('heading', { name: /All Products \(20\)/i })).toBeInTheDocument();
-    const mirchiCard = screen.getByRole('link', { name: 'Mirchi Powder' }).closest('article')!;
+    const mirchiCard = screen.getByRole('link', { name: 'Chilli Powder' }).closest('article')!;
     expect(within(mirchiCard).getByRole('button', { name: '1 kg Bulk Pack' })).toBeInTheDocument();
   });
 });

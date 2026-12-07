@@ -21,7 +21,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
       screen.getByRole('heading', { name: /Bring Home the Taste of Tradition/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /All Products \(17\)/i })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Mirchi Powder' }).length).toBeGreaterThanOrEqual(
+    expect(screen.getAllByRole('link', { name: 'Chilli Powder' }).length).toBeGreaterThanOrEqual(
       1,
     );
     expect(screen.getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     const user = userEvent.setup();
     renderAt('/product/mirchi-powder');
 
-    expect(screen.getByRole('heading', { name: /Mirchi Powder/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Chilli Powder/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
 
     const toast = screen.getByRole('status');
@@ -55,7 +55,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByRole('heading', { name: /Shopping Cart \(1\)/i })).toBeInTheDocument();
 
     const increaseBtn = screen.getByRole('button', {
-      name: /Increase quantity of Mirchi Powder/i,
+      name: /Increase quantity of Chilli Powder/i,
     });
     await user.click(increaseBtn);
     expect(screen.getByRole('heading', { name: /Shopping Cart \(2\)/i })).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByText('₹349')).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: /Remove Mirchi Powder .* from cart/i }),
+      screen.getByRole('button', { name: /Remove Chilli Powder .* from cart/i }),
     );
     expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
   });

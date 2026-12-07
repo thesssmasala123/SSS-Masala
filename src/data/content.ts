@@ -58,7 +58,7 @@ export const BRAND_PILLARS = [
   {
     title: 'Everyday Kitchen Essentials',
     description:
-      'From Mirchi, Turmeric, and Coriander powders to fresh Dosa/Idli batters, podis, and pickles for complete meals.',
+      'From Chilli, Turmeric, and Coriander powders to fresh Dosa/Idli batters, podis, and pickles for complete meals.',
   },
   {
     title: 'Clear Storage Guidance',
@@ -76,7 +76,7 @@ export const SAMPLE_TESTIMONIALS: TestimonialPlaceholder[] = [
   {
     id: 'quote-1',
     quote:
-      'Having Mirchi Powder, Groundnut Seeds Powder, Dosa Batter, and Mango Pickle all in one clear storefront makes weekly pantry planning effortless.',
+      'Having Chilli Powder, Groundnut Seeds Powder, Dosa Batter, and Mango Pickle all in one clear storefront makes weekly pantry planning effortless.',
     author: 'Ananya R. (Sample Reader Quote)',
     location: 'Bengaluru',
     sampleLabel: 'Illustrative placeholder quote',
@@ -104,7 +104,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'faq-store-masalas',
     question: 'How should spice powders, masalas, and podis be stored?',
     answer:
-      'Keep Mirchi, Turmeric, Coriander, Coconut Powder, Masalas, and Podis in airtight containers in a cool, dry place away from stove steam and direct sunlight. Always use a dry spoon.',
+      'Keep Chilli, Turmeric, Coriander, Coconut Powder, Masalas, and Podis in airtight containers in a cool, dry place away from stove steam and direct sunlight. Always use a dry spoon.',
   },
   {
     id: 'faq-store-batters',

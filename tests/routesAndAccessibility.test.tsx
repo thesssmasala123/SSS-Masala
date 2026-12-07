@@ -20,7 +20,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     ['/category/masalas', /^Masalas & Podis$/i],
     ['/category/batters-pastes', /^Pastes & Batters$/i],
     ['/category/pickles', /^Pickles$/i],
-    ['/product/mirchi-powder', /Mirchi Powder/i],
+    ['/product/mirchi-powder', /Chilli Powder/i],
     ['/product/tamarind-leaves-powder', /Tamarind Leaves Powder/i],
     ['/product/dosa-batter', /Dosa Batter/i],
     ['/product/chicken-pickle', /Chicken Pickle/i],
@@ -58,7 +58,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText('₹150')).toBeInTheDocument();
     expect(screen.getByText('₹175')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Increase quantity of Mirchi Powder/i }));
+    await user.click(screen.getByRole('button', { name: /Increase quantity of Chilli Powder/i }));
     expect(screen.getByText('₹300')).toBeInTheDocument();
     expect(screen.getByText('₹350')).toBeInTheDocument();
     expect(screen.getByText(/• 2 × 250 g \(₹150 each\)/i)).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText('₹570')).toBeInTheDocument();
     expect(screen.getByText(/• 2 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
 
-    const qtyInput = screen.getByRole('spinbutton', { name: /Quantity for Mirchi Powder/i });
+    const qtyInput = screen.getByRole('spinbutton', { name: /Quantity for Chilli Powder/i });
     await user.clear(qtyInput);
     await user.type(qtyInput, '5');
     expect(qtyInput).toHaveValue('5');
@@ -75,7 +75,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText(/• 5 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
-    expect(screen.getByText(/Added 5 × Mirchi Powder \(500 g\) to cart/i)).toBeInTheDocument();
+    expect(screen.getByText(/Added 5 × Chilli Powder \(500 g\) to cart/i)).toBeInTheDocument();
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {

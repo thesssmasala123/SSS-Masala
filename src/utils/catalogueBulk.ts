@@ -41,7 +41,7 @@ export const CATEGORY_DEFAULT_IMAGE: Record<CategorySlug, string> = {
 };
 
 export const STORE_IMAGE_PRESETS: Array<{ label: string; path: string }> = [
-  { label: 'Mirchi Powder', path: '/images/products/mirchi-powder.jpg' },
+  { label: 'Chilli Powder', path: '/images/products/mirchi-powder.jpg' },
   { label: 'Coriander Powder', path: '/images/products/coriander-powder.jpg' },
   { label: 'Turmeric Powder', path: '/images/products/turmeric-powder.jpg' },
   { label: 'Coconut Powder', path: '/images/products/coconut-powder.svg' },

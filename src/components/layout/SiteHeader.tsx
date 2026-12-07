@@ -57,7 +57,7 @@ export function SiteHeader() {
               value={searchValue}
               onChange={setSearchValue}
               onSubmit={handleSearch}
-              placeholder="Search Mirchi Powder, Dosa Batter, Chicken Pickle..."
+              placeholder="Search Chilli Powder, Dosa Batter, Chicken Pickle..."
             />
           </div>
 

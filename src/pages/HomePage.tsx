@@ -55,7 +55,7 @@ const HERO_SLIDES: HeroSlide[] = [
     eyebrow: 'Spice Powders, Masalas & Podis',
     headline: 'Vibrant Powders & Traditional Podis',
     description:
-      'From Mirchi, Turmeric, and Coriander powders to Sambar, Rasam, Biryani Masala, and roasted Telugu podis.',
+      'From Chilli, Turmeric, and Coriander powders to Sambar, Rasam, Biryani Masala, and roasted Telugu podis.',
     primaryLabel: 'Shop Masalas & Podis',
     primaryTo: '/category/masalas',
     secondaryLabel: 'Shop Spice Powders',
