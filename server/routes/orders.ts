@@ -7,6 +7,7 @@ import {
   type AuthenticatedRequest,
 } from '../middleware/authMiddleware.js';
 import type { OrderStatus } from '../types/db.js';
+import { resolveProductOrderVariant } from '../utils/bulkOrders.js';
 
 const FREE_SHIPPING_THRESHOLD = 499;
 const STANDARD_SHIPPING_FEE = 49;
@@ -116,9 +117,7 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
         }
         const qty = Math.max(1, Math.min(99, Math.round(Number(reqItem.quantity) || 1)));
         const requestedVariant = clean(reqItem.variantLabel, 60);
-        const matchedVariant = product.variants?.find((v) => v.label === requestedVariant);
-        const unitPrice = matchedVariant ? matchedVariant.price : product.price;
-        const variantLabel = matchedVariant ? matchedVariant.label : product.packSize;
+        const { variantLabel, unitPrice } = resolveProductOrderVariant(product, requestedVariant);
 
         verifiedItems.push({
           productId: product.id,

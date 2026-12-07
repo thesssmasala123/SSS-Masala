@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FormField } from '../components/ui/FormField';
@@ -28,7 +29,11 @@ export function ContactPage() {
       'Contact SSS Masala & Pickles and submit product or bulk pack enquiries saved directly to our database.',
   });
 
-  const [formData, setFormData] = useState<ContactFormData>(INITIAL_CONTACT);
+  const [searchParams] = useSearchParams();
+  const [formData, setFormData] = useState<ContactFormData>(() => ({
+    ...INITIAL_CONTACT,
+    subject: searchParams.get('subject') ?? '',
+  }));
   const [errors, setErrors] = useState<FieldErrors<ContactFormData>>({});
   const [savedRef, setSavedRef] = useState('');
   const [submitError, setSubmitError] = useState('');

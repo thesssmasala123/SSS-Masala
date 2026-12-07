@@ -1,5 +1,5 @@
-import { Heart, PackageX, ShoppingBag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Heart, Package, PackageX, ShoppingBag } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ProductGrid } from '../components/store/ProductGrid';
@@ -14,8 +14,13 @@ import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
+import { getBulkVariantsForProduct } from '../utils/bulkOrders';
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ProductDetailPage.module.css';
+
+type PackSelection =
+  | { group: 'retail'; index: number }
+  | { group: 'bulk'; index: number };
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -23,7 +28,10 @@ export function ProductDetailPage() {
   const product = getProductBySlug(slug);
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const [packSelection, setPackSelection] = useState<PackSelection>({
+    group: 'retail',
+    index: 0,
+  });
   const [quantity, setQuantity] = useState(1);
 
   const { addItem } = useCart();
@@ -32,12 +40,17 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     setSelectedImageIdx(0);
-    setSelectedVariantIdx(0);
+    setPackSelection({ group: 'retail', index: 0 });
     setQuantity(1);
     if (product) {
       trackEvent('product_view', { productId: product.id, slug: product.slug });
     }
   }, [slug, product]);
+
+  const bulkVariants = useMemo(
+    () => (product ? getBulkVariantsForProduct(product) : []),
+    [product],
+  );
 
   usePageMeta({
     title: product ? `${product.name} (${product.packSize})` : 'Product Not Found',
@@ -75,7 +88,11 @@ export function ProductDetailPage() {
 
   const galleryImages = product.gallery.length > 0 ? product.gallery : [product.image];
   const activeImage = galleryImages[selectedImageIdx] ?? product.image;
-  const activeVariant = product.variants?.[selectedVariantIdx];
+  const activeBulkVariant =
+    packSelection.group === 'bulk' ? bulkVariants[packSelection.index] : undefined;
+  const activeRetailVariant =
+    packSelection.group === 'retail' ? product.variants?.[packSelection.index] : undefined;
+  const activeVariant = activeBulkVariant ?? activeRetailVariant;
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
   const currentPack = activeVariant?.label ?? product.packSize;
@@ -193,21 +210,72 @@ export function ProductDetailPage() {
             <div>
               <p className={styles.packLabel}>Select Pack Size:</p>
               <div className={styles.variants} role="group" aria-label="Select pack size">
-                {product.variants.map((variant, idx) => (
-                  <button
-                    key={variant.label}
-                    type="button"
-                    onClick={() => setSelectedVariantIdx(idx)}
-                    aria-pressed={idx === selectedVariantIdx}
-                    className={`${styles.variantBtn} ${
-                      idx === selectedVariantIdx ? styles.variantActive : ''
-                    }`}
-                  >
-                    {variant.label} — {formatINR(variant.price)}
-                  </button>
-                ))}
+                {product.variants.map((variant, idx) => {
+                  const isActive =
+                    packSelection.group === 'retail' && packSelection.index === idx;
+                  return (
+                    <button
+                      key={variant.label}
+                      type="button"
+                      onClick={() => setPackSelection({ group: 'retail', index: idx })}
+                      aria-pressed={isActive}
+                      className={`${styles.variantBtn} ${
+                        isActive ? styles.variantActive : ''
+                      }`}
+                    >
+                      {variant.label} — {formatINR(variant.price)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          )}
+
+          {bulkVariants.length > 0 && (
+            <section className={styles.bulkBox} aria-labelledby="bulk-orders-heading">
+              <div className={styles.bulkHeader}>
+                <h2 id="bulk-orders-heading" className={styles.bulkTitle}>
+                  <Package size={16} aria-hidden="true" />
+                  <span>Bulk Orders</span>
+                </h2>
+                <span className={styles.bulkBadge}>Wholesale &amp; Event Savings</span>
+              </div>
+
+              <div className={styles.variants} role="group" aria-label="Bulk order pack sizes">
+                {bulkVariants.map((bulkOpt, idx) => {
+                  const isActive =
+                    packSelection.group === 'bulk' && packSelection.index === idx;
+                  return (
+                    <button
+                      key={bulkOpt.label}
+                      type="button"
+                      onClick={() => setPackSelection({ group: 'bulk', index: idx })}
+                      aria-pressed={isActive}
+                      className={`${styles.bulkBtn} ${
+                        isActive ? styles.bulkBtnActive : ''
+                      }`}
+                    >
+                      <span>
+                        {bulkOpt.label} — {formatINR(bulkOpt.price)}
+                      </span>
+                      <span className={styles.bulkSavingsPill}>
+                        Save {bulkOpt.savingsPercent}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className={styles.bulkMetaRow}>
+                <span>Ideal for catering, restaurants, and family functions</span>
+                <Link
+                  to={`/contact?subject=${encodeURIComponent(`Bulk Order Enquiry — ${product.name}`)}`}
+                  className={styles.bulkEnquiryLink}
+                >
+                  Need 50 kg+ custom quote?
+                </Link>
+              </div>
+            </section>
           )}
 
           <div className={styles.purchaseRow}>

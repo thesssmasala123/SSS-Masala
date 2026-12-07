@@ -51,13 +51,25 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();
   });
 
-  it('updates price when switching pack size variant on ProductDetailPage', async () => {
+  it('updates price when switching pack size variant and selecting Bulk Orders on ProductDetailPage', async () => {
     const user = userEvent.setup();
     renderRoute('/product/mirchi-powder');
 
     expect(screen.getByText('₹150')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /500 g — ₹285/i }));
     expect(screen.getByText('₹285')).toBeInTheDocument();
+
+    const bulkSection = screen.getByRole('region', { name: /Bulk Orders/i });
+    expect(within(bulkSection).getByRole('button', { name: /5 kg Bulk — ₹2,484/i })).toBeInTheDocument();
+    expect(within(bulkSection).getByRole('button', { name: /10 kg Bulk — ₹4,752/i })).toBeInTheDocument();
+    expect(within(bulkSection).getByRole('button', { name: /25 kg Bulk — ₹11,340/i })).toBeInTheDocument();
+
+    await user.click(within(bulkSection).getByRole('button', { name: /5 kg Bulk — ₹2,484/i }));
+    expect(screen.getByText('₹2,484')).toBeInTheDocument();
+    expect(screen.getByText(/• 5 kg Bulk/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    expect(screen.getByText(/Added 1 × Mirchi Powder \(5 kg Bulk\) to cart/i)).toBeInTheDocument();
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {

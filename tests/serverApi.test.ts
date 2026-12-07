@@ -322,6 +322,24 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     expect(savedOrder.shippingEstimate).toBe(0);
     expect(savedOrder.totalEstimate).toBe(650);
     expect(insertedOrders).toHaveLength(1);
+
+    const bulkOrderRes = await dispatchRequest(app, 'POST', '/api/orders', {
+      customer: {
+        fullName: 'Suresh Catering',
+        email: 'catering@example.com',
+        phone: '9876543210',
+        address: '100 Jubilee Road',
+        city: 'Hyderabad',
+        state: 'Telangana',
+        postalCode: '500033',
+      },
+      paymentMethod: 'enquiry',
+      items: [{ productId: 'PWD-001', variantLabel: '5 kg Bulk', quantity: 2 }],
+    });
+    expect(bulkOrderRes.status).toBe(201);
+    const bulkSaved = bulkOrderRes.body.order as { subtotal: number; totalEstimate: number };
+    expect(bulkSaved.subtotal).toBe(4968);
+    expect(bulkSaved.totalEstimate).toBe(4968);
   });
 
   it('validates and persists contact enquiries in MongoDB', async () => {
