@@ -17,9 +17,9 @@
 .thumb {
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
+  background: #fcf6e6;
 }
 
 .content {
