@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Db } from 'mongodb';
+import { requireRole, type AuthenticatedRequest } from '../middleware/authMiddleware.js';
 
 interface ContactBody {
   name?: string;
@@ -16,10 +17,10 @@ function clean(value: unknown, maxLen = 500): string {
 export function createContactRouter(getDbFn: () => Db | null): Router {
   const router = Router();
 
-  router.post('/', async (req, res) => {
+  router.post('/', async (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as ContactBody;
     const name = clean(body.name, 100);
-    const email = clean(body.email, 120);
+    const email = clean(body.email, 120).toLowerCase();
     const subject = clean(body.subject, 160);
     const message = clean(body.message, 1500);
 
@@ -48,6 +49,7 @@ export function createContactRouter(getDbFn: () => Db | null): Router {
       const referenceId = `ENQ-SSS-${Date.now().toString().slice(-6)}`;
       await db.collection('enquiries').insertOne({
         referenceId,
+        userId: req.authUser?.userId ?? null,
         name,
         email,
         subject,
@@ -65,6 +67,25 @@ export function createContactRouter(getDbFn: () => Db | null): Router {
         error: err instanceof Error ? err.message : 'Failed to save enquiry',
       });
     }
+  });
+
+  router.get('/all', requireRole('shop_staff', 'admin'), async (_req, res) => {
+    const db = getDbFn();
+    if (!db) {
+      res.status(503).json({
+        error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+      });
+      return;
+    }
+
+    const enquiries = await db
+      .collection('enquiries')
+      .find({}, { projection: { _id: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .toArray();
+
+    res.json({ enquiries });
   });
 
   return router;

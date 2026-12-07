@@ -1,9 +1,23 @@
 import { Router } from 'express';
 import type { Db } from 'mongodb';
 import { loadLocalProducts, type ServerProduct } from '../db/seedData.js';
+import {
+  requireAuth,
+  requireRole,
+  type AuthenticatedRequest,
+} from '../middleware/authMiddleware.js';
+import type { OrderStatus } from '../types/db.js';
 
 const FREE_SHIPPING_THRESHOLD = 499;
 const STANDARD_SHIPPING_FEE = 49;
+const VALID_ORDER_STATUSES = new Set<OrderStatus>([
+  'received',
+  'confirmed',
+  'packed',
+  'dispatched',
+  'delivered',
+  'cancelled',
+]);
 
 interface IncomingOrderItem {
   productId: string;
@@ -33,11 +47,11 @@ function clean(value: unknown, maxLen = 200): string {
 export function createOrdersRouter(getDbFn: () => Db | null): Router {
   const router = Router();
 
-  router.post('/', async (req, res) => {
+  router.post('/', async (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as IncomingOrderBody;
     const customer = body.customer ?? {};
     const fullName = clean(customer.fullName, 100);
-    const email = clean(customer.email, 120);
+    const email = clean(customer.email, 120).toLowerCase();
     const phone = clean(customer.phone, 20);
     const address = clean(customer.address, 200);
     const city = clean(customer.city, 80);
@@ -133,9 +147,11 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
 
       const orderDoc = {
         referenceId,
-        status: 'received',
+        userId: req.authUser?.userId ?? null,
+        status: 'received' as OrderStatus,
         paymentMethod,
         createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
         customer: {
           fullName,
           email,
@@ -164,6 +180,92 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
         error: err instanceof Error ? err.message : 'Failed to save order',
       });
     }
+  });
+
+  router.get('/my', requireAuth, async (req: AuthenticatedRequest, res) => {
+    const db = getDbFn();
+    if (!db || !req.authUser) {
+      res.status(503).json({
+        error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+      });
+      return;
+    }
+
+    const orders = await db
+      .collection('orders')
+      .find(
+        {
+          $or: [
+            { userId: req.authUser.userId },
+            { 'customer.email': req.authUser.email.toLowerCase() },
+          ],
+        },
+        { projection: { _id: 0 } },
+      )
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .toArray();
+
+    res.json({ orders });
+  });
+
+  router.get('/all', requireRole('shop_staff', 'admin'), async (req, res) => {
+    const db = getDbFn();
+    if (!db) {
+      res.status(503).json({
+        error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+      });
+      return;
+    }
+
+    const statusParam = clean(req.query.status, 30) as OrderStatus;
+    const filter = VALID_ORDER_STATUSES.has(statusParam) ? { status: statusParam } : {};
+
+    const orders = await db
+      .collection('orders')
+      .find(filter, { projection: { _id: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .toArray();
+
+    res.json({ orders });
+  });
+
+  router.patch('/:referenceId/status', requireRole('shop_staff', 'admin'), async (req: AuthenticatedRequest, res) => {
+    const db = getDbFn();
+    if (!db) {
+      res.status(503).json({
+        error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+      });
+      return;
+    }
+
+    const referenceId = clean(req.params.referenceId, 40);
+    const nextStatus = clean((req.body as { status?: unknown })?.status, 30) as OrderStatus;
+    if (!VALID_ORDER_STATUSES.has(nextStatus)) {
+      res.status(400).json({ error: 'Invalid order status.' });
+      return;
+    }
+
+    const result = await db.collection('orders').updateOne(
+      { referenceId },
+      {
+        $set: {
+          status: nextStatus,
+          updatedByUserId: req.authUser?.userId ?? null,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    );
+    if (result.matchedCount === 0) {
+      res.status(404).json({ error: 'Order not found.' });
+      return;
+    }
+
+    const updated = await db
+      .collection('orders')
+      .findOne({ referenceId }, { projection: { _id: 0 } });
+    res.json({ order: updated });
   });
 
   return router;

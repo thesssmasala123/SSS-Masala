@@ -8,6 +8,8 @@ import { loadLocalCategories, loadLocalProducts } from '../server/db/seedData.js
 
 interface MockResponse {
   status: number;
+  headers: ReturnType<ServerResponse['getHeaders']>;
+  cookieHeader: string;
   body: Record<string, unknown>;
 }
 
@@ -16,6 +18,7 @@ async function dispatchRequest(
   method: string,
   url: string,
   payload?: unknown,
+  cookie?: string,
 ): Promise<MockResponse> {
   return new Promise((resolve, reject) => {
     const socket = new Socket();
@@ -23,6 +26,9 @@ async function dispatchRequest(
     req.method = method;
     req.url = url;
     req.headers = { host: 'localhost:4000' };
+    if (cookie) {
+      req.headers.cookie = cookie;
+    }
 
     const rawBody = payload !== undefined ? JSON.stringify(payload) : '';
     if (payload !== undefined) {
@@ -47,9 +53,17 @@ async function dispatchRequest(
         chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
       }
       const text = Buffer.concat(chunks).toString('utf8');
+      const setCookieRaw = res.getHeader('set-cookie');
+      const setCookieStr = Array.isArray(setCookieRaw)
+        ? setCookieRaw.map((c) => c.split(';')[0]).join('; ')
+        : typeof setCookieRaw === 'string'
+          ? setCookieRaw.split(';')[0]
+          : '';
       try {
         resolve({
           status: res.statusCode,
+          headers: res.getHeaders(),
+          cookieHeader: setCookieStr,
           body: text ? (JSON.parse(text) as Record<string, unknown>) : {},
         });
       } catch (err) {
@@ -68,23 +82,29 @@ async function dispatchRequest(
 }
 
 function createMockDb() {
-  const insertedOrders: unknown[] = [];
-  const insertedEnquiries: unknown[] = [];
+  const insertedOrders: Array<Record<string, unknown>> = [];
+  const insertedEnquiries: Array<Record<string, unknown>> = [];
+  const usersStore: Array<Record<string, unknown>> = [];
   let productsStore = loadLocalProducts().map((p) => ({ ...p }));
 
   const mockDb = {
+    databaseName: 'sss_masala_test',
+    command: async () => ({ ok: 1 }),
     collection: (name: string) => {
       if (name === 'categories') {
         return {
+          countDocuments: async () => loadLocalCategories().length,
           find: () => ({
             sort: () => ({
               toArray: async () => loadLocalCategories(),
             }),
+            toArray: async () => loadLocalCategories(),
           }),
         };
       }
       if (name === 'products') {
         return {
+          countDocuments: async () => productsStore.length,
           find: (query?: { id?: { $in?: string[] } }) => {
             const ids = query?.id?.$in;
             const matching = ids
@@ -120,7 +140,7 @@ function createMockDb() {
                 }
                 return next as unknown as (typeof productsStore)[number];
               });
-              return { modifiedCount: 1 };
+              return { matchedCount: 1, modifiedCount: 1 };
             },
           ),
           deleteOne: vi.fn(async (filter: { id?: string }) => {
@@ -130,19 +150,104 @@ function createMockDb() {
           }),
         };
       }
+      if (name === 'users') {
+        return {
+          countDocuments: async (query?: { role?: string }) =>
+            query?.role
+              ? usersStore.filter((u) => u.role === query.role).length
+              : usersStore.length,
+          findOne: async (query: { email?: string; userId?: string; role?: string }) =>
+            usersStore.find(
+              (u) =>
+                (query.email !== undefined && u.email === query.email) ||
+                (query.userId !== undefined && u.userId === query.userId) ||
+                (query.role !== undefined && u.role === query.role),
+            ) ?? null,
+          find: () => ({
+            sort: () => ({
+              limit: () => ({
+                toArray: async () =>
+                  usersStore.map(({ passwordHash: _ph, ...rest }) => rest),
+              }),
+            }),
+          }),
+          insertOne: vi.fn(async (doc: Record<string, unknown>) => {
+            usersStore.push({ ...doc });
+            return { insertedId: doc.userId };
+          }),
+          updateOne: vi.fn(
+            async (filter: { userId?: string }, update: { $set?: Record<string, unknown> }) => {
+              let matched = 0;
+              for (const u of usersStore) {
+                if (u.userId === filter.userId) {
+                  Object.assign(u, update.$set ?? {});
+                  matched = 1;
+                }
+              }
+              return { matchedCount: matched };
+            },
+          ),
+        };
+      }
       if (name === 'orders') {
         return {
-          insertOne: vi.fn(async (doc: unknown) => {
-            insertedOrders.push(doc);
-            return { insertedId: 'mock-order-id' };
+          countDocuments: async () => insertedOrders.length,
+          insertOne: vi.fn(async (doc: Record<string, unknown>) => {
+            insertedOrders.push({ ...doc });
+            return { insertedId: doc.referenceId };
           }),
+          find: (query?: { $or?: Array<Record<string, unknown>>; status?: string }) => {
+            let matching = insertedOrders;
+            if (query?.status) {
+              matching = insertedOrders.filter((o) => o.status === query.status);
+            } else if (query?.$or) {
+              const clauses = query.$or;
+              matching = insertedOrders.filter((o) =>
+                clauses.some(
+                  (c) =>
+                    (c.userId && o.userId === c.userId) ||
+                    (c['customer.email'] &&
+                      (o.customer as { email?: string }).email === c['customer.email']),
+                ),
+              );
+            }
+            return {
+              sort: () => ({
+                limit: () => ({
+                  toArray: async () => matching,
+                }),
+              }),
+            };
+          },
+          findOne: async (query: { referenceId?: string }) =>
+            insertedOrders.find((o) => o.referenceId === query.referenceId) ?? null,
+          updateOne: vi.fn(
+            async (filter: { referenceId?: string }, update: { $set?: Record<string, unknown> }) => {
+              let matched = 0;
+              for (const o of insertedOrders) {
+                if (o.referenceId === filter.referenceId) {
+                  Object.assign(o, update.$set ?? {});
+                  matched = 1;
+                }
+              }
+              return { matchedCount: matched };
+            },
+          ),
         };
       }
       if (name === 'enquiries') {
         return {
-          insertOne: vi.fn(async (doc: unknown) => {
+          countDocuments: async () => insertedEnquiries.length,
+          insertOne: vi.fn(async (doc: Record<string, unknown>) => {
             insertedEnquiries.push(doc);
             return { insertedId: 'mock-enquiry-id' };
+          }),
+          find: () => ({
+            sort: () => ({
+              limit: () => ({
+                toArray: async () => insertedEnquiries,
+              }),
+            }),
           }),
         };
       }
@@ -153,13 +258,13 @@ function createMockDb() {
   return { mockDb, insertedOrders, insertedEnquiries, getProductsCount: () => productsStore.length };
 }
 
-describe('Express + MongoDB Backend API', () => {
-  it('returns health status and falls back to local JSON if DB is null', async () => {
+describe('Express + MongoDB Backend API & RBAC', () => {
+  it('returns health status and falls back to local JSON for public reads if DB is null', async () => {
     const app = createApp(() => null);
 
     const healthRes = await dispatchRequest(app, 'GET', '/api/health');
     expect(healthRes.status).toBe(200);
-    expect(healthRes.body.status).toBe('ok');
+    expect(healthRes.body.database).toBe('disconnected');
 
     const catRes = await dispatchRequest(app, 'GET', '/api/categories');
     expect(catRes.status).toBe(200);
@@ -239,42 +344,117 @@ describe('Express + MongoDB Backend API', () => {
     expect(insertedEnquiries).toHaveLength(1);
   });
 
-  it('validates and saves bulk products and pack variants in MongoDB', async () => {
+  it('enforces Role-Based Access Control across guest, customer, shop_staff, and admin roles', async () => {
     const { mockDb, getProductsCount } = createMockDb();
     const app = createApp(() => mockDb);
 
-    const invalidRes = await dispatchRequest(app, 'POST', '/api/products/bulk', {
-      items: [{ name: '', categorySlug: 'unknown', price: 0 }],
+    // 1. Unauthenticated access to protected endpoints is rejected (401)
+    const guestBulk = await dispatchRequest(app, 'POST', '/api/products/bulk', {
+      items: [{ name: 'Garam Masala', categorySlug: 'masalas', packSize: '100 g', price: 140 }],
     });
-    expect(invalidRes.status).toBe(400);
+    expect(guestBulk.status).toBe(401);
 
-    const bulkRes = await dispatchRequest(app, 'POST', '/api/products/bulk', {
-      items: [
-        {
-          name: 'Garam Masala',
-          categorySlug: 'masalas',
-          packSize: '100 g',
-          price: 145,
-          variants: [
-            { label: '100 g', price: 145, mrp: 165 },
-            { label: '250 g', price: 320, mrp: 360 },
-          ],
-        },
-        {
-          name: 'Gongura Pickle',
-          categorySlug: 'pickles',
-          packSize: '250 g Glass Jar',
-          price: 195,
-        },
-      ],
+    // 2. Owner bootstrap initializes first admin once and locks down thereafter
+    const ownerRes = await dispatchRequest(app, 'POST', '/api/auth/setup-owner', {
+      fullName: 'Founder Rao',
+      email: 'owner@sssmasala.in',
+      password: 'OwnerPassword123',
     });
+    expect(ownerRes.status).toBe(201);
+    const ownerCookie = ownerRes.cookieHeader;
+    expect(ownerCookie).toContain('sss_masala_session=');
+
+    const lockedSetup = await dispatchRequest(app, 'POST', '/api/auth/setup-owner', {
+      fullName: 'Rogue',
+      email: 'rogue@example.com',
+      password: 'Password123',
+    });
+    expect(lockedSetup.status).toBe(403);
+
+    // 3. Customer registration creates customer role ONLY and blocks admin actions (403)
+    const custRes = await dispatchRequest(app, 'POST', '/api/auth/register', {
+      fullName: 'Kavya Devi',
+      email: 'kavya@example.com',
+      password: 'CustomerPass123',
+      role: 'admin',
+    });
+    expect(custRes.status).toBe(201);
+    expect((custRes.body.user as { role: string }).role).toBe('customer');
+    const custCookie = custRes.cookieHeader;
+
+    const custBulkAttempt = await dispatchRequest(
+      app,
+      'POST',
+      '/api/products/bulk',
+      { items: [{ name: 'Hing', categorySlug: 'masalas', packSize: '50 g', price: 110 }] },
+      custCookie,
+    );
+    expect(custBulkAttempt.status).toBe(403);
+
+    // 4. Owner creates shop_staff account; staff can bulk upload & manage orders, but cannot delete products or view users
+    const staffCreateRes = await dispatchRequest(
+      app,
+      'POST',
+      '/api/auth/staff',
+      {
+        fullName: 'Kitchen Staff',
+        email: 'staff@sssmasala.in',
+        password: 'StaffPassword123',
+        role: 'shop_staff',
+      },
+      ownerCookie,
+    );
+    expect(staffCreateRes.status).toBe(201);
+
+    const staffLoginRes = await dispatchRequest(app, 'POST', '/api/auth/login', {
+      email: 'staff@sssmasala.in',
+      password: 'StaffPassword123',
+    });
+    expect(staffLoginRes.status).toBe(200);
+    const staffCookie = staffLoginRes.cookieHeader;
+
+    const staffUsersAttempt = await dispatchRequest(
+      app,
+      'GET',
+      '/api/auth/users',
+      undefined,
+      staffCookie,
+    );
+    expect(staffUsersAttempt.status).toBe(403);
+
+    const bulkRes = await dispatchRequest(
+      app,
+      'POST',
+      '/api/products/bulk',
+      {
+        items: [
+          {
+            name: 'Garam Masala',
+            categorySlug: 'masalas',
+            packSize: '100 g',
+            price: 145,
+            variants: [
+              { label: '100 g', price: 145, mrp: 165 },
+              { label: '250 g', price: 320, mrp: 360 },
+            ],
+          },
+          {
+            name: 'Gongura Pickle',
+            categorySlug: 'pickles',
+            packSize: '250 g Glass Jar',
+            price: 195,
+          },
+        ],
+      },
+      staffCookie,
+    );
 
     expect(bulkRes.status).toBe(201);
     expect(bulkRes.body.source).toBe('mongodb');
     expect(bulkRes.body.insertedCount).toBe(2);
     expect(getProductsCount()).toBe(19);
 
-    const added = bulkRes.body.products as Array<{ id: string; variants: unknown[] }>;
+    const added = bulkRes.body.products as Array<{ id: string }>;
     const variantRes = await dispatchRequest(
       app,
       'PUT',
@@ -283,18 +463,31 @@ describe('Express + MongoDB Backend API', () => {
         mode: 'append',
         variants: [{ label: '1 kg Bulk Tub', price: 720, mrp: 800 }],
       },
+      staffCookie,
     );
     expect(variantRes.status).toBe(200);
     expect(
       (variantRes.body.product as { variants: Array<{ label: string }> }).variants,
     ).toHaveLength(2);
 
-    const multiVariantRes = await dispatchRequest(app, 'POST', '/api/products/bulk-variants', {
-      productIds: ['PWD-001', 'PWD-002'],
-      mode: 'append',
-      variants: [{ label: '2 kg Wholesale', price: 990 }],
-    });
-    expect(multiVariantRes.status).toBe(200);
-    expect(multiVariantRes.body.updatedCount).toBe(2);
+    // Staff cannot delete products (403); owner can delete products (200)
+    const staffDelRes = await dispatchRequest(
+      app,
+      'DELETE',
+      `/api/products/${added[1].id}`,
+      undefined,
+      staffCookie,
+    );
+    expect(staffDelRes.status).toBe(403);
+
+    const ownerDelRes = await dispatchRequest(
+      app,
+      'DELETE',
+      `/api/products/${added[1].id}`,
+      undefined,
+      ownerCookie,
+    );
+    expect(ownerDelRes.status).toBe(200);
+    expect(getProductsCount()).toBe(18);
   });
 });

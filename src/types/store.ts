@@ -8,6 +8,38 @@ export type StockStatus = 'sample_in_stock' | 'sample_limited';
 
 export type PaymentMethod = 'cod' | 'enquiry';
 
+export type UserRole = 'customer' | 'shop_staff' | 'admin';
+
+export type OrderStatus =
+  | 'received'
+  | 'confirmed'
+  | 'packed'
+  | 'dispatched'
+  | 'delivered'
+  | 'cancelled';
+
+export interface SavedAddress {
+  id: string;
+  label: string;
+  fullName: string;
+  phone?: string;
+  address: string;
+  city: string;
+  state: string;
+  postalCode: string;
+}
+
+export interface AuthUser {
+  userId: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+  isActive: boolean;
+  savedAddresses: SavedAddress[];
+  createdAt: string;
+}
+
 export interface ProductVariant {
   label: string;
   price: number;
@@ -69,9 +101,11 @@ export interface CheckoutFormData {
 
 export interface OrderRecord {
   referenceId: string;
+  userId?: string | null;
   createdAt: string;
+  updatedAt?: string;
   paymentMethod: PaymentMethod;
-  status?: string;
+  status?: OrderStatus;
   persistedToDb?: boolean;
   customer: CheckoutFormData;
   items: CartItem[];

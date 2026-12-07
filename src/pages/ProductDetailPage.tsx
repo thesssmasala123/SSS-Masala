@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { QuantityStepper } from '../components/ui/QuantityStepper';
+import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { useToast } from '../context/ToastContext';
@@ -258,6 +259,13 @@ export function ProductDetailPage() {
             <div>
               <h2 className={styles.detailHeading}>Storage Guidance</h2>
               <p>{product.storage}</p>
+            </div>
+
+            <div>
+              <h2 className={styles.detailHeading}>Delivery &amp; Ordering</h2>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+                Free shipping estimate on orders {formatINR(SITE_CONFIG.freeShippingThreshold)}+ (standard estimate {formatINR(SITE_CONFIG.demoShippingFee)}). {SITE_CONFIG.demoNoticeShort}
+              </p>
             </div>
 
             <div>

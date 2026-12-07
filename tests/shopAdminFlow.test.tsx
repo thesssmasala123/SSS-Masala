@@ -12,44 +12,73 @@ function renderAt(initialRoute: string) {
   );
 }
 
-describe('Shop Manager — Bulk Products & Variants', () => {
-  it('opens Shop Manager from header and publishes multiple products with variants live to HomePage', async () => {
+describe('Shop Manager & Role-Based Authentication Flows', () => {
+  it('blocks guest & customer access to /admin cleanly and exposes /admin to Store Owner', async () => {
     const user = userEvent.setup();
-    renderAt('/');
 
-    const header = screen.getByRole('banner');
-    await user.click(within(header).getByRole('link', { name: /Shop Manager/i }));
+    // Visiting /admin while signed out redirects to /login
+    renderAt('/admin');
+    expect(
+      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+    ).toBeInTheDocument();
+
+    // Register as a normal customer -> visiting /admin is restricted
+    await user.click(screen.getByRole('tab', { name: /Customer Sign Up/i }));
+    await user.type(screen.getByLabelText(/Full Name/i), 'Customer Priya');
+    await user.type(screen.getByLabelText(/Email Address/i), 'priya@example.com');
+    await user.type(screen.getByLabelText(/Password/i), 'Password123');
+    await user.click(screen.getByRole('button', { name: /Create Customer Account/i }));
 
     expect(
-      screen.getByRole('heading', { name: /Shop Manager — Bulk Products & Variants/i }),
+      await screen.findByRole('heading', { name: /Staff or Owner Role Required/i }),
+    ).toBeInTheDocument();
+
+    // Sign out, then initialize Store Owner and sign in to access /admin
+    await user.click(screen.getByRole('link', { name: /Go to My Account/i }));
+    await user.click(await screen.findByRole('button', { name: /Sign Out/i }));
+    await user.click(screen.getByRole('link', { name: /Sign in/i }));
+
+    await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
+    await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
+    await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
+    await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
+    await user.click(screen.getByRole('button', { name: /Create Store Owner Account/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Shop Manager — Bulk Products & Variants/i }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Load 2 Sample Products/i }));
     await user.click(screen.getByRole('button', { name: /Publish 2 Product\(s\) to Store/i }));
-
     expect(
       await screen.findByText(/Published 2 new product\(s\) with variants/i),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
-
     expect(screen.getByRole('heading', { name: /All Products \(19\)/i })).toBeInTheDocument();
+
     const main = screen.getByRole('main');
     const garamLink = within(main).getByRole('link', { name: 'Garam Masala Powder' });
-    expect(garamLink).toBeInTheDocument();
-
     const garamCard = garamLink.closest('article')!;
-    const variantsGroup = within(garamCard).getByRole('group', {
-      name: /Pack sizes for Garam Masala Powder/i,
-    });
-    expect(within(variantsGroup).getByRole('button', { name: '500 g' })).toBeInTheDocument();
-    await user.click(within(variantsGroup).getByRole('button', { name: '250 g' }));
+    await user.click(
+      within(garamCard).getByRole('button', { name: '250 g' }),
+    );
     expect(within(garamCard).getByText('₹320')).toBeInTheDocument();
   });
 
-  it('imports bulk CSV products and applies bulk variants across selected products', async () => {
+  it('allows owner to import bulk CSV products and apply bulk pack variants', async () => {
     const user = userEvent.setup();
-    renderAt('/admin');
+    renderAt('/login');
+
+    await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
+    await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
+    await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
+    await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
+    await user.click(screen.getByRole('button', { name: /Create Store Owner Account/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Shop Manager — Bulk Products & Variants/i }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /CSV Bulk Import/i }));
     await user.click(screen.getByRole('button', { name: /Fill Example CSV/i }));

@@ -12,8 +12,8 @@ export function AnnouncementBar() {
           <span>{SITE_CONFIG.announcementText}</span>
         </div>
         <div className={styles.utilityLinks}>
-          <Link to="/admin" className={styles.utilityLink}>
-            Shop Manager
+          <Link to="/account" className={styles.utilityLink}>
+            Track Orders
           </Link>
           <Link to="/about" className={styles.utilityLink}>
             Our Story

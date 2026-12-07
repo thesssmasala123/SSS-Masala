@@ -1,24 +1,37 @@
 import {
+  Activity,
   CheckSquare,
   Copy,
   Database,
   Download,
   FileSpreadsheet,
   Layers,
+  PackageCheck,
   Plus,
   RotateCcw,
   Save,
   Trash2,
   Upload,
+  UserPlus,
+  Users,
 } from 'lucide-react';
-import { useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { InlineMessage } from '../components/ui/InlineMessage';
+import { useAuth } from '../context/AuthContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { useToast } from '../context/ToastContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import type { CategorySlug, Product, ProductVariant } from '../types/store';
+import type {
+  AuthUser,
+  CategorySlug,
+  OrderRecord,
+  OrderStatus,
+  Product,
+  ProductVariant,
+  UserRole,
+} from '../types/store';
 import {
   CATEGORY_DEFAULT_IMAGE,
   STORE_IMAGE_PRESETS,
@@ -29,7 +42,31 @@ import {
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ShopAdminPage.module.css';
 
-type AdminTab = 'bulk-sheet' | 'csv-import' | 'manage-variants';
+type AdminTab = 'bulk-sheet' | 'csv-import' | 'manage-variants' | 'orders-desk' | 'team-roles';
+
+interface EnquiryRecord {
+  referenceId: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+interface HealthSummary {
+  database?: string;
+  databaseName?: string;
+  latencyMs?: number;
+  error?: string | null;
+  collections?: {
+    categories?: number;
+    products?: number;
+    users?: number;
+    orders?: number;
+    enquiries?: number;
+  };
+}
 
 interface DraftVariantRow {
   id: string;
@@ -159,6 +196,7 @@ export function ShopAdminPage() {
     deleteProduct,
     resetCustomCatalogue,
   } = useCatalogue();
+  const { user, isAdmin } = useAuth();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('bulk-sheet');
@@ -167,6 +205,124 @@ export function ShopAdminPage() {
     text: string;
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Orders & DB health desk state
+  const [adminOrders, setAdminOrders] = useState<OrderRecord[]>([]);
+  const [adminEnquiries, setAdminEnquiries] = useState<EnquiryRecord[]>([]);
+  const [healthInfo, setHealthInfo] = useState<HealthSummary | null>(null);
+
+  // Admin-only Users & Staff management state
+  const [staffUsers, setStaffUsers] = useState<AuthUser[]>([]);
+  const [newStaffName, setNewStaffName] = useState('');
+  const [newStaffEmail, setNewStaffEmail] = useState('');
+  const [newStaffPassword, setNewStaffPassword] = useState('');
+  const [newStaffRole, setNewStaffRole] = useState<'shop_staff' | 'admin'>('shop_staff');
+
+  const loadOrdersDesk = useCallback(async () => {
+    try {
+      const [ordersRes, enqRes, healthRes] = await Promise.all([
+        fetch('/api/orders/all', { credentials: 'include' }),
+        fetch('/api/contact/all', { credentials: 'include' }),
+        fetch('/api/health', { credentials: 'include' }),
+      ]);
+      if (ordersRes.ok) {
+        const j = (await ordersRes.json()) as { orders?: OrderRecord[] };
+        setAdminOrders(Array.isArray(j.orders) ? j.orders : []);
+      }
+      if (enqRes.ok) {
+        const j = (await enqRes.json()) as { enquiries?: EnquiryRecord[] };
+        setAdminEnquiries(Array.isArray(j.enquiries) ? j.enquiries : []);
+      }
+      if (healthRes.ok) {
+        setHealthInfo((await healthRes.json()) as HealthSummary);
+      }
+    } catch {
+      // Ignore offline errors gracefully
+    }
+  }, []);
+
+  const loadTeamUsers = useCallback(async () => {
+    if (!isAdmin) return;
+    try {
+      const res = await fetch('/api/auth/users', { credentials: 'include' });
+      if (res.ok) {
+        const j = (await res.json()) as { users?: AuthUser[] };
+        setStaffUsers(Array.isArray(j.users) ? j.users : []);
+      }
+    } catch {
+      // Ignore
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (activeTab === 'orders-desk') {
+      void loadOrdersDesk();
+    } else if (activeTab === 'team-roles' && isAdmin) {
+      void loadTeamUsers();
+    }
+  }, [activeTab, isAdmin, loadOrdersDesk, loadTeamUsers]);
+
+  const handleOrderStatusChange = async (referenceId: string, nextStatus: OrderStatus) => {
+    const res = await fetch(`/api/orders/${encodeURIComponent(referenceId)}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      setStatusMessage({ tone: 'error', text: err.error ?? 'Failed updating order status.' });
+      return;
+    }
+    setAdminOrders((prev) =>
+      prev.map((o) => (o.referenceId === referenceId ? { ...o, status: nextStatus } : o)),
+    );
+    showToast(`Order ${referenceId} marked ${nextStatus}`);
+  };
+
+  const handleCreateStaff = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const res = await fetch('/api/auth/staff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        fullName: newStaffName,
+        email: newStaffEmail,
+        password: newStaffPassword,
+        role: newStaffRole,
+      }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { user?: AuthUser; error?: string };
+    if (!res.ok || !json.user) {
+      setStatusMessage({ tone: 'error', text: json.error ?? 'Failed creating staff account.' });
+      return;
+    }
+    setStaffUsers((prev) => [json.user!, ...prev]);
+    setNewStaffName('');
+    setNewStaffEmail('');
+    setNewStaffPassword('');
+    showToast(`Created ${json.user.role} account for ${json.user.fullName}`);
+  };
+
+  const handleUpdateUserRole = async (
+    targetUserId: string,
+    updates: { role?: UserRole; isActive?: boolean },
+  ) => {
+    const res = await fetch(`/api/auth/users/${encodeURIComponent(targetUserId)}/role`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(updates),
+    });
+    const json = (await res.json().catch(() => ({}))) as { user?: AuthUser; error?: string };
+    if (!res.ok || !json.user) {
+      setStatusMessage({ tone: 'error', text: json.error ?? 'Could not update user role.' });
+      return;
+    }
+    setStaffUsers((prev) => prev.map((u) => (u.userId === targetUserId ? json.user! : u)));
+    showToast('Updated account role / status');
+  };
 
   // Tab 1: Bulk Product Spreadsheet State
   const [draftRows, setDraftRows] = useState<DraftProductRow[]>(() => [
@@ -554,13 +710,18 @@ export function ShopAdminPage() {
 
   const handleDeleteProduct = async (product: Product) => {
     const res = await deleteProduct(product.id);
-    if (res.ok) {
-      setSelectedProductIds((prev) => prev.filter((id) => id !== product.id));
+    if (!res.ok) {
       setStatusMessage({
-        tone: 'info',
-        text: `Removed "${product.name}" from store catalog.`,
+        tone: 'error',
+        text: res.error ?? 'Only Store Owner (admin) can delete products.',
       });
+      return;
     }
+    setSelectedProductIds((prev) => prev.filter((id) => id !== product.id));
+    setStatusMessage({
+      tone: 'info',
+      text: `Removed "${product.name}" from store catalog.`,
+    });
   };
 
   return (
@@ -576,8 +737,9 @@ export function ShopAdminPage() {
         <div>
           <h1 className={styles.title}>Shop Manager — Bulk Products &amp; Variants</h1>
           <p className={styles.subtitle}>
+            {user ? `Signed in as ${user.fullName} (${user.role.replace('_', ' ')}). ` : ''}
             Add multiple spice powders, masalas, batters, or pickles at once, import CSV sheets,
-            and manage pack-size variants across your entire store.
+            and manage pack-size variants across your store.
           </p>
         </div>
 
@@ -662,6 +824,28 @@ export function ShopAdminPage() {
           <Layers size={16} aria-hidden="true" />
           Bulk Variants &amp; Catalog ({products.length})
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'orders-desk'}
+          className={`${styles.tabBtn} ${activeTab === 'orders-desk' ? styles.tabBtnActive : ''}`}
+          onClick={() => setActiveTab('orders-desk')}
+        >
+          <PackageCheck size={16} aria-hidden="true" />
+          Orders &amp; DB Health
+        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'team-roles'}
+            className={`${styles.tabBtn} ${activeTab === 'team-roles' ? styles.tabBtnActive : ''}`}
+            onClick={() => setActiveTab('team-roles')}
+          >
+            <Users size={16} aria-hidden="true" />
+            Team &amp; Roles
+          </button>
+        )}
       </div>
 
       {/* =======================================================
@@ -1171,14 +1355,16 @@ export function ShopAdminPage() {
                       >
                         {isEditingThis ? 'Close Editor' : 'Edit Variants'}
                       </button>
-                      <button
-                        type="button"
-                        className={styles.dangerIconBtn}
-                        onClick={() => handleDeleteProduct(product)}
-                        aria-label={`Delete ${product.name}`}
-                      >
-                        <Trash2 size={13} aria-hidden="true" />
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={styles.dangerIconBtn}
+                          onClick={() => handleDeleteProduct(product)}
+                          aria-label={`Delete ${product.name}`}
+                        >
+                          <Trash2 size={13} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1227,6 +1413,269 @@ export function ShopAdminPage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {/* =======================================================
+          TAB 4: ORDERS, ENQUIRIES & LIVE MONGODB HEALTH
+         ======================================================= */}
+      {activeTab === 'orders-desk' && (
+        <section className={styles.panelCard} aria-label="Orders and database health">
+          <div className={styles.panelToolbar}>
+            <div>
+              <h2 className={styles.panelTitle}>Store Orders &amp; Database Diagnostics</h2>
+              <p className={styles.mutedMeta}>
+                Monitor MongoDB Atlas latency and update Cash on Delivery or Enquiry fulfillment statuses.
+              </p>
+            </div>
+            <button type="button" className={styles.miniIconBtn} onClick={() => void loadOrdersDesk()}>
+              <Activity size={14} aria-hidden="true" /> Refresh Status
+            </button>
+          </div>
+
+          {healthInfo && (
+            <div className={styles.bulkVariantBox}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', fontSize: 'var(--text-sm)' }}>
+                <span>
+                  Database: <strong>{healthInfo.database ?? 'unknown'}</strong>{' '}
+                  {healthInfo.databaseName ? `(${healthInfo.databaseName})` : ''}
+                </span>
+                {typeof healthInfo.latencyMs === 'number' && (
+                  <span>
+                    Ping Latency: <strong>{healthInfo.latencyMs} ms</strong>
+                  </span>
+                )}
+                {healthInfo.collections && (
+                  <span>
+                    Collections: {healthInfo.collections.products ?? 0} products •{' '}
+                    {healthInfo.collections.orders ?? 0} orders •{' '}
+                    {healthInfo.collections.users ?? 0} users •{' '}
+                    {healthInfo.collections.enquiries ?? 0} enquiries
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {adminOrders.length === 0 ? (
+            <p className={styles.mutedMeta}>No orders recorded in database yet.</p>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {adminOrders.map((order) => (
+                    <tr key={order.referenceId}>
+                      <td>
+                        <strong className="tabular-nums">{order.referenceId}</strong>
+                        <div className={styles.mutedMeta}>
+                          {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'}
+                        </div>
+                      </td>
+                      <td>
+                        <div>{order.customer.fullName}</div>
+                        <div className={styles.mutedMeta}>
+                          {order.customer.city}, {order.customer.postalCode}
+                        </div>
+                      </td>
+                      <td>
+                        {order.items.map((i) => `${i.name} (${i.variantLabel}) ×${i.quantity}`).join(', ')}
+                      </td>
+                      <td className="tabular-nums">
+                        <strong>{formatINR(order.totalEstimate)}</strong>
+                      </td>
+                      <td>
+                        <select
+                          aria-label={`Status for ${order.referenceId}`}
+                          className={styles.select}
+                          value={order.status ?? 'received'}
+                          onChange={(e) =>
+                            handleOrderStatusChange(
+                              order.referenceId,
+                              e.target.value as OrderStatus,
+                            )
+                          }
+                        >
+                          <option value="received">Received</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="packed">Packed</option>
+                          <option value="dispatched">Dispatched</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {adminEnquiries.length > 0 && (
+            <div>
+              <h3 style={{ fontSize: 'var(--text-base)', marginBottom: 'var(--space-2)' }}>
+                Recent Customer Enquiries ({adminEnquiries.length})
+              </h3>
+              <div className={styles.draftList}>
+                {adminEnquiries.slice(0, 8).map((enq) => (
+                  <div key={enq.referenceId} className={styles.productManageRow}>
+                    <div>
+                      <strong>{enq.subject}</strong> — {enq.name} ({enq.email})
+                      <p className={styles.mutedMeta}>{enq.message}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* =======================================================
+          TAB 5: OWNER-ONLY TEAM & ROLE ACCESS MANAGEMENT
+         ======================================================= */}
+      {activeTab === 'team-roles' && isAdmin && (
+        <section className={styles.panelCard} aria-label="Team and role access management">
+          <div>
+            <h2 className={styles.panelTitle}>Add Shop Staff or Co-Owner Account</h2>
+            <p className={styles.mutedMeta}>
+              Create verified logins for kitchen staff (`shop_staff`) or additional store owners (`admin`).
+            </p>
+          </div>
+
+          <form onSubmit={handleCreateStaff} className={styles.draftCard}>
+            <div className={styles.draftGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="staff-name">
+                  Full Name *
+                </label>
+                <input
+                  id="staff-name"
+                  className={styles.input}
+                  required
+                  value={newStaffName}
+                  onChange={(e) => setNewStaffName(e.target.value)}
+                  placeholder="e.g. Ramesh Kumar"
+                />
+              </div>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="staff-email">
+                  Email *
+                </label>
+                <input
+                  id="staff-email"
+                  type="email"
+                  className={styles.input}
+                  required
+                  value={newStaffEmail}
+                  onChange={(e) => setNewStaffEmail(e.target.value)}
+                  placeholder="staff@sssmasala.in"
+                />
+              </div>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="staff-password">
+                  Temporary Password (8+ chars) *
+                </label>
+                <input
+                  id="staff-password"
+                  type="password"
+                  className={styles.input}
+                  required
+                  minLength={8}
+                  value={newStaffPassword}
+                  onChange={(e) => setNewStaffPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                />
+              </div>
+            </div>
+
+            <div className={styles.publishBar}>
+              <div className={styles.toolbarActions}>
+                <label className={styles.fieldLabel} htmlFor="staff-role">
+                  Assign Role:
+                </label>
+                <select
+                  id="staff-role"
+                  className={styles.select}
+                  style={{ width: 'auto' }}
+                  value={newStaffRole}
+                  onChange={(e) => setNewStaffRole(e.target.value as 'shop_staff' | 'admin')}
+                >
+                  <option value="shop_staff">Shop Staff (`shop_staff`)</option>
+                  <option value="admin">Store Owner (`admin`)</option>
+                </select>
+              </div>
+              <Button type="submit" size="sm">
+                <UserPlus size={15} aria-hidden="true" /> Create Team Account
+              </Button>
+            </div>
+          </form>
+
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {staffUsers.map((account) => {
+                  const isSelf = account.userId === user?.userId;
+                  return (
+                    <tr key={account.userId}>
+                      <td>
+                        <strong>{account.fullName}</strong>
+                        {isSelf && <span className={styles.pillOk}> You</span>}
+                      </td>
+                      <td>{account.email}</td>
+                      <td>
+                        <select
+                          aria-label={`Role for ${account.email}`}
+                          className={styles.select}
+                          disabled={isSelf}
+                          value={account.role}
+                          onChange={(e) =>
+                            handleUpdateUserRole(account.userId, {
+                              role: e.target.value as UserRole,
+                            })
+                          }
+                        >
+                          <option value="customer">customer</option>
+                          <option value="shop_staff">shop_staff</option>
+                          <option value="admin">admin</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          disabled={isSelf}
+                          className={account.isActive ? styles.pillOk : styles.pillErr}
+                          onClick={() =>
+                            handleUpdateUserRole(account.userId, {
+                              isActive: !account.isActive,
+                            })
+                          }
+                        >
+                          {account.isActive ? 'Active' : 'Disabled'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
       )}

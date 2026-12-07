@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { CategoryCard } from '../components/store/CategoryCard';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
@@ -79,7 +80,7 @@ export function HomePage() {
       'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
-  const { categories, products: allProducts, queryProducts } = useCatalogue();
+  const { categories, products: allProducts, getBestSellers, queryProducts } = useCatalogue();
 
   // Full-page hero automatic slideshow state
   const [slideIdx, setSlideIdx] = useState(0);
@@ -101,7 +102,9 @@ export function HomePage() {
   const displayedProducts =
     activeTab === 'all'
       ? allProducts
-      : queryProducts({ category: activeTab, sort: 'featured' });
+      : activeTab === 'bestsellers'
+        ? getBestSellers(12)
+        : queryProducts({ category: activeTab, sort: 'featured' });
 
   return (
     <>
@@ -173,6 +176,26 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="section" style={{ paddingBottom: 0 }} aria-labelledby="home-categories-heading">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 id="home-categories-heading" className="section-title">
+                Shop by Category
+              </h2>
+              <p className="section-subtitle">
+                Traditional Indian spice powders, South Indian podis, fresh batters, and authentic pickles.
+              </p>
+            </div>
+          </div>
+          <div className="category-grid">
+            {categories.map((cat) => (
+              <CategoryCard key={cat.slug} category={cat} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="all-products-section" className="section" aria-labelledby="all-products-heading">
         <div className="container">
           <div className="section-header">
@@ -199,6 +222,15 @@ export function HomePage() {
                 onClick={() => setActiveTab('all')}
               >
                 All Products ({allProducts.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'bestsellers'}
+                className={`${styles.tabBtn} ${activeTab === 'bestsellers' ? styles.tabActive : ''}`}
+                onClick={() => setActiveTab('bestsellers')}
+              >
+                Bestsellers
               </button>
               {categories.map((cat) => (
                 <button

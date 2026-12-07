@@ -1,0 +1,113 @@
+.wrap {
+  max-width: 960px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .wrap {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  background: var(--color-surface-alt);
+  padding: 4px;
+  border-radius: var(--radius-md);
+}
+
+.tabBtn {
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+}
+
+.tabActive {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.asideCard {
+  background: var(--color-espresso);
+  color: #f6efe6;
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.asideHeading {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: #ffffff;
+}
+
+.roleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.roleItem {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.roleTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-accent-gold-bright);
+  margin-bottom: 2px;
+}
+
+.roleDesc {
+  font-size: var(--text-xs);
+  color: #e4d7c9;
+  line-height: 1.5;
+}
+
+.ownerSetupCard {
+  background: var(--color-accent-gold-bg);
+  border: 1.5px solid #e4ba6a;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

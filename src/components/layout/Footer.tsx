@@ -63,8 +63,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/account" className={styles.link}>
+                  My Orders &amp; Account
+                </Link>
+              </li>
+              <li>
                 <Link to="/admin" className={styles.link}>
-                  Shop Manager (Bulk Add)
+                  Staff &amp; Owner Portal
                 </Link>
               </li>
             </ul>

@@ -73,8 +73,16 @@ interface CatalogueContextValue {
     variants: ProductVariant[],
     mode?: 'append' | 'replace',
   ) => Promise<BulkVariantsResult>;
-  deleteProduct: (productId: string) => Promise<{ ok: boolean; persistedToDb: boolean }>;
+  deleteProduct: (
+    productId: string,
+  ) => Promise<{ ok: boolean; persistedToDb: boolean; error?: string }>;
   resetCustomCatalogue: () => void;
+}
+
+async function extractServerRejection(res: Response): Promise<string | null> {
+  if (![400, 401, 403, 503].includes(res.status)) return null;
+  const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+  return errJson.error ?? `Request rejected (${res.status}).`;
 }
 
 const initialCategories = categoriesData as CategoryInfo[];
@@ -216,6 +224,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         const res = await fetch('/api/products/bulk', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ items: inputs }),
         });
 
@@ -234,9 +243,9 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             return { ok: true, added: addedProducts, persistedToDb: true };
           }
         } else {
-          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
-          if (res.status === 400 && errJson.error) {
-            return { ok: false, added: [], persistedToDb: false, error: errJson.error };
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, added: [], persistedToDb: false, error: rejection };
           }
         }
       } catch {
@@ -272,6 +281,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         const res = await fetch(`/api/products/${encodeURIComponent(productId)}/variants`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ variants, mode }),
         });
         if (res.ok) {
@@ -286,6 +296,11 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
                 p.id === productId ? applyVariantsToProduct(p, finalVariants, 'replace') : p,
               ),
             );
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, updatedCount: 0, persistedToDb: false, error: rejection };
           }
         }
       } catch {
@@ -337,6 +352,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         const res = await fetch('/api/products/bulk-variants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ productIds, variants, mode }),
         });
         if (res.ok) {
@@ -345,6 +361,11 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             persistedToDb = true;
             const serverMap = new Map((json.products ?? []).map((p) => [p.id, p]));
             setBaseProducts((prev) => prev.map((p) => serverMap.get(p.id) ?? p));
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, updatedCount: 0, persistedToDb: false, error: rejection };
           }
         }
       } catch {
@@ -367,17 +388,25 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteProduct = useCallback(
-    async (productId: string): Promise<{ ok: boolean; persistedToDb: boolean }> => {
+    async (
+      productId: string,
+    ): Promise<{ ok: boolean; persistedToDb: boolean; error?: string }> => {
       let persistedToDb = false;
       try {
         const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
           method: 'DELETE',
+          credentials: 'include',
         });
         if (res.ok) {
           const json = (await res.json()) as { source?: string };
           if (json.source === 'mongodb') {
             persistedToDb = true;
             setBaseProducts((prev) => prev.filter((p) => p.id !== productId));
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, persistedToDb: false, error: rejection };
           }
         }
       } catch {

@@ -1,7 +1,8 @@
-import { Heart, Menu, PlusCircle, ShoppingBag } from 'lucide-react';
+import { Heart, Menu, PlusCircle, ShoppingBag, User } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -14,6 +15,7 @@ export function SiteHeader() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const navigate = useNavigate();
+  const { user, isStaffOrAdmin } = useAuth();
   const { categories } = useCatalogue();
   const { totalItems, subtotal, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
@@ -60,6 +62,17 @@ export function SiteHeader() {
           </div>
 
           <div className={styles.actions}>
+            <Link
+              to={user ? '/account' : '/login'}
+              className={styles.wishlistBtn}
+              aria-label={user ? `Account profile for ${user.fullName}` : 'Sign in or create account'}
+            >
+              <User size={17} aria-hidden="true" />
+              <span className={styles.hideMobile}>
+                {user ? user.fullName.split(' ')[0] : 'Sign In'}
+              </span>
+            </Link>
+
             <Link
               to="/shop?saved=1"
               className={styles.wishlistBtn}
@@ -125,15 +138,17 @@ export function SiteHeader() {
               </NavLink>
             </nav>
 
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `${styles.adminNavPill} ${isActive ? styles.adminNavPillActive : ''}`
-              }
-            >
-              <PlusCircle size={15} aria-hidden="true" />
-              <span>Shop Manager</span>
-            </NavLink>
+            {isStaffOrAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `${styles.adminNavPill} ${isActive ? styles.adminNavPillActive : ''}`
+                }
+              >
+                <PlusCircle size={15} aria-hidden="true" />
+                <span>Shop Manager</span>
+              </NavLink>
+            )}
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -18,6 +19,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const { user, isStaffOrAdmin } = useAuth();
   const { categories } = useCatalogue();
   const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
@@ -111,9 +113,14 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               <Link to="/about" className={styles.link} onClick={onClose}>
                 About Us
               </Link>
-              <Link to="/admin" className={styles.link} onClick={onClose}>
-                Shop Manager (Bulk Add)
+              <Link to={user ? '/account' : '/login'} className={styles.link} onClick={onClose}>
+                {user ? `My Account (${user.fullName.split(' ')[0]})` : 'Sign In / Register'}
               </Link>
+              {isStaffOrAdmin && (
+                <Link to="/admin" className={styles.link} onClick={onClose}>
+                  Shop Manager (Bulk Add)
+                </Link>
+              )}
               <Link to="/faq" className={styles.link} onClick={onClose}>
                 FAQ
               </Link>

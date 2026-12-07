@@ -1,16 +1,17 @@
 import { ShoppingBag } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { FormField } from '../components/ui/FormField';
 import { InlineMessage } from '../components/ui/InlineMessage';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
 import { submitOrderToApi } from '../services/checkoutService';
-import type { CheckoutFormData, PaymentMethod } from '../types/store';
+import type { CheckoutFormData, PaymentMethod, SavedAddress } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
 import { validateCheckoutForm, type FieldErrors } from '../utils/validators';
 import styles from './CheckoutPage.module.css';
@@ -55,8 +56,39 @@ export function CheckoutPage() {
   });
 
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { items, subtotal, shippingEstimate, totalEstimate, clearCart } = useCart();
   const [formData, setFormData] = useState<CheckoutFormData>(INITIAL_FORM);
+
+  useEffect(() => {
+    if (!user) return;
+    setFormData((prev) => ({
+      ...prev,
+      fullName: prev.fullName || user.fullName,
+      email: prev.email || user.email,
+      phone: prev.phone || user.phone || '',
+      ...(user.savedAddresses[0] && !prev.address
+        ? {
+            address: user.savedAddresses[0].address,
+            city: user.savedAddresses[0].city,
+            state: user.savedAddresses[0].state,
+            postalCode: user.savedAddresses[0].postalCode,
+          }
+        : {}),
+    }));
+  }, [user]);
+
+  const applySavedAddress = (addr: SavedAddress) => {
+    setFormData((prev) => ({
+      ...prev,
+      fullName: addr.fullName || prev.fullName,
+      phone: addr.phone || prev.phone,
+      address: addr.address,
+      city: addr.city,
+      state: addr.state,
+      postalCode: addr.postalCode,
+    }));
+  };
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [errors, setErrors] = useState<FieldErrors<CheckoutFormData>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -149,6 +181,32 @@ export function CheckoutPage() {
       <div className={styles.layout}>
         <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
           <h2>Contact &amp; Delivery Details</h2>
+
+          {!user ? (
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
+              Ordering as guest —{' '}
+              <Link to="/login?redirect=/checkout" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
+                Sign in
+              </Link>{' '}
+              to autofill saved addresses and track orders in your account.
+            </p>
+          ) : (
+            user.savedAddresses.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                {user.savedAddresses.map((addr) => (
+                  <Button
+                    key={addr.id}
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => applySavedAddress(addr)}
+                  >
+                    Use {addr.label}: {addr.city} ({addr.postalCode})
+                  </Button>
+                ))}
+              </div>
+            )
+          )}
 
           {submitAttempted && Object.keys(errors).length > 0 && (
             <InlineMessage tone="error" title="Please check highlighted fields">

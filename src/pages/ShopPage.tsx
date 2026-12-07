@@ -30,7 +30,7 @@ export function ShopPage() {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { wishlistIds, wishlistCount } = useWishlist();
-  const { getCategoryBySlug, queryProducts } = useCatalogue();
+  const { products: allProducts, getCategoryBySlug, queryProducts } = useCatalogue();
 
   const query = searchParams.get('q') ?? '';
   const category = searchParams.get('category') ?? 'all';
@@ -82,7 +82,7 @@ export function ShopPage() {
           {onlySaved ? 'Saved Wishlist Items' : 'Shop All Products'}
         </h1>
         <p className={styles.subtitle}>
-          Explore all 17 kitchen staples across Spice Powders, Masalas &amp; Podis, Pastes &amp; Batters, and Pickles.
+          Explore all {allProducts.length} kitchen staples across Spice Powders, Masalas &amp; Podis, Pastes &amp; Batters, and Pickles.
         </p>
       </div>
 
