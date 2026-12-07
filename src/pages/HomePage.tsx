@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { CategoryCard } from '../components/store/CategoryCard';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
@@ -172,26 +171,6 @@ export function HomePage() {
 
           <div className={styles.heroProgressTrack} aria-hidden="true">
             <div key={currentSlide.id} className={styles.heroProgressBar} />
-          </div>
-        </div>
-      </section>
-
-      <section className="section" style={{ paddingBottom: 0 }} aria-labelledby="home-categories-heading">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 id="home-categories-heading" className="section-title">
-                Shop by Category
-              </h2>
-              <p className="section-subtitle">
-                Traditional Indian spice powders, South Indian podis, fresh batters, and authentic pickles.
-              </p>
-            </div>
-          </div>
-          <div className="category-grid">
-            {categories.map((cat) => (
-              <CategoryCard key={cat.slug} category={cat} />
-            ))}
           </div>
         </div>
       </section>
