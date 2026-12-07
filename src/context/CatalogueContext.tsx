@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import categoriesData from '../data/categories.json';
 import productsData from '../data/products.json';
 import {
@@ -12,12 +20,40 @@ import {
   queryProducts,
   type ProductQueryOptions,
 } from '../services/catalogueService';
-import type { CategoryInfo, CategorySlug, Product } from '../types/store';
+import type { CategoryInfo, CategorySlug, Product, ProductVariant } from '../types/store';
+import {
+  applyVariantsToProduct,
+  buildProductsFromInputs,
+  type CreateProductInput,
+} from '../utils/catalogueBulk';
+
+const CATALOGUE_OVERLAY_STORAGE_KEY = 'sss_masala_custom_catalogue_v1';
+
+interface CatalogueOverlay {
+  addedProducts: Product[];
+  variantOverrides: Record<string, ProductVariant[]>;
+  deletedIds: string[];
+}
+
+export interface BulkAddResult {
+  ok: boolean;
+  added: Product[];
+  persistedToDb: boolean;
+  error?: string;
+}
+
+export interface BulkVariantsResult {
+  ok: boolean;
+  updatedCount: number;
+  persistedToDb: boolean;
+  error?: string;
+}
 
 interface CatalogueContextValue {
   categories: CategoryInfo[];
   products: Product[];
   dataSource: 'local' | 'mongodb';
+  customProductCount: number;
   getCategoryBySlug: (slug: string) => CategoryInfo | undefined;
   getProductBySlug: (slug: string) => Product | undefined;
   getProductsByIds: (ids: string[]) => Product[];
@@ -26,16 +62,85 @@ interface CatalogueContextValue {
   getRelatedProducts: (product: Product, limit?: number) => Product[];
   getCategoryProductCount: (categorySlug: CategorySlug) => number;
   queryProducts: (options?: Omit<ProductQueryOptions, 'productsSource'>) => Product[];
+  addBulkProducts: (inputs: CreateProductInput[]) => Promise<BulkAddResult>;
+  updateProductVariants: (
+    productId: string,
+    variants: ProductVariant[],
+    mode?: 'append' | 'replace',
+  ) => Promise<BulkVariantsResult>;
+  applyBulkVariants: (
+    productIds: string[],
+    variants: ProductVariant[],
+    mode?: 'append' | 'replace',
+  ) => Promise<BulkVariantsResult>;
+  deleteProduct: (productId: string) => Promise<{ ok: boolean; persistedToDb: boolean }>;
+  resetCustomCatalogue: () => void;
 }
 
 const initialCategories = categoriesData as CategoryInfo[];
 const initialProducts = productsData as Product[];
 
+const EMPTY_OVERLAY: CatalogueOverlay = {
+  addedProducts: [],
+  variantOverrides: {},
+  deletedIds: [],
+};
+
+function loadCatalogueOverlay(): CatalogueOverlay {
+  if (typeof window === 'undefined') return EMPTY_OVERLAY;
+  try {
+    const raw = window.localStorage.getItem(CATALOGUE_OVERLAY_STORAGE_KEY);
+    if (!raw) return EMPTY_OVERLAY;
+    const parsed = JSON.parse(raw) as Partial<CatalogueOverlay>;
+    return {
+      addedProducts: Array.isArray(parsed.addedProducts) ? parsed.addedProducts : [],
+      variantOverrides:
+        parsed.variantOverrides && typeof parsed.variantOverrides === 'object'
+          ? parsed.variantOverrides
+          : {},
+      deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
+    };
+  } catch {
+    return EMPTY_OVERLAY;
+  }
+}
+
+function saveCatalogueOverlay(overlay: CatalogueOverlay) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CATALOGUE_OVERLAY_STORAGE_KEY, JSON.stringify(overlay));
+  } catch {
+    // Ignore storage quota errors in sandboxed/private browsing
+  }
+}
+
+function mergeCatalogueWithOverlay(base: Product[], overlay: CatalogueOverlay): Product[] {
+  const deletedSet = new Set(overlay.deletedIds);
+  const existingIds = new Set<string>();
+  const mergedBase = base
+    .filter((p) => !deletedSet.has(p.id))
+    .map((p) => {
+      existingIds.add(p.id);
+      const override = overlay.variantOverrides[p.id];
+      return override && override.length > 0 ? applyVariantsToProduct(p, override, 'replace') : p;
+    });
+
+  const extra = overlay.addedProducts
+    .filter((p) => !deletedSet.has(p.id) && !existingIds.has(p.id))
+    .map((p) => {
+      const override = overlay.variantOverrides[p.id];
+      return override && override.length > 0 ? applyVariantsToProduct(p, override, 'replace') : p;
+    });
+
+  return [...mergedBase, ...extra];
+}
+
 const CatalogueContext = createContext<CatalogueContextValue | null>(null);
 
 export function CatalogueProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<CategoryInfo[]>(initialCategories);
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [baseProducts, setBaseProducts] = useState<Product[]>(initialProducts);
+  const [overlay, setOverlay] = useState<CatalogueOverlay>(() => loadCatalogueOverlay());
   const [dataSource, setDataSource] = useState<'local' | 'mongodb'>('local');
 
   useEffect(() => {
@@ -72,7 +177,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             Array.isArray(prodJson.products) &&
             prodJson.products.length > 0
           ) {
-            setProducts(prodJson.products);
+            setBaseProducts(prodJson.products);
             setDataSource('mongodb');
           }
         }
@@ -85,11 +190,222 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
+  const products = useMemo(
+    () => mergeCatalogueWithOverlay(baseProducts, overlay),
+    [baseProducts, overlay],
+  );
+
+  const persistOverlay = useCallback((updater: (prev: CatalogueOverlay) => CatalogueOverlay) => {
+    setOverlay((prev) => {
+      const next = updater(prev);
+      saveCatalogueOverlay(next);
+      return next;
+    });
+  }, []);
+
+  const addBulkProducts = useCallback(
+    async (inputs: CreateProductInput[]): Promise<BulkAddResult> => {
+      if (inputs.length === 0) {
+        return { ok: false, added: [], persistedToDb: false, error: 'Add at least one product.' };
+      }
+
+      let persistedToDb = false;
+      let addedProducts = buildProductsFromInputs(inputs, categories, products);
+
+      try {
+        const res = await fetch('/api/products/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: inputs }),
+        });
+
+        if (res.ok) {
+          const json = (await res.json()) as {
+            ok?: boolean;
+            source?: string;
+            products?: Product[];
+          };
+          if (Array.isArray(json.products) && json.products.length > 0) {
+            addedProducts = json.products;
+          }
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseProducts((prev) => [...prev, ...addedProducts]);
+            return { ok: true, added: addedProducts, persistedToDb: true };
+          }
+        } else {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          if (res.status === 400 && errJson.error) {
+            return { ok: false, added: [], persistedToDb: false, error: errJson.error };
+          }
+        }
+      } catch {
+        // Store cleanly in browser storage fallback when backend server isn't running
+      }
+
+      persistOverlay((prev) => ({
+        ...prev,
+        addedProducts: [...prev.addedProducts, ...addedProducts],
+      }));
+
+      return { ok: true, added: addedProducts, persistedToDb };
+    },
+    [categories, products, persistOverlay],
+  );
+
+  const updateProductVariants = useCallback(
+    async (
+      productId: string,
+      variants: ProductVariant[],
+      mode: 'append' | 'replace' = 'replace',
+    ): Promise<BulkVariantsResult> => {
+      const target = products.find((p) => p.id === productId);
+      if (!target) {
+        return { ok: false, updatedCount: 0, persistedToDb: false, error: 'Product not found.' };
+      }
+
+      const updatedLocal = applyVariantsToProduct(target, variants, mode);
+      let finalVariants = updatedLocal.variants ?? variants;
+      let persistedToDb = false;
+
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(productId)}/variants`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ variants, mode }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { source?: string; product?: Product };
+          if (json.product?.variants) {
+            finalVariants = json.product.variants;
+          }
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseProducts((prev) =>
+              prev.map((p) =>
+                p.id === productId ? applyVariantsToProduct(p, finalVariants, 'replace') : p,
+              ),
+            );
+          }
+        }
+      } catch {
+        // Fallback persisted below
+      }
+
+      if (!persistedToDb) {
+        persistOverlay((prev) => ({
+          ...prev,
+          variantOverrides: {
+            ...prev.variantOverrides,
+            [productId]: finalVariants,
+          },
+        }));
+      }
+
+      return { ok: true, updatedCount: 1, persistedToDb };
+    },
+    [products, persistOverlay],
+  );
+
+  const applyBulkVariants = useCallback(
+    async (
+      productIds: string[],
+      variants: ProductVariant[],
+      mode: 'append' | 'replace' = 'append',
+    ): Promise<BulkVariantsResult> => {
+      if (productIds.length === 0) {
+        return {
+          ok: false,
+          updatedCount: 0,
+          persistedToDb: false,
+          error: 'Select at least one product.',
+        };
+      }
+
+      const idSet = new Set(productIds);
+      const updatedMap = new Map<string, ProductVariant[]>();
+      for (const product of products) {
+        if (!idSet.has(product.id)) continue;
+        const merged = applyVariantsToProduct(product, variants, mode);
+        if (merged.variants) {
+          updatedMap.set(product.id, merged.variants);
+        }
+      }
+
+      let persistedToDb = false;
+      try {
+        const res = await fetch('/api/products/bulk-variants', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productIds, variants, mode }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { source?: string; products?: Product[] };
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            const serverMap = new Map((json.products ?? []).map((p) => [p.id, p]));
+            setBaseProducts((prev) => prev.map((p) => serverMap.get(p.id) ?? p));
+          }
+        }
+      } catch {
+        // Fallback persisted below
+      }
+
+      if (!persistedToDb) {
+        persistOverlay((prev) => {
+          const nextOverrides = { ...prev.variantOverrides };
+          updatedMap.forEach((v, id) => {
+            nextOverrides[id] = v;
+          });
+          return { ...prev, variantOverrides: nextOverrides };
+        });
+      }
+
+      return { ok: true, updatedCount: updatedMap.size, persistedToDb };
+    },
+    [products, persistOverlay],
+  );
+
+  const deleteProduct = useCallback(
+    async (productId: string): Promise<{ ok: boolean; persistedToDb: boolean }> => {
+      let persistedToDb = false;
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+          method: 'DELETE',
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { source?: string };
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseProducts((prev) => prev.filter((p) => p.id !== productId));
+          }
+        }
+      } catch {
+        // Fallback handled below
+      }
+
+      persistOverlay((prev) => ({
+        ...prev,
+        addedProducts: prev.addedProducts.filter((p) => p.id !== productId),
+        deletedIds: [...prev.deletedIds, productId],
+      }));
+
+      return { ok: true, persistedToDb };
+    },
+    [persistOverlay],
+  );
+
+  const resetCustomCatalogue = useCallback(() => {
+    setOverlay(EMPTY_OVERLAY);
+    saveCatalogueOverlay(EMPTY_OVERLAY);
+  }, []);
+
   const value = useMemo<CatalogueContextValue>(
     () => ({
       categories,
       products,
       dataSource,
+      customProductCount: overlay.addedProducts.length,
       getCategoryBySlug: (slug) => getCategoryBySlug(slug, categories),
       getProductBySlug: (slug) => getProductBySlug(slug, products),
       getProductsByIds: (ids) => getProductsByIds(ids, products),
@@ -98,8 +414,23 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       getRelatedProducts: (product, limit) => getRelatedProducts(product, limit, products),
       getCategoryProductCount: (slug) => getCategoryProductCount(slug, products),
       queryProducts: (options) => queryProducts({ ...options, productsSource: products }),
+      addBulkProducts,
+      updateProductVariants,
+      applyBulkVariants,
+      deleteProduct,
+      resetCustomCatalogue,
     }),
-    [categories, products, dataSource],
+    [
+      categories,
+      products,
+      dataSource,
+      overlay.addedProducts.length,
+      addBulkProducts,
+      updateProductVariants,
+      applyBulkVariants,
+      deleteProduct,
+      resetCustomCatalogue,
+    ],
   );
 
   return <CatalogueContext.Provider value={value}>{children}</CatalogueContext.Provider>;

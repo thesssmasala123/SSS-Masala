@@ -70,6 +70,7 @@ async function dispatchRequest(
 function createMockDb() {
   const insertedOrders: unknown[] = [];
   const insertedEnquiries: unknown[] = [];
+  let productsStore = loadLocalProducts().map((p) => ({ ...p }));
 
   const mockDb = {
     collection: (name: string) => {
@@ -84,14 +85,49 @@ function createMockDb() {
       }
       if (name === 'products') {
         return {
-          find: () => ({
-            sort: () => ({
-              toArray: async () => loadLocalProducts(),
-            }),
-            toArray: async () => loadLocalProducts(),
+          find: (query?: { id?: { $in?: string[] } }) => {
+            const ids = query?.id?.$in;
+            const matching = ids
+              ? productsStore.filter((p) => ids.includes(p.id))
+              : productsStore;
+            return {
+              sort: () => ({
+                toArray: async () => matching,
+              }),
+              toArray: async () => matching,
+            };
+          },
+          findOne: async (query: { slug?: string; id?: string }) =>
+            productsStore.find(
+              (p) =>
+                (query.slug !== undefined && p.slug === query.slug) ||
+                (query.id !== undefined && p.id === query.id),
+            ) ?? null,
+          insertMany: vi.fn(async (docs: Array<Record<string, unknown>>) => {
+            productsStore.push(...(docs as unknown as typeof productsStore));
+            return { insertedCount: docs.length };
           }),
-          findOne: async (query: { slug?: string }) =>
-            loadLocalProducts().find((p) => p.slug === query.slug) ?? null,
+          updateOne: vi.fn(
+            async (
+              filter: { id?: string },
+              update: { $set?: Record<string, unknown>; $unset?: Record<string, unknown> },
+            ) => {
+              productsStore = productsStore.map((p) => {
+                if (p.id !== filter.id) return p;
+                const next = { ...p, ...(update.$set ?? {}) } as Record<string, unknown>;
+                if (update.$unset && 'mrp' in update.$unset) {
+                  delete next.mrp;
+                }
+                return next as unknown as (typeof productsStore)[number];
+              });
+              return { modifiedCount: 1 };
+            },
+          ),
+          deleteOne: vi.fn(async (filter: { id?: string }) => {
+            const before = productsStore.length;
+            productsStore = productsStore.filter((p) => p.id !== filter.id);
+            return { deletedCount: before - productsStore.length };
+          }),
         };
       }
       if (name === 'orders') {
@@ -114,7 +150,7 @@ function createMockDb() {
     },
   } as unknown as Db;
 
-  return { mockDb, insertedOrders, insertedEnquiries };
+  return { mockDb, insertedOrders, insertedEnquiries, getProductsCount: () => productsStore.length };
 }
 
 describe('Express + MongoDB Backend API', () => {
@@ -201,5 +237,64 @@ describe('Express + MongoDB Backend API', () => {
     expect(goodRes.body.persistedToDb).toBe(true);
     expect(goodRes.body.referenceId).toMatch(/^ENQ-SSS-/);
     expect(insertedEnquiries).toHaveLength(1);
+  });
+
+  it('validates and saves bulk products and pack variants in MongoDB', async () => {
+    const { mockDb, getProductsCount } = createMockDb();
+    const app = createApp(() => mockDb);
+
+    const invalidRes = await dispatchRequest(app, 'POST', '/api/products/bulk', {
+      items: [{ name: '', categorySlug: 'unknown', price: 0 }],
+    });
+    expect(invalidRes.status).toBe(400);
+
+    const bulkRes = await dispatchRequest(app, 'POST', '/api/products/bulk', {
+      items: [
+        {
+          name: 'Garam Masala',
+          categorySlug: 'masalas',
+          packSize: '100 g',
+          price: 145,
+          variants: [
+            { label: '100 g', price: 145, mrp: 165 },
+            { label: '250 g', price: 320, mrp: 360 },
+          ],
+        },
+        {
+          name: 'Gongura Pickle',
+          categorySlug: 'pickles',
+          packSize: '250 g Glass Jar',
+          price: 195,
+        },
+      ],
+    });
+
+    expect(bulkRes.status).toBe(201);
+    expect(bulkRes.body.source).toBe('mongodb');
+    expect(bulkRes.body.insertedCount).toBe(2);
+    expect(getProductsCount()).toBe(19);
+
+    const added = bulkRes.body.products as Array<{ id: string; variants: unknown[] }>;
+    const variantRes = await dispatchRequest(
+      app,
+      'PUT',
+      `/api/products/${added[1].id}/variants`,
+      {
+        mode: 'append',
+        variants: [{ label: '1 kg Bulk Tub', price: 720, mrp: 800 }],
+      },
+    );
+    expect(variantRes.status).toBe(200);
+    expect(
+      (variantRes.body.product as { variants: Array<{ label: string }> }).variants,
+    ).toHaveLength(2);
+
+    const multiVariantRes = await dispatchRequest(app, 'POST', '/api/products/bulk-variants', {
+      productIds: ['PWD-001', 'PWD-002'],
+      mode: 'append',
+      variants: [{ label: '2 kg Wholesale', price: 990 }],
+    });
+    expect(multiVariantRes.status).toBe(200);
+    expect(multiVariantRes.body.updatedCount).toBe(2);
   });
 });

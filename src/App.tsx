@@ -20,6 +20,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ShopAdminPage } from './pages/ShopAdminPage';
 import { ShopPage } from './pages/ShopPage';
 
 function ScrollToTopAndSpaRecovery() {
@@ -68,6 +69,8 @@ export function App() {
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/policies" element={<PolicyPage />} />
                 <Route path="/policies/:policySlug" element={<PolicyPage />} />
+                <Route path="/admin" element={<ShopAdminPage />} />
+                <Route path="/manage" element={<ShopAdminPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </main>

@@ -111,6 +111,9 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               <Link to="/about" className={styles.link} onClick={onClose}>
                 About Us
               </Link>
+              <Link to="/admin" className={styles.link} onClick={onClose}>
+                Shop Manager (Bulk Add)
+              </Link>
               <Link to="/faq" className={styles.link} onClick={onClose}>
                 FAQ
               </Link>

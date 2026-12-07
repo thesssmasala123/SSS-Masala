@@ -1,4 +1,4 @@
-import { Heart, Menu, ShoppingBag } from 'lucide-react';
+import { Heart, Menu, PlusCircle, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
@@ -124,6 +124,16 @@ export function SiteHeader() {
                 About
               </NavLink>
             </nav>
+
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `${styles.adminNavPill} ${isActive ? styles.adminNavPillActive : ''}`
+              }
+            >
+              <PlusCircle size={15} aria-hidden="true" />
+              <span>Shop Manager</span>
+            </NavLink>
           </div>
         </div>
 

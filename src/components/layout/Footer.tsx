@@ -62,6 +62,11 @@ export function Footer() {
                   Checkout
                 </Link>
               </li>
+              <li>
+                <Link to="/admin" className={styles.link}>
+                  Shop Manager (Bulk Add)
+                </Link>
+              </li>
             </ul>
           </div>
 
