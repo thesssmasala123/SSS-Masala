@@ -1,9 +1,16 @@
 import type { ServerProduct, ServerVariant } from '../db/seedData.js';
 
 const BULK_TIER_SPECS = [
+  { weightKg: 1, discountPct: 0 },
+  { weightKg: 2, discountPct: 5 },
+  { weightKg: 3, discountPct: 5 },
+  { weightKg: 4, discountPct: 6 },
   { weightKg: 5, discountPct: 8 },
+  { weightKg: 6, discountPct: 8 },
+  { weightKg: 7, discountPct: 10 },
+  { weightKg: 8, discountPct: 10 },
+  { weightKg: 9, discountPct: 11 },
   { weightKg: 10, discountPct: 12 },
-  { weightKg: 25, discountPct: 16 },
 ] as const;
 
 function parseWeightGrams(label: string): number | null {

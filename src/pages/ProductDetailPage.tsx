@@ -88,10 +88,14 @@ export function ProductDetailPage() {
 
   const galleryImages = product.gallery.length > 0 ? product.gallery : [product.image];
   const activeImage = galleryImages[selectedImageIdx] ?? product.image;
+  const retailVariants =
+    product.variants && product.variants.length > 0
+      ? product.variants
+      : [{ label: product.packSize, price: product.price, mrp: product.mrp }];
   const activeBulkVariant =
     packSelection.group === 'bulk' ? bulkVariants[packSelection.index] : undefined;
   const activeRetailVariant =
-    packSelection.group === 'retail' ? product.variants?.[packSelection.index] : undefined;
+    packSelection.group === 'retail' ? retailVariants[packSelection.index] : undefined;
   const activeVariant = activeBulkVariant ?? activeRetailVariant;
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
@@ -206,11 +210,11 @@ export function ProductDetailPage() {
 
           <p className={styles.desc}>{product.description}</p>
 
-          {product.variants && product.variants.length > 0 && (
+          {(retailVariants.length > 1 || bulkVariants.length > 0) && (
             <div>
               <p className={styles.packLabel}>Select Pack Size:</p>
               <div className={styles.variants} role="group" aria-label="Select pack size">
-                {product.variants.map((variant, idx) => {
+                {retailVariants.map((variant, idx) => {
                   const isActive =
                     packSelection.group === 'retail' && packSelection.index === idx;
                   return (
@@ -232,10 +236,13 @@ export function ProductDetailPage() {
                     type="button"
                     onClick={() =>
                       setPackSelection((prev) =>
-                        prev.group === 'bulk' ? prev : { group: 'bulk', index: 0 },
+                        prev.group === 'bulk'
+                          ? { group: 'retail', index: 0 }
+                          : { group: 'bulk', index: 0 },
                       )
                     }
                     aria-pressed={packSelection.group === 'bulk'}
+                    aria-expanded={packSelection.group === 'bulk'}
                     className={`${styles.variantBtn} ${styles.bulkTriggerBtn} ${
                       packSelection.group === 'bulk' ? styles.variantActive : ''
                     }`}
@@ -248,17 +255,15 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          {bulkVariants.length > 0 && (
+          {bulkVariants.length > 0 && packSelection.group === 'bulk' && (
             <section
-              className={`${styles.bulkBox} ${
-                packSelection.group === 'bulk' ? styles.bulkBoxActive : ''
-              }`}
+              className={`${styles.bulkBox} ${styles.bulkBoxActive}`}
               aria-labelledby="bulk-orders-heading"
             >
               <div className={styles.bulkHeader}>
                 <h2 id="bulk-orders-heading" className={styles.bulkTitle}>
                   <Package size={16} aria-hidden="true" />
-                  <span>Bulk Orders</span>
+                  <span>Bulk Orders (1 kg – 10 kg)</span>
                 </h2>
                 <span className={styles.bulkBadge}>Wholesale &amp; Event Savings</span>
               </div>
@@ -273,16 +278,19 @@ export function ProductDetailPage() {
                       type="button"
                       onClick={() => setPackSelection({ group: 'bulk', index: idx })}
                       aria-pressed={isActive}
+                      aria-label={`${bulkOpt.label} — ${formatINR(bulkOpt.price)}`}
                       className={`${styles.bulkBtn} ${
                         isActive ? styles.bulkBtnActive : ''
                       }`}
                     >
                       <span>
-                        {bulkOpt.label} — {formatINR(bulkOpt.price)}
+                        {bulkOpt.weightKg} kg — {formatINR(bulkOpt.price)}
                       </span>
-                      <span className={styles.bulkSavingsPill}>
-                        Save {bulkOpt.savingsPercent}%
-                      </span>
+                      {bulkOpt.savingsPercent > 0 && (
+                        <span className={styles.bulkSavingsPill}>
+                          Save {bulkOpt.savingsPercent}%
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -294,7 +302,7 @@ export function ProductDetailPage() {
                   to={`/contact?subject=${encodeURIComponent(`Bulk Order Enquiry — ${product.name}`)}`}
                   className={styles.bulkEnquiryLink}
                 >
-                  Need 50 kg+ custom quote?
+                  Need 10 kg+ custom quote?
                 </Link>
               </div>
             </section>
