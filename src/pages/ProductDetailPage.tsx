@@ -79,6 +79,8 @@ export function ProductDetailPage() {
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
   const currentPack = activeVariant?.label ?? product.packSize;
+  const totalPrice = currentPrice * quantity;
+  const totalMrp = currentMrp ? currentMrp * quantity : undefined;
   const saved = isWishlisted(product.id);
   const related = getRelatedProducts(product, 4);
 
@@ -166,10 +168,10 @@ export function ProductDetailPage() {
           <h1 className={styles.title}>{product.name}</h1>
 
           <div className={styles.priceRow}>
-            <span className={`${styles.price} tabular-nums`}>{formatINR(currentPrice)}</span>
-            {currentMrp && currentMrp > currentPrice && (
+            <span className={`${styles.price} tabular-nums`}>{formatINR(totalPrice)}</span>
+            {totalMrp && totalMrp > totalPrice && (
               <>
-                <span className={`${styles.mrp} tabular-nums`}>{formatINR(currentMrp)}</span>
+                <span className={`${styles.mrp} tabular-nums`}>{formatINR(totalMrp)}</span>
                 <span
                   style={{
                     fontSize: 'var(--text-xs)',
@@ -180,11 +182,16 @@ export function ProductDetailPage() {
                     color: 'var(--color-secondary)',
                   }}
                 >
-                  Save {Math.round(((currentMrp - currentPrice) / currentMrp) * 100)}%
+                  Save {Math.round(((totalMrp - totalPrice) / totalMrp) * 100)}%
                 </span>
               </>
             )}
-            <span className={styles.packLabel}>• {currentPack}</span>
+            <span className={styles.packLabel}>
+              •{' '}
+              {quantity > 1
+                ? `${quantity} × ${currentPack} (${formatINR(currentPrice)} each)`
+                : currentPack}
+            </span>
           </div>
 
           <p className={styles.desc}>{product.description}</p>

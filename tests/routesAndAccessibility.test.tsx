@@ -51,13 +51,24 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();
   });
 
-  it('updates price when switching pack size variant on ProductDetailPage', async () => {
+  it('updates price dynamically when switching pack size variant or changing quantity on ProductDetailPage', async () => {
     const user = userEvent.setup();
     renderRoute('/product/mirchi-powder');
 
     expect(screen.getByText('₹150')).toBeInTheDocument();
+    expect(screen.getByText('₹175')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Increase quantity of Mirchi Powder/i }));
+    expect(screen.getByText('₹300')).toBeInTheDocument();
+    expect(screen.getByText('₹350')).toBeInTheDocument();
+    expect(screen.getByText(/• 2 × 250 g \(₹150 each\)/i)).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /500 g — ₹285/i }));
-    expect(screen.getByText('₹285')).toBeInTheDocument();
+    expect(screen.getByText('₹570')).toBeInTheDocument();
+    expect(screen.getByText(/• 2 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    expect(screen.getByText(/Added 2 × Mirchi Powder \(500 g\) to cart/i)).toBeInTheDocument();
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {
