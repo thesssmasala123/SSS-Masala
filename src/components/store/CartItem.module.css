@@ -19,7 +19,9 @@
   aspect-ratio: 4 / 3;
   object-fit: contain;
   border-radius: var(--radius-md);
-  background: #fcf6e6;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  padding: 2px;
 }
 
 .content {
