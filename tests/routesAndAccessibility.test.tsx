@@ -58,10 +58,20 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText('₹150')).toBeInTheDocument();
     expect(screen.getByText('₹175')).toBeInTheDocument();
 
+    const track = screen.getByTestId('product-carousel-track');
+    expect(track).toHaveStyle({ transform: 'translateX(-0%)' });
+    expect(screen.getByText('1 / 4')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Next image of Chilli Powder/i }));
+    expect(track).toHaveStyle({ transform: 'translateX(-100%)' });
+    expect(screen.getByText('2 / 4')).toBeInTheDocument();
+
     const thumbGroup = screen.getByRole('group', { name: /Product gallery images/i });
     const thumbButtons = within(thumbGroup).getAllByRole('button');
     expect(thumbButtons).toHaveLength(4);
     await user.click(within(thumbGroup).getByRole('button', { name: /Show image 4 of Chilli Powder/i }));
+    expect(track).toHaveStyle({ transform: 'translateX(-300%)' });
+    expect(screen.getByText('4 / 4')).toBeInTheDocument();
     expect(within(thumbGroup).getByRole('button', { name: /Show image 4 of Chilli Powder/i })).toHaveAttribute(
       'aria-pressed',
       'true',

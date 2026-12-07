@@ -1,5 +1,5 @@
-import { Heart, PackageX, ShoppingBag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Heart, PackageX, ShoppingBag } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ProductGrid } from '../components/store/ProductGrid';
@@ -25,6 +25,7 @@ export function ProductDetailPage() {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const swipeStartXRef = useRef<number | null>(null);
 
   const { addItem } = useCart();
   const { showToast } = useToast();
@@ -74,8 +75,16 @@ export function ProductDetailPage() {
   }
 
   const galleryImages = product.gallery.length > 0 ? product.gallery : [product.image];
-  const activeImage = galleryImages[selectedImageIdx] ?? product.image;
+  const safeImageIdx = Math.min(selectedImageIdx, galleryImages.length - 1);
   const activeVariant = product.variants?.[selectedVariantIdx];
+
+  const showPrevImage = () => {
+    setSelectedImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+  };
+
+  const showNextImage = () => {
+    setSelectedImageIdx((prev) => (prev + 1) % galleryImages.length);
+  };
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
   const currentPack = activeVariant?.label ?? product.packSize;
@@ -118,15 +127,76 @@ export function ProductDetailPage() {
 
       <div className={styles.layout}>
         <div className={styles.gallery}>
-          <div className={styles.mainImgWrap}>
-            <img
-              src={activeImage}
-              alt={`${product.name} — ${currentPack}`}
-              className={styles.mainImg}
-              width={640}
-              height={480}
-              loading="eager"
-            />
+          <div
+            className={styles.mainImgWrap}
+            tabIndex={galleryImages.length > 1 ? 0 : undefined}
+            aria-roledescription={galleryImages.length > 1 ? 'carousel' : undefined}
+            aria-label={`${product.name} image gallery`}
+            onKeyDown={(e) => {
+              if (galleryImages.length <= 1) return;
+              if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                showPrevImage();
+              } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                showNextImage();
+              }
+            }}
+            onTouchStart={(e) => {
+              swipeStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = swipeStartXRef.current;
+              const endX = e.changedTouches[0]?.clientX;
+              swipeStartXRef.current = null;
+              if (startX == null || endX == null || galleryImages.length <= 1) return;
+              const delta = endX - startX;
+              if (delta > 40) showPrevImage();
+              else if (delta < -40) showNextImage();
+            }}
+          >
+            <div
+              className={styles.carouselTrack}
+              data-testid="product-carousel-track"
+              style={{ transform: `translateX(-${safeImageIdx * 100}%)` }}
+            >
+              {galleryImages.map((imgSrc, idx) => (
+                <div key={`${imgSrc}-${idx}`} className={styles.carouselSlide}>
+                  <img
+                    src={imgSrc}
+                    alt={`${product.name} — view ${idx + 1} (${currentPack})`}
+                    className={styles.mainImg}
+                    width={640}
+                    height={512}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={showPrevImage}
+                  className={`${styles.carouselArrow} ${styles.carouselArrowPrev}`}
+                  aria-label={`Previous image of ${product.name}`}
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={showNextImage}
+                  className={`${styles.carouselArrow} ${styles.carouselArrowNext}`}
+                  aria-label={`Next image of ${product.name}`}
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+                <span className={styles.carouselCount} aria-live="polite">
+                  {safeImageIdx + 1} / {galleryImages.length}
+                </span>
+              </>
+            )}
           </div>
 
           {galleryImages.length > 1 && (
@@ -137,12 +207,12 @@ export function ProductDetailPage() {
                   type="button"
                   onClick={() => setSelectedImageIdx(idx)}
                   className={`${styles.thumbBtn} ${
-                    idx === selectedImageIdx ? styles.thumbActive : ''
+                    idx === safeImageIdx ? styles.thumbActive : ''
                   }`}
                   aria-label={`Show image ${idx + 1} of ${product.name}`}
-                  aria-pressed={idx === selectedImageIdx}
+                  aria-pressed={idx === safeImageIdx}
                 >
-                  <img src={imgSrc} alt="" width={84} height={63} />
+                  <img src={imgSrc} alt="" width={72} height={72} />
                 </button>
               ))}
             </div>
