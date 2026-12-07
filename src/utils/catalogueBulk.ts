@@ -36,7 +36,7 @@ export interface BulkCsvParseRow {
 export const CATEGORY_DEFAULT_IMAGE: Record<CategorySlug, string> = {
   'spice-powders': '/images/products/mirchi-powder.jpg',
   masalas: '/images/products/biryani-masala.jpg',
-  'batters-pastes': '/images/products/dosa-batter.svg',
+  'batters-pastes': '/images/products/dosa-batter.jpg',
   pickles: '/images/products/mango-pickle.jpg',
 };
 
@@ -51,9 +51,9 @@ export const STORE_IMAGE_PRESETS: Array<{ label: string; path: string }> = [
   { label: 'Tamarind Leaves Powder', path: '/images/products/tamarind-leaves-powder.jpg' },
   { label: 'Groundnut Seeds Powder', path: '/images/products/groundnut-seeds-powder.jpg' },
   { label: 'Pappula (Talimpu) Powder', path: '/images/products/pappula-talimpu-powder.jpg' },
-  { label: 'Ginger & Garlic Paste', path: '/images/products/ginger-garlic-paste.svg' },
-  { label: 'Dosa Batter', path: '/images/products/dosa-batter.svg' },
-  { label: 'Idli Batter', path: '/images/products/idli-batter.svg' },
+  { label: 'Ginger & Garlic Paste', path: '/images/products/ginger-garlic-paste.jpg' },
+  { label: 'Dosa Batter', path: '/images/products/dosa-batter.jpg' },
+  { label: 'Idli Batter', path: '/images/products/idli-batter.jpg' },
   { label: 'Mango Pickle', path: '/images/products/mango-pickle.jpg' },
   { label: 'Tomato Pickle', path: '/images/products/tomato-pickle.jpg' },
   { label: 'Lemon Pickle', path: '/images/products/lemon-pickle.jpg' },

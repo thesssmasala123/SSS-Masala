@@ -29,7 +29,7 @@ const VALID_CATEGORY_SLUGS = new Set([
 const DEFAULT_CAT_IMAGE: Record<string, string> = {
   'spice-powders': '/images/products/mirchi-powder.jpg',
   masalas: '/images/products/biryani-masala.jpg',
-  'batters-pastes': '/images/products/dosa-batter.svg',
+  'batters-pastes': '/images/products/dosa-batter.jpg',
   pickles: '/images/products/mango-pickle.jpg',
 };
 
