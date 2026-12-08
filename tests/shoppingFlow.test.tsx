@@ -124,4 +124,23 @@ describe('Storefront End-to-End Shopping Flow', () => {
     const main = screen.getByRole('main');
     expect(within(main).getByText(/Chicken Pickle/i)).toBeInTheDocument();
   });
+
+  it('opens the Sort by dropdown with all options and updates sort selection', async () => {
+    const user = userEvent.setup();
+    renderAt('/shop');
+
+    const sortTrigger = screen.getByLabelText(/Sort by/i);
+    expect(sortTrigger).toHaveTextContent('Featured');
+
+    await user.click(sortTrigger);
+    const listbox = screen.getByRole('listbox', { name: /Sort by/i });
+    expect(within(listbox).getByRole('option', { name: 'Featured' })).toBeInTheDocument();
+    expect(within(listbox).getByRole('option', { name: 'Price: Low to High' })).toBeInTheDocument();
+    expect(within(listbox).getByRole('option', { name: 'Price: High to Low' })).toBeInTheDocument();
+    expect(within(listbox).getByRole('option', { name: 'Name: A to Z' })).toBeInTheDocument();
+
+    await user.click(within(listbox).getByRole('option', { name: 'Price: Low to High' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(sortTrigger).toHaveTextContent('Price: Low to High');
+  });
 });
