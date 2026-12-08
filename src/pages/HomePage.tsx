@@ -47,9 +47,9 @@ const HERO_SLIDES: HeroSlide[] = [
     primaryTo: '/category/batters-pastes',
     secondaryLabel: 'Browse Pickles',
     secondaryTo: '/category/pickles',
-    image: '/images/hero/combo-offers.jpg',
+    image: '/images/hero/batters-paste-banner.jpg',
     imageAlt:
-      'Indian pantry jars, spices, dried red chillies, and fresh curry leaves arranged on cream linen',
+      'Stoneware bowl of fermented idli and dosa batter beside fluffy idlis, golden dosa, and a glass jar of creamy ginger-garlic paste with whole garlic and fresh ginger',
   },
   {
     id: 'craft',
@@ -61,9 +61,9 @@ const HERO_SLIDES: HeroSlide[] = [
     primaryTo: '/category/masalas',
     secondaryLabel: 'Shop Spice Powders',
     secondaryTo: '/category/spice-powders',
-    image: '/images/hero/spice-craft.jpg',
+    image: '/images/hero/powders-podis-banner.jpg',
     imageAlt:
-      'Stone mortar and pestle surrounded by spices, cinnamon, cloves, cardamom, and curry leaves',
+      'Brass and ceramic bowls filled with vibrant chilli, turmeric, and coriander powders alongside sambar masala and roasted groundnut podi',
   },
 ];
 
