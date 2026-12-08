@@ -100,6 +100,13 @@ function matchesPriceRange(price: number, priceRange: PriceRangeKey): boolean {
   }
 }
 
+function matchesText(haystack: string, normalizedQuery: string, queryTokens: string[]): boolean {
+  if (haystack.includes(normalizedQuery)) {
+    return true;
+  }
+  return queryTokens.length > 1 && queryTokens.every((token) => haystack.includes(token));
+}
+
 export function queryProducts(options: ProductQueryOptions = {}): Product[] {
   const {
     query = '',
@@ -111,10 +118,11 @@ export function queryProducts(options: ProductQueryOptions = {}): Product[] {
     productsSource = defaultProducts,
   } = options;
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  const queryTokens = normalizedQuery ? normalizedQuery.split(' ') : [];
   const idFilter = onlyProductIds ? new Set(onlyProductIds) : null;
 
-  const filtered = productsSource.filter((product) => {
+  const baseFiltered = productsSource.filter((product) => {
     if (idFilter && !idFilter.has(product.id)) {
       return false;
     }
@@ -131,26 +139,51 @@ export function queryProducts(options: ProductQueryOptions = {}): Product[] {
       return false;
     }
 
-    if (normalizedQuery) {
-      const searchableText = [
-        product.name,
-        product.category,
-        product.subcategory ?? '',
-        product.description,
-        product.packSize,
-        ...product.tags,
-        ...product.ingredients,
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      if (!searchableText.includes(normalizedQuery)) {
-        return false;
-      }
-    }
-
     return true;
   });
+
+  let filtered = baseFiltered;
+
+  if (normalizedQuery) {
+    const exactNameMatches = baseFiltered.filter(
+      (product) => product.name.trim().toLowerCase() === normalizedQuery,
+    );
+
+    if (exactNameMatches.length > 0) {
+      filtered = exactNameMatches;
+    } else {
+      const nameOrSlugMatches = baseFiltered.filter((product) => {
+        const nameLower = product.name.toLowerCase();
+        const slugText = product.slug.replace(/-/g, ' ').toLowerCase();
+        return (
+          matchesText(nameLower, normalizedQuery, queryTokens) ||
+          matchesText(slugText, normalizedQuery, queryTokens)
+        );
+      });
+
+      if (nameOrSlugMatches.length > 0) {
+        filtered = nameOrSlugMatches;
+      } else {
+        const taxonomyMatches = baseFiltered.filter((product) => {
+          const taxonomyText = [product.category, product.subcategory ?? '', ...product.tags]
+            .join(' ')
+            .toLowerCase();
+          return matchesText(taxonomyText, normalizedQuery, queryTokens);
+        });
+
+        if (taxonomyMatches.length > 0) {
+          filtered = taxonomyMatches;
+        } else {
+          filtered = baseFiltered.filter((product) => {
+            const detailText = [product.description, product.packSize, ...product.ingredients]
+              .join(' ')
+              .toLowerCase();
+            return matchesText(detailText, normalizedQuery, queryTokens);
+          });
+        }
+      }
+    }
+  }
 
   const sorted = [...filtered];
   switch (sort) {

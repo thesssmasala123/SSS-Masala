@@ -20,9 +20,22 @@ describe('catalogueService', () => {
   });
 
   it('finds products by search term across name, category, tags, and ingredients', () => {
-    expect(queryProducts({ query: 'mango pickle' }).some((p) => p.slug === 'mango-pickle')).toBe(
-      true,
-    );
+    const chilliOnly = queryProducts({ query: 'chilli powder' });
+    expect(chilliOnly).toHaveLength(1);
+    expect(chilliOnly[0].slug).toBe('mirchi-powder');
+
+    const turmericOnly = queryProducts({ query: 'turmeric powder' });
+    expect(turmericOnly).toHaveLength(1);
+    expect(turmericOnly[0].slug).toBe('turmeric-powder');
+
+    const mangoOnly = queryProducts({ query: 'mango pickle' });
+    expect(mangoOnly).toHaveLength(1);
+    expect(mangoOnly[0].slug).toBe('mango-pickle');
+
+    const gingerPasteOnly = queryProducts({ query: 'ginger garlic paste' });
+    expect(gingerPasteOnly).toHaveLength(1);
+    expect(gingerPasteOnly[0].slug).toBe('ginger-garlic-paste');
+
     expect(
       queryProducts({ query: 'ground nut' }).some((p) => p.slug === 'groundnut-seeds-powder'),
     ).toBe(true);

@@ -170,5 +170,11 @@ describe('Storefront End-to-End Shopping Flow', () => {
     await user.click(within(banner).getAllByRole('button', { name: /^Go$/i })[0]);
     expect(shopSearch.value).toBe('chicken');
     expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
+
+    await user.clear(shopSearch);
+    await user.type(shopSearch, 'chilli powder');
+    expect(within(main).getByText(/Showing 1 of 1 product\b/i)).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Chilli Powder' })).toBeInTheDocument();
+    expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();
   });
 });
