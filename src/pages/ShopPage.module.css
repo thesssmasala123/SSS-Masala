@@ -25,9 +25,10 @@
   border-radius: var(--radius-lg);
 }
 
-.searchWrap {
-  flex: 1;
-  min-width: 240px;
+.countText {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .controlsRight {

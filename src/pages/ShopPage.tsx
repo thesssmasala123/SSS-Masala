@@ -6,14 +6,12 @@ import { FilterDrawer } from '../components/store/FilterDrawer';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { FilterSidebar } from '../components/store/FilterSidebar';
 import { ProductGrid } from '../components/store/ProductGrid';
-import { SearchBar } from '../components/store/SearchBar';
 import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useWishlist } from '../context/WishlistContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { trackEvent } from '../services/analyticsService';
 import type { PriceRangeKey, SortOption } from '../types/store';
 import styles from './ShopPage.module.css';
 
@@ -91,17 +89,10 @@ export function ShopPage() {
       </div>
 
       <div className={styles.toolbar}>
-        <div className={styles.searchWrap}>
-          <SearchBar
-            value={query}
-            onChange={(val) => updateParam('q', val)}
-            onSubmit={(val) => {
-              updateParam('q', val.trim());
-              if (val.trim()) trackEvent('search', { query: val.trim() });
-            }}
-            onClear={() => updateParam('q', '')}
-          />
-        </div>
+        <span className={styles.countText} aria-live="polite">
+          Showing {visibleProducts.length} of {products.length}{' '}
+          {products.length === 1 ? 'product' : 'products'}
+        </span>
 
         <div className={styles.controlsRight}>
           <Button
@@ -132,51 +123,48 @@ export function ShopPage() {
         </div>
 
         <div>
-          <div className={styles.resultsMeta}>
-            <span aria-live="polite">
-              Showing {visibleProducts.length} of {products.length}{' '}
-              {products.length === 1 ? 'product' : 'products'}
-            </span>
-
-            <div className={styles.activeChips}>
-              {query && (
-                <button
-                  type="button"
-                  className={styles.chip}
-                  onClick={() => updateParam('q', '')}
-                >
-                  Search: &ldquo;{query}&rdquo; <X size={13} aria-hidden="true" />
-                </button>
-              )}
-              {activeCategoryInfo && (
-                <button
-                  type="button"
-                  className={styles.chip}
-                  onClick={() => updateParam('category', 'all')}
-                >
-                  {activeCategoryInfo.name} <X size={13} aria-hidden="true" />
-                </button>
-              )}
-              {priceRange !== 'all' && (
-                <button
-                  type="button"
-                  className={styles.chip}
-                  onClick={() => updateParam('price', 'all')}
-                >
-                  Price: {priceRange} <X size={13} aria-hidden="true" />
-                </button>
-              )}
-              {onlySaved && (
-                <button
-                  type="button"
-                  className={styles.chip}
-                  onClick={() => updateParam('saved', '')}
-                >
-                  Wishlist Only <X size={13} aria-hidden="true" />
-                </button>
-              )}
+          {(query || activeCategoryInfo || priceRange !== 'all' || onlySaved) && (
+            <div className={styles.resultsMeta}>
+              <div className={styles.activeChips}>
+                {query && (
+                  <button
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => updateParam('q', '')}
+                  >
+                    Search: &ldquo;{query}&rdquo; <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                {activeCategoryInfo && (
+                  <button
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => updateParam('category', 'all')}
+                  >
+                    {activeCategoryInfo.name} <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                {priceRange !== 'all' && (
+                  <button
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => updateParam('price', 'all')}
+                  >
+                    Price: {priceRange} <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+                {onlySaved && (
+                  <button
+                    type="button"
+                    className={styles.chip}
+                    onClick={() => updateParam('saved', '')}
+                  >
+                    Wishlist Only <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {products.length === 0 ? (
             <EmptyState

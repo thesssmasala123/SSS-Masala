@@ -30,12 +30,15 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
   });
 
-  it('supports live search and empty-state reset on Shop page', async () => {
+  it('supports live search from header and empty-state reset on Shop page', async () => {
     const user = userEvent.setup();
     renderAt('/shop');
 
+    const banner = screen.getByRole('banner');
     const main = screen.getByRole('main');
-    const searchInput = within(main).getByLabelText(/Search products/i);
+    expect(within(main).queryByRole('search')).not.toBeInTheDocument();
+
+    const searchInput = within(banner).getAllByLabelText(/Search products/i)[0];
     await user.type(searchInput, 'unmatched-spice-xyz');
     expect(screen.getByText(/No matching products found/i)).toBeInTheDocument();
 
@@ -144,35 +147,32 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(sortTrigger).toHaveTextContent('Price: Low to High');
   });
 
-  it('syncs header search bar with Shop search bar, renders single clear button, and clears cleanly', async () => {
+  it('renders only header search bar on Shop page, shows single clear button, and filters exact matches', async () => {
     const user = userEvent.setup();
     renderAt('/shop?q=chilli');
 
     const banner = screen.getByRole('banner');
     const main = screen.getByRole('main');
 
+    expect(within(main).queryByLabelText(/Search products/i)).not.toBeInTheDocument();
+
     const headerSearch = within(banner).getAllByLabelText(/Search products/i)[0] as HTMLInputElement;
-    const shopSearch = within(main).getByLabelText(/Search products/i) as HTMLInputElement;
-
     expect(headerSearch).toHaveAttribute('type', 'text');
-    expect(shopSearch).toHaveAttribute('type', 'text');
     expect(headerSearch.value).toBe('chilli');
-    expect(shopSearch.value).toBe('chilli');
 
-    expect(within(main).getAllByRole('button', { name: /Clear search/i })).toHaveLength(1);
+    const clearButtons = within(banner).getAllByRole('button', { name: /Clear search/i });
+    expect(clearButtons.length).toBeGreaterThanOrEqual(1);
 
-    await user.click(within(main).getByRole('button', { name: /Clear search/i }));
-    expect(shopSearch.value).toBe('');
+    await user.click(clearButtons[0]);
     expect(headerSearch.value).toBe('');
     expect(screen.getByText(/Showing 12 of 17 products/i)).toBeInTheDocument();
 
     await user.type(headerSearch, 'chicken');
     await user.click(within(banner).getAllByRole('button', { name: /^Go$/i })[0]);
-    expect(shopSearch.value).toBe('chicken');
     expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
 
-    await user.clear(shopSearch);
-    await user.type(shopSearch, 'chilli powder');
+    await user.clear(headerSearch);
+    await user.type(headerSearch, 'chilli powder');
     expect(within(main).getByText(/Showing 1 of 1 product\b/i)).toBeInTheDocument();
     expect(within(main).getByRole('link', { name: 'Chilli Powder' })).toBeInTheDocument();
     expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();

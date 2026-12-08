@@ -28,20 +28,31 @@ export function SiteHeader() {
     setSearchValue(location.pathname === '/shop' ? urlQuery : '');
   }, [location.pathname, urlQuery]);
 
+  const syncShopQueryParam = (term: string) => {
+    const next = new URLSearchParams(location.search);
+    if (term) {
+      next.set('q', term);
+    } else {
+      next.delete('q');
+    }
+    const qs = next.toString();
+    navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+  };
+
+  const handleSearchChange = (term: string) => {
+    setSearchValue(term);
+    if (location.pathname === '/shop') {
+      syncShopQueryParam(term);
+    }
+  };
+
   const handleSearch = (term: string) => {
     const trimmed = term.trim();
     if (trimmed) {
       trackEvent('search', { query: trimmed });
     }
     if (location.pathname === '/shop') {
-      const next = new URLSearchParams(location.search);
-      if (trimmed) {
-        next.set('q', trimmed);
-      } else {
-        next.delete('q');
-      }
-      const qs = next.toString();
-      navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+      syncShopQueryParam(trimmed);
       return;
     }
     navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
@@ -50,10 +61,7 @@ export function SiteHeader() {
   const handleClearSearch = () => {
     setSearchValue('');
     if (location.pathname === '/shop') {
-      const next = new URLSearchParams(location.search);
-      next.delete('q');
-      const qs = next.toString();
-      navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+      syncShopQueryParam('');
     }
   };
 
@@ -87,7 +95,7 @@ export function SiteHeader() {
           <div className={styles.searchWrap}>
             <SearchBar
               value={searchValue}
-              onChange={setSearchValue}
+              onChange={handleSearchChange}
               onSubmit={handleSearch}
               onClear={handleClearSearch}
               placeholder="Search Chilli Powder, Dosa Batter, Chicken Pickle..."
@@ -185,7 +193,7 @@ export function SiteHeader() {
         <div className={`container ${styles.mobileSearchBar}`}>
           <SearchBar
             value={searchValue}
-            onChange={setSearchValue}
+            onChange={handleSearchChange}
             onSubmit={handleSearch}
             onClear={handleClearSearch}
             label="Search products on mobile"
