@@ -10,6 +10,7 @@ export type AnalyticsEventName =
   | 'add_to_cart'
   | 'remove_from_cart'
   | 'wishlist_toggle'
+  | 'product_rating'
   | 'demo_checkout_complete';
 
 export interface AnalyticsPayload {

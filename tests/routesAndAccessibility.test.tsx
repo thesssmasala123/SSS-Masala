@@ -276,4 +276,29 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.queryByRole('menu', { name: /Customer Care links/i })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Frequently Asked Questions/i })).toBeInTheDocument();
   });
+
+  it('allows customers to rate a product on ProductDetailPage and persists ratings', async () => {
+    const user = userEvent.setup();
+    renderRoute('/product/mirchi-powder');
+
+    const ratingSection = screen.getByRole('region', { name: /Customer Rating/i });
+    expect(within(ratingSection).getByText(/Be the first to rate/i)).toBeInTheDocument();
+
+    await user.click(within(ratingSection).getByRole('button', { name: /Submit Rating/i }));
+    expect(within(ratingSection).getByRole('alert')).toHaveTextContent(
+      /Please select 1 to 5 stars/i,
+    );
+
+    await user.click(within(ratingSection).getByRole('button', { name: /Rate 5 out of 5 stars/i }));
+    await user.type(within(ratingSection).getByLabelText(/Your name/i), 'Ramesh');
+    await user.type(
+      within(ratingSection).getByLabelText(/Your review/i),
+      'Rich colour and fresh spice aroma.',
+    );
+    await user.click(within(ratingSection).getByRole('button', { name: /Submit Rating/i }));
+
+    expect(within(ratingSection).getByText(/5 \/ 5 \(1 rating\)/i)).toBeInTheDocument();
+    expect(within(ratingSection).getByText('Ramesh')).toBeInTheDocument();
+    expect(within(ratingSection).getByText('Rich colour and fresh spice aroma.')).toBeInTheDocument();
+  });
 });
