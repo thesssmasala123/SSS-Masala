@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -95,6 +95,46 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
     expect(screen.getByText(/Added 5 × Chilli Powder \(500 g\) to cart/i)).toBeInTheDocument();
+  });
+
+  it('auto-advances ProductDetailPage gallery and supports trackpad wheel, mouse drag & touch swipe', () => {
+    vi.useFakeTimers();
+    try {
+      renderRoute('/product/mirchi-powder');
+      const track = screen.getByTestId('product-carousel-track');
+      const carousel = track.parentElement!;
+      expect(screen.getByText('1 / 4')).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(3900);
+      });
+      expect(track).toHaveStyle({ transform: 'translateX(-100%)' });
+      expect(screen.getByText('2 / 4')).toBeInTheDocument();
+
+      // Laptop two-finger trackpad horizontal swipe
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      fireEvent.wheel(carousel, { deltaX: 60, deltaY: 0 });
+      expect(track).toHaveStyle({ transform: 'translateX(-200%)' });
+      expect(screen.getByText('3 / 4')).toBeInTheDocument();
+
+      // Laptop mouse click-and-drag horizontal swipe
+      fireEvent.mouseDown(carousel, { clientX: 300 });
+      fireEvent.mouseMove(carousel, { clientX: 200 });
+      fireEvent.mouseUp(carousel, { clientX: 200 });
+      expect(track).toHaveStyle({ transform: 'translateX(-300%)' });
+      expect(screen.getByText('4 / 4')).toBeInTheDocument();
+
+      // Mobile finger swipe back to previous slide
+      fireEvent.touchStart(carousel, { touches: [{ clientX: 100 }] });
+      fireEvent.touchMove(carousel, { touches: [{ clientX: 220 }] });
+      fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 220 }] });
+      expect(track).toHaveStyle({ transform: 'translateX(-200%)' });
+      expect(screen.getByText('3 / 4')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('opens and closes CartDrawer and MobileMenu with accessible controls and Escape', async () => {

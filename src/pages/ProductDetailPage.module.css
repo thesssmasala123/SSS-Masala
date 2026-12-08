@@ -25,6 +25,14 @@
   background: #ffffff;
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  user-select: none;
+}
+
+.mainImgWrap:active {
+  cursor: grabbing;
 }
 
 .mainImgWrap:focus-visible {

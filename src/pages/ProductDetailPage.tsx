@@ -1,5 +1,12 @@
 import { ChevronLeft, ChevronRight, Heart, PackageX, ShoppingBag } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type TouchEvent as ReactTouchEvent,
+  type WheelEvent as ReactWheelEvent,
+} from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ProductGrid } from '../components/store/ProductGrid';
@@ -17,6 +24,15 @@ import { trackEvent } from '../services/analyticsService';
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ProductDetailPage.module.css';
 
+const PRODUCT_GALLERY_INTERVAL_MS = 3800;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { getProductBySlug, getRelatedProducts } = useCatalogue();
@@ -25,20 +41,37 @@ export function ProductDetailPage() {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const swipeStartXRef = useRef<number | null>(null);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const [isGalleryHovered, setIsGalleryHovered] = useState(false);
 
-  const { addItem } = useCart();
-  const { showToast } = useToast();
-  const { isWishlisted, toggleWishlist } = useWishlist();
+  const dragStartXRef = useRef<number | null>(null);
+  const wheelLockUntilRef = useRef<number>(0);
+
+  const galleryCount = product ? Math.max(1, product.gallery.length) : 1;
 
   useEffect(() => {
     setSelectedImageIdx(0);
     setSelectedVariantIdx(0);
     setQuantity(1);
+    setDragOffsetPx(0);
     if (product) {
       trackEvent('product_view', { productId: product.id, slug: product.slug });
     }
   }, [slug, product]);
+
+  useEffect(() => {
+    if (galleryCount <= 1 || isGalleryHovered || dragOffsetPx !== 0 || prefersReducedMotion()) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setSelectedImageIdx((prev) => (prev + 1) % galleryCount);
+    }, PRODUCT_GALLERY_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [galleryCount, isGalleryHovered, dragOffsetPx]);
+
+  const { addItem } = useCart();
+  const { showToast } = useToast();
+  const { isWishlisted, toggleWishlist } = useWishlist();
 
   usePageMeta({
     title: product ? `${product.name} (${product.packSize})` : 'Product Not Found',
@@ -85,6 +118,68 @@ export function ProductDetailPage() {
   const showNextImage = () => {
     setSelectedImageIdx((prev) => (prev + 1) % galleryImages.length);
   };
+
+  const handleGalleryWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
+    if (galleryImages.length <= 1) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 16) return;
+    e.preventDefault();
+    const now = Date.now();
+    if (now < wheelLockUntilRef.current) return;
+    wheelLockUntilRef.current = now + 380;
+    if (e.deltaX > 0) showNextImage();
+    else showPrevImage();
+  };
+
+  const startDrag = (clientX: number, target: EventTarget | null) => {
+    if (galleryImages.length <= 1) return;
+    if ((target as HTMLElement | null)?.closest('button')) return;
+    dragStartXRef.current = clientX;
+  };
+
+  const moveDrag = (clientX: number) => {
+    if (dragStartXRef.current === null) return;
+    setDragOffsetPx(clientX - dragStartXRef.current);
+  };
+
+  const finishDrag = (clientX: number) => {
+    if (dragStartXRef.current === null) return;
+    const delta = clientX - dragStartXRef.current;
+    dragStartXRef.current = null;
+    setDragOffsetPx(0);
+    if (delta > 40) showPrevImage();
+    else if (delta < -40) showNextImage();
+  };
+
+  const handleMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    startDrag(e.clientX, e.target);
+  };
+
+  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    moveDrag(e.clientX);
+  };
+
+  const handleMouseUp = (e: ReactMouseEvent<HTMLDivElement>) => {
+    finishDrag(e.clientX);
+  };
+
+  const handleTouchStart = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const x = e.touches[0]?.clientX;
+    if (x != null) startDrag(x, e.target);
+  };
+
+  const handleTouchMove = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const x = e.touches[0]?.clientX;
+    if (x != null) moveDrag(x);
+  };
+
+  const handleTouchEnd = (e: ReactTouchEvent<HTMLDivElement>) => {
+    const x = e.changedTouches[0]?.clientX;
+    if (x != null) finishDrag(x);
+    else {
+      dragStartXRef.current = null;
+      setDragOffsetPx(0);
+    }
+  };
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
   const currentPack = activeVariant?.label ?? product.packSize;
@@ -126,12 +221,30 @@ export function ProductDetailPage() {
       />
 
       <div className={styles.layout}>
-        <div className={styles.gallery}>
+        <div
+          className={styles.gallery}
+          onMouseEnter={() => setIsGalleryHovered(true)}
+          onMouseLeave={() => setIsGalleryHovered(false)}
+        >
           <div
             className={styles.mainImgWrap}
             tabIndex={galleryImages.length > 1 ? 0 : undefined}
             aria-roledescription={galleryImages.length > 1 ? 'carousel' : undefined}
             aria-label={`${product.name} image gallery`}
+            onWheel={handleGalleryWheel}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={() => {
+              if (dragStartXRef.current !== null) {
+                dragStartXRef.current = null;
+                setDragOffsetPx(0);
+              }
+            }}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
             onKeyDown={(e) => {
               if (galleryImages.length <= 1) return;
               if (e.key === 'ArrowLeft') {
@@ -142,23 +255,17 @@ export function ProductDetailPage() {
                 showNextImage();
               }
             }}
-            onTouchStart={(e) => {
-              swipeStartXRef.current = e.touches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(e) => {
-              const startX = swipeStartXRef.current;
-              const endX = e.changedTouches[0]?.clientX;
-              swipeStartXRef.current = null;
-              if (startX == null || endX == null || galleryImages.length <= 1) return;
-              const delta = endX - startX;
-              if (delta > 40) showPrevImage();
-              else if (delta < -40) showNextImage();
-            }}
           >
             <div
               className={styles.carouselTrack}
               data-testid="product-carousel-track"
-              style={{ transform: `translateX(-${safeImageIdx * 100}%)` }}
+              style={{
+                transform:
+                  dragOffsetPx === 0
+                    ? `translateX(-${safeImageIdx * 100}%)`
+                    : `translateX(calc(-${safeImageIdx * 100}% + ${dragOffsetPx}px))`,
+                transition: dragOffsetPx !== 0 ? 'none' : undefined,
+              }}
             >
               {galleryImages.map((imgSrc, idx) => (
                 <div key={`${imgSrc}-${idx}`} className={styles.carouselSlide}>
@@ -168,6 +275,7 @@ export function ProductDetailPage() {
                     className={styles.mainImg}
                     width={640}
                     height={512}
+                    draggable={false}
                     loading={idx === 0 ? 'eager' : 'lazy'}
                   />
                 </div>
