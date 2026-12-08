@@ -282,6 +282,14 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     renderRoute('/product/mirchi-powder');
 
     const ratingSection = screen.getByRole('region', { name: /Customer Rating/i });
+    const addToCartBtn = screen.getByRole('button', { name: /Add to Cart/i });
+    const relatedSection = screen.getByRole('region', { name: /Related Products/i });
+    expect(
+      addToCartBtn.compareDocumentPosition(ratingSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      ratingSection.compareDocumentPosition(relatedSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(within(ratingSection).getByText(/Be the first to rate/i)).toBeInTheDocument();
 
     await user.click(within(ratingSection).getByRole('button', { name: /Submit Rating/i }));

@@ -219,12 +219,11 @@ export function ProductDetailPage() {
       />
 
       <div className={styles.layout}>
-        <div className={styles.leftCol}>
-          <div
-            className={styles.gallery}
-            onMouseEnter={() => setIsGalleryHovered(true)}
-            onMouseLeave={() => setIsGalleryHovered(false)}
-          >
+        <div
+          className={styles.gallery}
+          onMouseEnter={() => setIsGalleryHovered(true)}
+          onMouseLeave={() => setIsGalleryHovered(false)}
+        >
           <div
             className={styles.mainImgWrap}
             tabIndex={galleryImages.length > 1 ? 0 : undefined}
@@ -324,14 +323,6 @@ export function ProductDetailPage() {
               ))}
             </div>
           )}
-          </div>
-
-          <ProductRating
-            key={product.id}
-            productId={product.id}
-            productName={product.name}
-            className={styles.ratingPanel}
-          />
         </div>
 
         <div className={styles.info}>
@@ -472,6 +463,13 @@ export function ProductDetailPage() {
             </div>
           </div>
         </div>
+
+        <ProductRating
+          key={product.id}
+          productId={product.id}
+          productName={product.name}
+          className={styles.ratingPanel}
+        />
       </div>
 
       {related.length > 0 && (

@@ -281,8 +281,15 @@
 }
 
 .barHintText {
+  display: none;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .barHintText {
+    display: inline;
+  }
 }
 
 .barZeroPill {

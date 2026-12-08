@@ -10,27 +10,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 74px;
+  gap: var(--space-2);
+  min-height: 62px;
+}
+
+@media (min-width: 640px) {
+  .topRow {
+    gap: var(--space-4);
+    min-height: 74px;
+  }
 }
 
 .leftGroup {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  flex-shrink: 0;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .leftGroup {
+    gap: var(--space-3);
+    flex: 0 0 auto;
+  }
 }
 
 .menuBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+@media (min-width: 640px) {
+  .menuBtn {
+    width: 42px;
+    height: 42px;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -43,12 +66,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .brandMark {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, var(--color-primary) 0%, #821c14 100%);
   color: var(--color-text-inverse);
@@ -57,35 +81,70 @@
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
+  flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(178, 46, 34, 0.25);
+}
+
+@media (min-width: 640px) {
+  .brandMark {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
 }
 
 .brandText {
   display: flex;
   flex-direction: column;
   line-height: 1.1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brandName {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 0.96rem;
   color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (min-width: 480px) {
+  .brandName {
+    font-size: 1.15rem;
+  }
+}
+
+@media (min-width: 640px) {
   .brandName {
     font-size: 1.28rem;
   }
 }
 
 .brandTag {
-  font-size: 0.68rem;
+  display: none;
+  font-size: 0.62rem;
   color: var(--color-primary);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (min-width: 440px) {
+  .brandTag {
+    display: block;
+  }
+}
+
+@media (min-width: 640px) {
+  .brandTag {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
 }
 
 .searchWrap {
@@ -103,8 +162,14 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .actions {
+    gap: var(--space-2);
+  }
 }
 
 .wishlistBtn {
@@ -112,16 +177,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-width: 42px;
-  height: 42px;
-  padding-inline: var(--space-3);
+  gap: 5px;
+  min-width: 38px;
+  height: 38px;
+  padding-inline: 8px;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .wishlistBtn {
+    gap: var(--space-2);
+    min-width: 42px;
+    height: 42px;
+    padding-inline: var(--space-3);
+  }
 }
 
 .wishlistBtn:hover {
@@ -132,9 +206,9 @@
 .cartBtn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  height: 42px;
-  padding-inline: var(--space-3);
+  gap: 6px;
+  height: 38px;
+  padding-inline: 10px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--color-primary);
   background: var(--color-primary);
@@ -144,13 +218,27 @@
   transition: background-color var(--transition-fast);
 }
 
+@media (min-width: 640px) {
+  .cartBtn {
+    gap: var(--space-2);
+    height: 42px;
+    padding-inline: var(--space-3);
+  }
+}
+
 .cartBtn:hover {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
 }
 
 .cartLabel {
-  display: inline;
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .cartLabel {
+    display: inline;
+  }
 }
 
 .hideMobile {
