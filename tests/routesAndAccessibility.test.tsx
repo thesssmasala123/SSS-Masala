@@ -252,6 +252,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       1,
     );
     expect(within(main).queryByText(/Brand Story Template/i)).not.toBeInTheDocument();
+    expect(within(main).queryByRole('link', { name: /Browse Spice Powders/i })).not.toBeInTheDocument();
   });
 
   it('removes the top announcement bar and moves utility links into the Customer Care dropdown menu', async () => {
