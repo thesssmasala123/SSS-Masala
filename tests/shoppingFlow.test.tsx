@@ -81,6 +81,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     const saveBtn = screen.getByRole('button', { name: /^Save$/i });
     await user.click(saveBtn);
     expect(screen.getByRole('button', { name: /^Saved$/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Saved .* to wishlist/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /Saved wishlist \(1 items\)/i }));
     const main = screen.getByRole('main');

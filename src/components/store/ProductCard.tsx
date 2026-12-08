@@ -43,13 +43,7 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   const handleWishlist = () => {
-    const nowSaved = toggleWishlist(product.id);
-    showToast(
-      nowSaved
-        ? `Saved ${product.name} to wishlist`
-        : `Removed ${product.name} from wishlist`,
-      { tone: 'info' },
-    );
+    toggleWishlist(product.id);
   };
 
   return (
