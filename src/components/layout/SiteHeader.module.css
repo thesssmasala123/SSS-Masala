@@ -216,39 +216,60 @@
 }
 
 .desktopNav {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  min-height: 44px;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 46px;
 }
 
 .navLinks {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.navItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.navDot {
+  color: #e4a969;
+  font-size: 0.72rem;
+  line-height: 1;
+  user-select: none;
 }
 
 .navLink {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text);
-  padding-block: 0.65rem;
-  border-bottom: 2px solid transparent;
-  transition: color var(--transition-fast), border-color var(--transition-fast);
+  padding: 0.34rem 0.92rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
   white-space: nowrap;
 }
 
 .navLink:hover {
   color: var(--color-primary);
+  background: rgba(178, 46, 34, 0.05);
 }
 
 .navLinkActive {
   color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  font-weight: 600;
 }
 
 .adminNavPill {
+  position: absolute;
+  right: var(--space-4);
   display: inline-flex;
   align-items: center;
   gap: 6px;

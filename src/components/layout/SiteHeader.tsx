@@ -109,33 +109,30 @@ export function SiteHeader() {
         <div className={styles.categoryStrip}>
           <div className={`container ${styles.desktopNav}`}>
             <nav className={styles.navLinks} aria-label="Main navigation">
-              <NavLink
-                to="/shop"
-                className={({ isActive }) =>
-                  `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
-                }
-              >
-                Shop All
-              </NavLink>
-              {categories.map((cat) => (
-                <NavLink
-                  key={cat.slug}
-                  to={`/category/${cat.slug}`}
-                  className={({ isActive }) =>
-                    `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
-                  }
-                >
-                  {cat.name}
-                </NavLink>
+              {[
+                { to: '/shop', label: 'Shop All' },
+                ...categories.map((cat) => ({
+                  to: `/category/${cat.slug}`,
+                  label: cat.name,
+                })),
+                { to: '/about', label: 'Our Story' },
+              ].map((item, idx) => (
+                <span key={item.to} className={styles.navItem}>
+                  {idx > 0 && (
+                    <span className={styles.navDot} aria-hidden="true">
+                      •
+                    </span>
+                  )}
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </span>
               ))}
-              <NavLink
-                to="/about"
-                className={({ isActive }) =>
-                  `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
-                }
-              >
-                About
-              </NavLink>
             </nav>
 
             {isStaffOrAdmin && (
