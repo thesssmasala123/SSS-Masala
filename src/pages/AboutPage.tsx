@@ -45,10 +45,10 @@ export function AboutPage() {
 
           <div className={styles.heroFigure}>
             <img
-              src="/images/hero/spice-craft.jpg"
-              alt="Stone mortar and pestle with whole Indian spices"
-              width={1376}
-              height={768}
+              src="/images/hero/about-enterprise.jpg"
+              alt="Freshly milled red chilli, turmeric, and coriander powders in brass bowls alongside sealed glass pickle jars in a traditional Indian spice kitchen"
+              width={1200}
+              height={896}
               className={styles.heroImage}
             />
           </div>
