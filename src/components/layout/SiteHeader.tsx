@@ -1,5 +1,16 @@
-import { Heart, Menu, PlusCircle, ShoppingBag, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  ChevronDown,
+  FileText,
+  Heart,
+  HelpCircle,
+  Menu,
+  PackageSearch,
+  PhoneCall,
+  PlusCircle,
+  ShoppingBag,
+  User,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
 import { useAuth } from '../../context/AuthContext';
@@ -12,9 +23,39 @@ import { SearchBar } from '../store/SearchBar';
 import { MobileMenu } from './MobileMenu';
 import styles from './SiteHeader.module.css';
 
+const SUPPORT_LINKS = [
+  {
+    to: '/account',
+    label: 'Track Orders',
+    hint: 'Order status & history',
+    icon: PackageSearch,
+  },
+  {
+    to: '/faq',
+    label: 'Storage & FAQ',
+    hint: 'Shelf life & spice care',
+    icon: HelpCircle,
+  },
+  {
+    to: '/contact',
+    label: 'Help & Contact',
+    hint: 'Reach our Kadapa team',
+    icon: PhoneCall,
+  },
+  {
+    to: '/policies',
+    label: 'Shipping & Policies',
+    hint: 'Delivery & store terms',
+    icon: FileText,
+  },
+] as const;
+
 export function SiteHeader() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const supportMenuRef = useRef<HTMLDivElement>(null);
+  const supportTriggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isStaffOrAdmin } = useAuth();
@@ -27,6 +68,38 @@ export function SiteHeader() {
   useEffect(() => {
     setSearchValue(location.pathname === '/shop' ? urlQuery : '');
   }, [location.pathname, urlQuery]);
+
+  useEffect(() => {
+    setIsSupportOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!isSupportOpen) return;
+
+    const handleOutside = (event: MouseEvent) => {
+      if (supportMenuRef.current && !supportMenuRef.current.contains(event.target as Node)) {
+        setIsSupportOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsSupportOpen(false);
+        supportTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isSupportOpen]);
+
+  const isSupportActive = SUPPORT_LINKS.some((item) =>
+    location.pathname.startsWith(item.to),
+  );
 
   const syncShopQueryParam = (term: string) => {
     const next = new URLSearchParams(location.search);
@@ -174,6 +247,62 @@ export function SiteHeader() {
                   </NavLink>
                 </span>
               ))}
+
+              <span className={styles.navItem}>
+                <span className={styles.navDot} aria-hidden="true">
+                  •
+                </span>
+                <div ref={supportMenuRef} className={styles.dropdownWrap}>
+                  <button
+                    ref={supportTriggerRef}
+                    type="button"
+                    className={`${styles.navLink} ${styles.dropdownTrigger} ${
+                      isSupportOpen || isSupportActive ? styles.navLinkActive : ''
+                    }`}
+                    aria-haspopup="menu"
+                    aria-expanded={isSupportOpen}
+                    onClick={() => setIsSupportOpen((prev) => !prev)}
+                  >
+                    <span>Customer Care</span>
+                    <ChevronDown
+                      size={14}
+                      className={`${styles.dropdownChevron} ${
+                        isSupportOpen ? styles.dropdownChevronOpen : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isSupportOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Customer Care links"
+                      className={styles.dropdownMenu}
+                    >
+                      {SUPPORT_LINKS.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            role="menuitem"
+                            className={styles.dropdownItem}
+                            onClick={() => setIsSupportOpen(false)}
+                          >
+                            <span className={styles.dropdownItemIcon} aria-hidden="true">
+                              <Icon size={16} />
+                            </span>
+                            <span className={styles.dropdownItemBody}>
+                              <span className={styles.dropdownItemTitle}>{item.label}</span>
+                              <span className={styles.dropdownItemHint}>{item.hint}</span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </span>
             </nav>
 
             {isStaffOrAdmin && (

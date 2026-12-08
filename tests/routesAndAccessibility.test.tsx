@@ -253,4 +253,29 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     );
     expect(within(main).queryByText(/Brand Story Template/i)).not.toBeInTheDocument();
   });
+
+  it('moves utility links out of the top announcement bar into the Customer Care dropdown menu', async () => {
+    const user = userEvent.setup();
+    renderRoute('/');
+
+    const notice = screen.getByRole('region', { name: /Storefront notice/i });
+    expect(within(notice).queryByRole('link', { name: /Track Orders/i })).not.toBeInTheDocument();
+    expect(within(notice).queryByRole('link', { name: /Our Story/i })).not.toBeInTheDocument();
+    expect(within(notice).queryByRole('link', { name: /Storage & FAQ/i })).not.toBeInTheDocument();
+    expect(within(notice).queryByRole('link', { name: /Help & Contact/i })).not.toBeInTheDocument();
+
+    const trigger = screen.getByRole('button', { name: /Customer Care/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
+
+    const menu = screen.getByRole('menu', { name: /Customer Care links/i });
+    expect(within(menu).getByRole('menuitem', { name: /Track Orders/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Storage & FAQ/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Help & Contact/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Shipping & Policies/i })).toBeInTheDocument();
+
+    await user.click(within(menu).getByRole('menuitem', { name: /Storage & FAQ/i }));
+    expect(screen.queryByRole('menu', { name: /Customer Care links/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Frequently Asked Questions/i })).toBeInTheDocument();
+  });
 });

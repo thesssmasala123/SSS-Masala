@@ -126,10 +126,13 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           </div>
 
           <div>
-            <p className={styles.groupTitle}>Information</p>
+            <p className={styles.groupTitle}>Customer Care</p>
             <div className={styles.linkList}>
               <Link to="/about" className={styles.link} onClick={onClose}>
                 About Us
+              </Link>
+              <Link to="/account" className={styles.link} onClick={onClose}>
+                Track Orders
               </Link>
               <Link to={user ? '/account' : '/login'} className={styles.link} onClick={onClose}>
                 {user ? `My Account (${user.fullName.split(' ')[0]})` : 'Sign In / Register'}
@@ -140,10 +143,13 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 </Link>
               )}
               <Link to="/faq" className={styles.link} onClick={onClose}>
-                FAQ
+                Storage &amp; FAQ
               </Link>
               <Link to="/contact" className={styles.link} onClick={onClose}>
-                Contact
+                Help &amp; Contact
+              </Link>
+              <Link to="/policies" className={styles.link} onClick={onClose}>
+                Shipping &amp; Policies
               </Link>
             </div>
           </div>
