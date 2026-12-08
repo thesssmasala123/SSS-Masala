@@ -115,7 +115,7 @@ export function SiteHeader() {
                   to: `/category/${cat.slug}`,
                   label: cat.name,
                 })),
-                { to: '/about', label: 'Our Story' },
+                { to: '/about', label: 'About Us' },
               ].map((item, idx) => (
                 <span key={item.to} className={styles.navItem}>
                   {idx > 0 && (
