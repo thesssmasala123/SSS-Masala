@@ -317,6 +317,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     firstVisit.unmount();
 
     renderRoute('/product/coriander-powder');
+    expect(screen.queryByText(/Sample Stock:/i)).not.toBeInTheDocument();
     const relatedSection = screen.getByRole('region', { name: /Related Products/i });
     expect(relatedSection.querySelector('.product-grid-mobile-horizontal')).not.toBeNull();
 

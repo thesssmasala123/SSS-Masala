@@ -330,15 +330,6 @@ export function ProductDetailPage() {
             <Link to={`/category/${product.categorySlug}`} className={styles.catLink}>
               {product.category}
             </Link>
-            <span
-              className={`${styles.stockBadge} ${
-                product.stockStatus === 'sample_limited' ? styles.stockLimited : ''
-              }`}
-            >
-              {product.stockStatus === 'sample_limited'
-                ? 'Sample Stock: Limited (Demo)'
-                : 'Sample Stock: Available (Demo)'}
-            </span>
           </div>
 
           <h1 className={styles.title}>{product.name}</h1>
