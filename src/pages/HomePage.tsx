@@ -26,9 +26,10 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'tradition',
-    eyebrow: 'Indian Spice & Pickle Storefront',
+    eyebrow: 'Pure Spices & Pickles',
     headline: SITE_CONFIG.heroCopy.headline,
-    description: SITE_CONFIG.heroCopy.supportingLine,
+    description:
+      'Fresh spice powders, everyday masalas, dosa batters, and homemade pickles made for your kitchen.',
     primaryLabel: SITE_CONFIG.heroCopy.primaryCtaLabel,
     primaryTo: '/shop',
     secondaryLabel: SITE_CONFIG.heroCopy.secondaryCtaLabel,
@@ -39,10 +40,10 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'batters-pastes',
-    eyebrow: 'Fresh Kitchen Prep',
-    headline: 'Stone-Ground Batters & Ginger-Garlic Paste',
+    eyebrow: 'Fresh Every Day',
+    headline: 'Fresh Dosa Batter & Ginger-Garlic Paste',
     description:
-      'Skip daily grinding with crisp fermented Dosa Batter, fluffy Idli Batter, and smooth Ginger and Garlic Paste.',
+      'Ready-to-cook Dosa Batter, soft Idli Batter, and smooth Ginger and Garlic Paste for quick daily meals.',
     primaryLabel: 'Shop Pastes & Batters',
     primaryTo: '/category/batters-pastes',
     secondaryLabel: 'Browse Pickles',
@@ -53,10 +54,10 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'craft',
-    eyebrow: 'Spice Powders, Masalas & Podis',
-    headline: 'Vibrant Powders & Traditional Podis',
+    eyebrow: 'Daily Kitchen Spices',
+    headline: 'Fresh Spice Powders & Masala Mixes',
     description:
-      'From Chilli, Turmeric, and Coriander powders to Sambar, Rasam, Biryani Masala, and roasted Telugu podis.',
+      'Everyday Chilli, Turmeric, and Coriander powders along with Sambar, Rasam, Biryani Masala, and roasted podis.',
     primaryLabel: 'Shop Masalas & Podis',
     primaryTo: '/category/masalas',
     secondaryLabel: 'Shop Spice Powders',

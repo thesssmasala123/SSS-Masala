@@ -194,7 +194,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       });
       expect(screen.getByText('02 / 03')).toBeInTheDocument();
       expect(
-        screen.getByRole('heading', { name: /Stone-Ground Batters & Ginger-Garlic Paste/i }),
+        screen.getByRole('heading', { name: /Fresh Dosa Batter & Ginger-Garlic Paste/i }),
       ).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
