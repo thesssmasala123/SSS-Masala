@@ -30,11 +30,11 @@
 }
 
 .heroBgSlideNext {
-  animation: heroBgSlideNext 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: heroBgSlideNext 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .heroBgSlidePrev {
-  animation: heroBgSlidePrev 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: heroBgSlidePrev 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes heroBgSlideNext {
@@ -102,7 +102,7 @@
 .heroContent {
   max-width: 660px;
   margin-block: auto;
-  animation: heroContentRise 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: heroContentRise 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes heroContentRise {
@@ -242,7 +242,7 @@
 .heroProgressBar {
   height: 100%;
   background: var(--color-accent-gold-bright);
-  animation: heroProgressFill 4s linear forwards;
+  animation: heroProgressFill 2.8s linear forwards;
 }
 
 @keyframes heroProgressFill {

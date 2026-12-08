@@ -8,6 +8,8 @@ import { useCatalogue } from '../context/CatalogueContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './HomePage.module.css';
 
+const HERO_SLIDE_INTERVAL_MS = 2800;
+
 interface HeroSlide {
   id: string;
   eyebrow: string;
@@ -89,12 +91,12 @@ export function HomePage() {
 
   const currentSlide = HERO_SLIDES[slideIdx];
 
-  // Continuously auto-advance full-page hero banner every 4 seconds
+  // Continuously auto-advance full-page hero banner every 2.8 seconds
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4000);
+    }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -170,7 +172,11 @@ export function HomePage() {
           </div>
 
           <div className={styles.heroProgressTrack} aria-hidden="true">
-            <div key={currentSlide.id} className={styles.heroProgressBar} />
+            <div
+              key={currentSlide.id}
+              className={styles.heroProgressBar}
+              style={{ animationDuration: `${HERO_SLIDE_INTERVAL_MS}ms` }}
+            />
           </div>
         </div>
       </section>

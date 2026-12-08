@@ -188,7 +188,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
       expect(screen.getByText('01 / 03')).toBeInTheDocument();
 
       act(() => {
-        vi.advanceTimersByTime(4100);
+        vi.advanceTimersByTime(2900);
       });
       expect(screen.getByText('02 / 03')).toBeInTheDocument();
       expect(
