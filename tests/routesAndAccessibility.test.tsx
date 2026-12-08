@@ -301,4 +301,21 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(within(ratingSection).getByText('Ramesh')).toBeInTheDocument();
     expect(within(ratingSection).getByText('Rich colour and fresh spice aroma.')).toBeInTheDocument();
   });
+
+  it('tracks and displays Recently Viewed Products alongside Related Products and clears history', async () => {
+    const user = userEvent.setup();
+    const firstVisit = renderRoute('/product/chicken-pickle');
+    expect(screen.queryByRole('region', { name: /Recently Viewed Products/i })).not.toBeInTheDocument();
+    firstVisit.unmount();
+
+    renderRoute('/product/coriander-powder');
+    expect(screen.getByRole('region', { name: /Related Products/i })).toBeInTheDocument();
+
+    const recentSection = screen.getByRole('region', { name: /Recently Viewed Products/i });
+    expect(within(recentSection).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
+    expect(within(recentSection).queryByRole('link', { name: 'Coriander Powder' })).not.toBeInTheDocument();
+
+    await user.click(within(recentSection).getByRole('button', { name: /Clear History/i }));
+    expect(screen.queryByRole('region', { name: /Recently Viewed Products/i })).not.toBeInTheDocument();
+  });
 });

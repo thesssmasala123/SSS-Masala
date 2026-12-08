@@ -11,6 +11,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { ProductRating } from '../components/store/ProductRating';
+import { RecentlyViewedSection } from '../components/store/RecentlyViewedSection';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
@@ -21,6 +22,10 @@ import { useCatalogue } from '../context/CatalogueContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
+import {
+  loadRecentlyViewedIds,
+  recordRecentlyViewed,
+} from '../services/recentlyViewedStorage';
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ProductDetailPage.module.css';
 
@@ -43,6 +48,9 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [dragOffsetPx, setDragOffsetPx] = useState(0);
   const [isGalleryHovered, setIsGalleryHovered] = useState(false);
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() =>
+    loadRecentlyViewedIds(),
+  );
 
   const dragStartXRef = useRef<number | null>(null);
   const wheelLockUntilRef = useRef<number>(0);
@@ -56,6 +64,7 @@ export function ProductDetailPage() {
     setDragOffsetPx(0);
     if (product) {
       trackEvent('product_view', { productId: product.id, slug: product.slug });
+      setRecentlyViewedIds(recordRecentlyViewed(product.id));
     }
   }, [slug, product]);
 
@@ -473,6 +482,13 @@ export function ProductDetailPage() {
           <ProductGrid products={related} />
         </section>
       )}
+
+      <RecentlyViewedSection
+        excludeProductId={product.id}
+        viewedIds={recentlyViewedIds}
+        onClear={() => setRecentlyViewedIds([])}
+        className={styles.relatedSection}
+      />
     </div>
   );
 }
