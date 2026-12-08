@@ -157,6 +157,12 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--color-text);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.variantPill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .variantPillActive {

@@ -11,11 +11,11 @@ export const SITE_CONFIG = {
   demoNoticeShort:
     'Orders are saved for Cash on Delivery or Enquiry confirmation — no online card/UPI payment is processed on this site.',
   contact: {
-    email: 'demo-support@example-sssmasala.in',
-    phone: '+91 90000 00000 (Sample Placeholder)',
-    addressLine1: '14 Spice Market Lane, Demo Industrial Estate',
-    addressLine2: 'Hyderabad, Telangana 500001 (Placeholder Address)',
-    hours: 'Mon – Sat, 9:30 AM – 6:30 PM IST (Sample Business Hours)',
+    email: 'mahaboobtajshaik@gmail.com',
+    phone: '+91 63044 12656',
+    addressLine1: 'D.No. 54/108-7-1, Kagithalapenta, Chemmumiyyah Pet',
+    addressLine2: 'YSR Kadapa, Andhra Pradesh 516003, India',
+    hours: 'Mon – Sat, 9:30 AM – 6:30 PM IST',
   },
   heroCopy: {
     eyebrow: 'Artisanal Pantry Favourites',

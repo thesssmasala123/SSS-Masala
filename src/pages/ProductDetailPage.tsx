@@ -411,7 +411,7 @@ export function ProductDetailPage() {
 
           <div className={styles.detailsPanel}>
             <div>
-              <h2 className={styles.detailHeading}>Ingredients (Sample Listing)</h2>
+              <h2 className={styles.detailHeading}>Ingredients</h2>
               <ul className={styles.ingredientList}>
                 {product.ingredients.map((ing) => (
                   <li key={ing} className={styles.ingredientTag}>
@@ -419,13 +419,10 @@ export function ProductDetailPage() {
                   </li>
                 ))}
               </ul>
-              <p className={styles.sampleFootnote}>
-                Sample product content for static preview; verify final recipe, weights, and FSSAI details before launch.
-              </p>
             </div>
 
             {product.allergenNote && (
-              <InlineMessage tone="warning" title="Allergen Note (Sample)">
+              <InlineMessage tone="warning" title="Allergen Note">
                 {product.allergenNote}
               </InlineMessage>
             )}

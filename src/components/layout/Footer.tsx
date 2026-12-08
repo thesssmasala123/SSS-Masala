@@ -76,7 +76,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className={styles.colTitle}>Policies (Placeholders)</h2>
+            <h2 className={styles.colTitle}>Policies</h2>
             <ul className={styles.linkList}>
               <li>
                 <Link to="/policies/shipping-returns" className={styles.link}>

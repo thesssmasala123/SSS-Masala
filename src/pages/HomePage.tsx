@@ -193,7 +193,7 @@ export function HomePage() {
               </p>
             </div>
             <Button to="/shop" variant="secondary" size="sm">
-              Advanced Filters &amp; Sort <ArrowRight size={16} aria-hidden="true" />
+              Filter &amp; Browse Shop <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
 

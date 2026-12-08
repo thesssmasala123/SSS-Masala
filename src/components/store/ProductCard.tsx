@@ -62,7 +62,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className={styles.bestsellerBadge}>Best Seller</span>
           )}
           {product.stockStatus === 'sample_limited' && (
-            <span className={styles.limitedBadge}>Sample Limited</span>
+            <span className={styles.limitedBadge}>Small Batch</span>
           )}
         </div>
 

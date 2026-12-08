@@ -77,18 +77,20 @@ export function ContactPage() {
         Contact Us
       </h1>
       <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-6)', maxWidth: '60ch' }}>
-        Send us product, bulk pack, or local batter delivery enquiries—submissions are saved directly to our MongoDB enquiries collection.
+        Send us product, bulk pack, or local batter delivery enquiries and our Kadapa team will respond shortly.
       </p>
 
       <div className={styles.grid}>
         <aside className={styles.infoCard} aria-label="Business contact details">
-          <h2>Store Contact Details (Placeholder)</h2>
+          <h2>Store Contact Details</h2>
 
           <div className={styles.infoRow}>
             <Mail size={18} className={styles.infoIcon} aria-hidden="true" />
             <div>
               <span className={styles.label}>Email</span>
-              <span className={styles.muted}>{SITE_CONFIG.contact.email}</span>
+              <a href={`mailto:${SITE_CONFIG.contact.email}`} className={styles.muted}>
+                {SITE_CONFIG.contact.email}
+              </a>
             </div>
           </div>
 
@@ -96,7 +98,12 @@ export function ContactPage() {
             <Phone size={18} className={styles.infoIcon} aria-hidden="true" />
             <div>
               <span className={styles.label}>Phone</span>
-              <span className={styles.muted}>{SITE_CONFIG.contact.phone}</span>
+              <a
+                href={`tel:${SITE_CONFIG.contact.phone.replace(/\s+/g, '')}`}
+                className={styles.muted}
+              >
+                {SITE_CONFIG.contact.phone}
+              </a>
             </div>
           </div>
 
@@ -121,7 +128,7 @@ export function ContactPage() {
           </div>
 
           <InlineMessage tone="info">
-            Typical response time placeholder: within 1–2 business days.
+            Typical response time: within 1–2 business days.
           </InlineMessage>
         </aside>
 
