@@ -79,7 +79,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByText(/Your cart is currently empty/i)).toBeInTheDocument();
   });
 
-  it('toggles wishlist items and filters by wishlist on Shop page', async () => {
+  it('toggles wishlist items and manages saved items on the dedicated Wishlist page', async () => {
     const user = userEvent.setup();
     renderAt('/product/dosa-batter');
 
@@ -90,8 +90,13 @@ describe('Storefront End-to-End Shopping Flow', () => {
 
     await user.click(screen.getByRole('link', { name: /Saved wishlist \(1 items\)/i }));
     const main = screen.getByRole('main');
-    expect(within(main).getByRole('heading', { name: /Saved Wishlist Items/i })).toBeInTheDocument();
+    expect(within(main).getByRole('heading', { name: /Saved Wishlist/i })).toBeInTheDocument();
     expect(within(main).getByRole('link', { name: 'Dosa Batter' })).toBeInTheDocument();
+    expect(within(main).queryByText(/Filter by category/i)).not.toBeInTheDocument();
+
+    await user.click(within(main).getByRole('button', { name: /Clear Wishlist/i }));
+    expect(within(main).getByText(/Your wishlist is empty/i)).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: /Explore Products/i })).toBeInTheDocument();
   });
 
   it('submits Cash on Delivery / Order Enquiry checkout and renders saved confirmation', async () => {

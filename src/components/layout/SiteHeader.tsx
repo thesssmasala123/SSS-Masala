@@ -115,7 +115,7 @@ export function SiteHeader() {
             </Link>
 
             <Link
-              to="/shop?saved=1"
+              to="/wishlist"
               className={styles.wishlistBtn}
               aria-label={`Saved wishlist (${wishlistCount} items)`}
               title="Saved Wishlist"

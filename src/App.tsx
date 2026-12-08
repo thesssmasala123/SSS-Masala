@@ -26,6 +26,7 @@ import { PolicyPage } from './pages/PolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ShopAdminPage } from './pages/ShopAdminPage';
 import { ShopPage } from './pages/ShopPage';
+import { WishlistPage } from './pages/WishlistPage';
 
 function ScrollToTopAndSpaRecovery() {
   const { pathname } = useLocation();
@@ -66,6 +67,7 @@ export function App() {
                   <Route path="/shop" element={<ShopPage />} />
                   <Route path="/category/:categorySlug" element={<CategoryPage />} />
                   <Route path="/product/:slug" element={<ProductDetailPage />} />
+                  <Route path="/wishlist" element={<WishlistPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />
                   <Route path="/order-confirmation" element={<OrderConfirmationPage />} />

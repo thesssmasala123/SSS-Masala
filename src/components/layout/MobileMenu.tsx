@@ -118,7 +118,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 <span>Cart</span>
                 <span>{totalItems}</span>
               </Link>
-              <Link to="/shop?saved=1" className={styles.link} onClick={onClose}>
+              <Link to="/wishlist" className={styles.link} onClick={onClose}>
                 <span>Saved Wishlist</span>
                 <span>{wishlistCount}</span>
               </Link>

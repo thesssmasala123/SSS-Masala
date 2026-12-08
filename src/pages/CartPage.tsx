@@ -99,7 +99,7 @@ export function CartPage() {
             <h2 id="saved-cart-heading" className="section-title">
               From Your Saved Wishlist
             </h2>
-            <Button to="/shop?saved=1" variant="ghost">
+            <Button to="/wishlist" variant="ghost">
               View All Saved
             </Button>
           </div>

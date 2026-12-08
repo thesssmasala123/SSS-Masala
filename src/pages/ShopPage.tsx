@@ -1,6 +1,6 @@
 import { SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { FilterDrawer } from '../components/store/FilterDrawer';
 import { PageCartSection } from '../components/store/PageCartSection';
@@ -72,6 +72,10 @@ export function ShopPage() {
   const visibleProducts = products.slice(0, visibleCount);
   const hasMore = visibleCount < products.length;
   const activeCategoryInfo = category !== 'all' ? getCategoryBySlug(category) : undefined;
+
+  if (onlySaved) {
+    return <Navigate to="/wishlist" replace />;
+  }
 
   return (
     <>

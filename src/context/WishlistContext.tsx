@@ -11,6 +11,7 @@ interface WishlistContextValue {
   isWishlisted: (productId: string) => boolean;
   toggleWishlist: (productId: string) => boolean;
   removeWishlist: (productId: string) => void;
+  clearWishlist: () => void;
 }
 
 const WishlistContext = createContext<WishlistContextValue | null>(null);
@@ -38,6 +39,9 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       },
       removeWishlist: (productId) => {
         setWishlistIds((prev) => prev.filter((id) => id !== productId));
+      },
+      clearWishlist: () => {
+        setWishlistIds([]);
       },
     };
   }, [wishlistIds]);
