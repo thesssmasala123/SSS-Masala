@@ -17,7 +17,6 @@ import { QuantityStepper } from '../components/ui/QuantityStepper';
 import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
-import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
@@ -70,7 +69,6 @@ export function ProductDetailPage() {
   }, [galleryCount, isGalleryHovered, dragOffsetPx]);
 
   const { addItem } = useCart();
-  const { showToast } = useToast();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
   usePageMeta({
@@ -193,10 +191,6 @@ export function ProductDetailPage() {
       variantLabel: currentPack,
       unitPrice: currentPrice,
       quantity,
-    });
-    showToast(`Added ${quantity} × ${product.name} (${currentPack}) to cart`, {
-      actionLabel: 'View Cart',
-      actionTo: '/cart',
     });
   };
 

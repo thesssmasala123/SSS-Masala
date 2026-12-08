@@ -54,9 +54,11 @@ describe('Storefront End-to-End Shopping Flow', () => {
 
     expect(screen.getByRole('heading', { name: /Chilli Powder/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    expect(screen.queryByText(/Added .* to cart/i)).not.toBeInTheDocument();
 
-    const toast = screen.getByRole('status');
-    await user.click(within(toast).getByRole('link', { name: /View Cart/i }));
+    await user.click(screen.getByRole('button', { name: /Open cart \(1 items\)/i }));
+    const drawer = screen.getByRole('dialog', { name: /Shopping cart drawer/i });
+    await user.click(within(drawer).getByRole('link', { name: /View Cart/i }));
     expect(screen.getByRole('heading', { name: /Shopping Cart \(1\)/i })).toBeInTheDocument();
 
     const increaseBtn = screen.getByRole('button', {
@@ -104,8 +106,11 @@ describe('Storefront End-to-End Shopping Flow', () => {
     renderAt('/product/chicken-pickle');
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
-    const toast = screen.getByRole('status');
-    await user.click(within(toast).getByRole('link', { name: /View Cart/i }));
+    expect(screen.queryByText(/Added .* to cart/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Open cart \(1 items\)/i }));
+    const drawer = screen.getByRole('dialog', { name: /Shopping cart drawer/i });
+    await user.click(within(drawer).getByRole('link', { name: /View Cart/i }));
     await user.click(screen.getByRole('link', { name: /Proceed to Checkout/i }));
 
     expect(

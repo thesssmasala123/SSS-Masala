@@ -2,7 +2,6 @@ import { Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { useToast } from '../../context/ToastContext';
 import { useWishlist } from '../../context/WishlistContext';
 import type { Product } from '../../types/store';
 import { formatINR } from '../../utils/formatCurrency';
@@ -11,7 +10,6 @@ import styles from './ProductCard.module.css';
 
 export function ProductCard({ product }: { product: Product }) {
   const { items, addItem, updateQuantity, openDrawer } = useCart();
-  const { showToast } = useToast();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
 
@@ -35,10 +33,6 @@ export function ProductCard({ product }: { product: Product }) {
       variantLabel: currentPack,
       unitPrice: currentPrice,
       quantity: 1,
-    });
-    showToast(`Added ${product.name} (${currentPack}) to cart`, {
-      actionLabel: 'View Cart',
-      actionTo: '/cart',
     });
   };
 

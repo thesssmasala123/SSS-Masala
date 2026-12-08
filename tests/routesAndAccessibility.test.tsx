@@ -95,7 +95,8 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByText(/• 5 × 500 g \(₹285 each\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
-    expect(screen.getByText(/Added 5 × Chilli Powder \(500 g\) to cart/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Added .* to cart/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Open cart \(5 items\)/i })).toBeInTheDocument();
   });
 
   it('auto-advances ProductDetailPage gallery and supports trackpad wheel, mouse drag & touch swipe', () => {

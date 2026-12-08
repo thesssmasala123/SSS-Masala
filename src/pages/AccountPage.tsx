@@ -75,7 +75,6 @@ export function AccountPage() {
   };
 
   const handleReorder = (order: OrderRecord) => {
-    let addedCount = 0;
     for (const item of order.items) {
       const product = products.find((p) => p.id === item.productId);
       if (!product) continue;
@@ -83,13 +82,6 @@ export function AccountPage() {
         variantLabel: item.variantLabel,
         unitPrice: item.unitPrice,
         quantity: item.quantity,
-      });
-      addedCount += item.quantity;
-    }
-    if (addedCount > 0) {
-      showToast(`Added ${addedCount} item(s) from ${order.referenceId} to cart`, {
-        actionLabel: 'View Cart',
-        actionTo: '/cart',
       });
     }
   };
