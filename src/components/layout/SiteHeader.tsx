@@ -1,11 +1,12 @@
 import { Heart, Menu, PlusCircle, ShoppingBag, User } from 'lucide-react';
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { trackEvent } from '../../services/analyticsService';
 import { formatINR } from '../../utils/formatCurrency';
 import { SearchBar } from '../store/SearchBar';
 import { MobileMenu } from './MobileMenu';
@@ -15,14 +16,45 @@ export function SiteHeader() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isStaffOrAdmin } = useAuth();
   const { categories } = useCatalogue();
   const { totalItems, subtotal, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
 
+  const urlQuery = new URLSearchParams(location.search).get('q') ?? '';
+
+  useEffect(() => {
+    setSearchValue(location.pathname === '/shop' ? urlQuery : '');
+  }, [location.pathname, urlQuery]);
+
   const handleSearch = (term: string) => {
     const trimmed = term.trim();
+    if (trimmed) {
+      trackEvent('search', { query: trimmed });
+    }
+    if (location.pathname === '/shop') {
+      const next = new URLSearchParams(location.search);
+      if (trimmed) {
+        next.set('q', trimmed);
+      } else {
+        next.delete('q');
+      }
+      const qs = next.toString();
+      navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+      return;
+    }
     navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
+  };
+
+  const handleClearSearch = () => {
+    setSearchValue('');
+    if (location.pathname === '/shop') {
+      const next = new URLSearchParams(location.search);
+      next.delete('q');
+      const qs = next.toString();
+      navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+    }
   };
 
   return (
@@ -57,6 +89,7 @@ export function SiteHeader() {
               value={searchValue}
               onChange={setSearchValue}
               onSubmit={handleSearch}
+              onClear={handleClearSearch}
               placeholder="Search Chilli Powder, Dosa Batter, Chicken Pickle..."
             />
           </div>
@@ -154,6 +187,7 @@ export function SiteHeader() {
             value={searchValue}
             onChange={setSearchValue}
             onSubmit={handleSearch}
+            onClear={handleClearSearch}
             label="Search products on mobile"
             compact
           />

@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { useId, type FormEvent } from 'react';
+import { useId, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import styles from './SearchBar.module.css';
 
 interface SearchBarProps {
@@ -22,10 +22,24 @@ export function SearchBar({
   compact = false,
 }: SearchBarProps) {
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit?.(value);
+  };
+
+  const handleClear = () => {
+    onChange('');
+    onClear?.();
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape' && value) {
+      event.preventDefault();
+      handleClear();
+    }
   };
 
   return (
@@ -39,10 +53,16 @@ export function SearchBar({
       </label>
       <Search size={16} className={styles.icon} aria-hidden="true" />
       <input
+        ref={inputRef}
         id={inputId}
-        type="search"
+        type="text"
+        role="searchbox"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className={styles.input}
       />
@@ -50,10 +70,7 @@ export function SearchBar({
         <button
           type="button"
           className={styles.clearBtn}
-          onClick={() => {
-            onChange('');
-            onClear?.();
-          }}
+          onClick={handleClear}
           aria-label="Clear search"
         >
           <X size={15} aria-hidden="true" />

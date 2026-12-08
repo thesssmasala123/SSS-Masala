@@ -44,7 +44,11 @@ export function ShopPage() {
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
-    if (!value || value === 'all' || (key === 'sort' && value === 'featured')) {
+    if (
+      !value ||
+      ((key === 'category' || key === 'price') && value === 'all') ||
+      (key === 'sort' && value === 'featured')
+    ) {
       next.delete(key);
     } else {
       next.set(key, value);

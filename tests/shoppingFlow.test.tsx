@@ -143,4 +143,32 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(sortTrigger).toHaveTextContent('Price: Low to High');
   });
+
+  it('syncs header search bar with Shop search bar, renders single clear button, and clears cleanly', async () => {
+    const user = userEvent.setup();
+    renderAt('/shop?q=chilli');
+
+    const banner = screen.getByRole('banner');
+    const main = screen.getByRole('main');
+
+    const headerSearch = within(banner).getAllByLabelText(/Search products/i)[0] as HTMLInputElement;
+    const shopSearch = within(main).getByLabelText(/Search products/i) as HTMLInputElement;
+
+    expect(headerSearch).toHaveAttribute('type', 'text');
+    expect(shopSearch).toHaveAttribute('type', 'text');
+    expect(headerSearch.value).toBe('chilli');
+    expect(shopSearch.value).toBe('chilli');
+
+    expect(within(main).getAllByRole('button', { name: /Clear search/i })).toHaveLength(1);
+
+    await user.click(within(main).getByRole('button', { name: /Clear search/i }));
+    expect(shopSearch.value).toBe('');
+    expect(headerSearch.value).toBe('');
+    expect(screen.getByText(/Showing 12 of 17 products/i)).toBeInTheDocument();
+
+    await user.type(headerSearch, 'chicken');
+    await user.click(within(banner).getAllByRole('button', { name: /^Go$/i })[0]);
+    expect(shopSearch.value).toBe('chicken');
+    expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
+  });
 });

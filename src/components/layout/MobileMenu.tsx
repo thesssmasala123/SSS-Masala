@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { SITE_CONFIG } from '../../config/site';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -18,11 +18,18 @@ interface MobileMenuProps {
 export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const [query, setQuery] = useState('');
   const { user, isStaffOrAdmin } = useAuth();
   const { categories } = useCatalogue();
   const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
+
+  const urlQuery = new URLSearchParams(location.search).get('q') ?? '';
+
+  useEffect(() => {
+    setQuery(location.pathname === '/shop' ? urlQuery : '');
+  }, [location.pathname, urlQuery]);
 
   useFocusTrap(isOpen, drawerRef, onClose);
 
@@ -32,6 +39,16 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
     const trimmed = term.trim();
     onClose();
     navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
+  };
+
+  const handleClearSearch = () => {
+    setQuery('');
+    if (location.pathname === '/shop') {
+      const next = new URLSearchParams(location.search);
+      next.delete('q');
+      const qs = next.toString();
+      navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
+    }
   };
 
   return (
@@ -67,6 +84,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             value={query}
             onChange={setQuery}
             onSubmit={handleSearchSubmit}
+            onClear={handleClearSearch}
             label="Search products in menu"
             compact
           />
