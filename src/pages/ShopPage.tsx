@@ -6,7 +6,6 @@ import { FilterDrawer } from '../components/store/FilterDrawer';
 import { PageCartSection } from '../components/store/PageCartSection';
 import { FilterSidebar } from '../components/store/FilterSidebar';
 import { ProductGrid } from '../components/store/ProductGrid';
-import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useWishlist } from '../context/WishlistContext';
@@ -88,24 +87,15 @@ export function ShopPage() {
         </p>
       </div>
 
-      <div className={styles.toolbar}>
-        <span className={styles.countText} aria-live="polite">
-          Showing {visibleProducts.length} of {products.length}{' '}
-          {products.length === 1 ? 'product' : 'products'}
-        </span>
-
-        <div className={styles.controlsRight}>
-          <Button
-            variant="secondary"
-            size="sm"
-            className={styles.mobileFilterBtn}
-            onClick={() => setIsFilterDrawerOpen(true)}
-          >
-            <SlidersHorizontal size={15} aria-hidden="true" />
-            Filters
-          </Button>
-          <SortControl value={sort} onChange={(nextSort) => updateParam('sort', nextSort)} />
-        </div>
+      <div className={styles.mobileActions}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setIsFilterDrawerOpen(true)}
+        >
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          Filters
+        </Button>
       </div>
 
       <div className={styles.layout}>
