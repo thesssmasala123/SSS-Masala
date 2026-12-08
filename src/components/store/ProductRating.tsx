@@ -14,6 +14,7 @@ import styles from './ProductRating.module.css';
 interface ProductRatingProps {
   productId: string;
   productName: string;
+  className?: string;
 }
 
 const RATING_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
@@ -26,7 +27,7 @@ const RATING_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
 
 const STAR_VALUES: ReadonlyArray<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
 
-export function ProductRating({ productId, productName }: ProductRatingProps) {
+export function ProductRating({ productId, productName, className }: ProductRatingProps) {
   const { user } = useAuth();
   const nameId = useId();
   const commentId = useId();
@@ -66,7 +67,10 @@ export function ProductRating({ productId, productName }: ProductRatingProps) {
   };
 
   return (
-    <section className={styles.card} aria-labelledby="rate-product-heading">
+    <section
+      className={`${styles.card} ${className ?? ''}`}
+      aria-labelledby="rate-product-heading"
+    >
       <div className={styles.headerRow}>
         <h2 id="rate-product-heading" className={styles.heading}>
           Customer Rating

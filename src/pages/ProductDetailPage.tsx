@@ -326,7 +326,12 @@ export function ProductDetailPage() {
           )}
           </div>
 
-          <ProductRating key={product.id} productId={product.id} productName={product.name} />
+          <ProductRating
+            key={product.id}
+            productId={product.id}
+            productName={product.name}
+            className={styles.ratingPanel}
+          />
         </div>
 
         <div className={styles.info}>

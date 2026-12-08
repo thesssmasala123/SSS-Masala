@@ -8,13 +8,19 @@
 @media (min-width: 900px) {
   .layout {
     grid-template-columns: 1fr 1.05fr;
+    align-items: stretch;
   }
 }
 
 .leftCol {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  height: 100%;
+}
+
+.ratingPanel {
+  flex: 1;
 }
 
 .gallery {
@@ -153,6 +159,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  height: 100%;
 }
 
 .badges {
@@ -248,13 +255,15 @@
 }
 
 .detailsPanel {
-  margin-top: var(--space-2);
+  flex: 1;
+  margin-top: var(--space-1);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: var(--space-4);
 }
 
