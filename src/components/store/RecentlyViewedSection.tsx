@@ -57,7 +57,7 @@ export function RecentlyViewedSection({
           Clear History
         </Button>
       </div>
-      <ProductGrid products={recentProducts} />
+      <ProductGrid products={recentProducts} mobileHorizontal />
     </section>
   );
 }

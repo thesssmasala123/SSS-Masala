@@ -482,7 +482,7 @@ export function ProductDetailPage() {
               More in {product.category}
             </Button>
           </div>
-          <ProductGrid products={related} />
+          <ProductGrid products={related} mobileHorizontal />
         </section>
       )}
 

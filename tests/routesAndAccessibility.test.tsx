@@ -317,9 +317,11 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     firstVisit.unmount();
 
     renderRoute('/product/coriander-powder');
-    expect(screen.getByRole('region', { name: /Related Products/i })).toBeInTheDocument();
+    const relatedSection = screen.getByRole('region', { name: /Related Products/i });
+    expect(relatedSection.querySelector('.product-grid-mobile-horizontal')).not.toBeNull();
 
     const recentSection = screen.getByRole('region', { name: /Recently Viewed Products/i });
+    expect(recentSection.querySelector('.product-grid-mobile-horizontal')).not.toBeNull();
     expect(within(recentSection).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
     expect(within(recentSection).queryByRole('link', { name: 'Coriander Powder' })).not.toBeInTheDocument();
 

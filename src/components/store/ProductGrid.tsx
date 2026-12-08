@@ -1,9 +1,18 @@
 import type { Product } from '../../types/store';
 import { ProductCard } from './ProductCard';
 
-export function ProductGrid({ products }: { products: Product[] }) {
+interface ProductGridProps {
+  products: Product[];
+  mobileHorizontal?: boolean;
+}
+
+export function ProductGrid({ products, mobileHorizontal = false }: ProductGridProps) {
   return (
-    <div className="product-grid">
+    <div
+      className={
+        mobileHorizontal ? 'product-grid product-grid-mobile-horizontal' : 'product-grid'
+      }
+    >
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
