@@ -254,15 +254,12 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(within(main).queryByText(/Brand Story Template/i)).not.toBeInTheDocument();
   });
 
-  it('moves utility links out of the top announcement bar into the Customer Care dropdown menu', async () => {
+  it('removes the top announcement bar and moves utility links into the Customer Care dropdown menu', async () => {
     const user = userEvent.setup();
     renderRoute('/');
 
-    const notice = screen.getByRole('region', { name: /Storefront notice/i });
-    expect(within(notice).queryByRole('link', { name: /Track Orders/i })).not.toBeInTheDocument();
-    expect(within(notice).queryByRole('link', { name: /Our Story/i })).not.toBeInTheDocument();
-    expect(within(notice).queryByRole('link', { name: /Storage & FAQ/i })).not.toBeInTheDocument();
-    expect(within(notice).queryByRole('link', { name: /Help & Contact/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Storefront notice/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/FREE SHIPPING ₹499\+/i)).not.toBeInTheDocument();
 
     const trigger = screen.getByRole('button', { name: /Customer Care/i });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');

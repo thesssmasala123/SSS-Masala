@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { CartDrawer } from './components/store/CartDrawer';
@@ -58,7 +57,6 @@ export function App() {
               <a href="#main-content" className="skip-link">
                 Skip to main content
               </a>
-              <AnnouncementBar />
               <SiteHeader />
 
               <main id="main-content" tabIndex={-1}>
