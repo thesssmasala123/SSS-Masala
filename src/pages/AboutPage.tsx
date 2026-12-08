@@ -1,8 +1,23 @@
-import { Award, Building2, FileCheck2, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import {
+  Award,
+  Building2,
+  ExternalLink,
+  FileCheck2,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './AboutPage.module.css';
+
+const STORE_MAP_QUERY = encodeURIComponent(
+  'Kagithalapenta, Chemmumiyyah Pet, YSR Kadapa, Andhra Pradesh 516003',
+);
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_MAP_QUERY}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_MAP_QUERY}`;
 
 export function AboutPage() {
   usePageMeta({
@@ -108,37 +123,54 @@ export function AboutPage() {
         </section>
 
         <section aria-labelledby="unit-address-heading">
-          <h2 id="unit-address-heading" className={styles.sectionHeading}>
-            Registered Place of Business
-          </h2>
-          <div className={styles.contactCard}>
-            <div className={styles.contactItem}>
-              <MapPin size={18} className={styles.contactIcon} aria-hidden="true" />
-              <div>
-                <span className={styles.contactLabel}>Principal Premises</span>
+          <div className={styles.locationHeader}>
+            <h2 id="unit-address-heading" className={styles.sectionHeading}>
+              Registered Place of Business
+            </h2>
+            <a
+              href={GOOGLE_MAPS_OPEN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.openMapPill}
+            >
+              <MapPin size={15} aria-hidden="true" />
+              <span>Open in Google Maps</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className={styles.locationCard}>
+            <div className={styles.mapFrameWrap}>
+              <iframe
+                title="THE SSS MASALA AND KIRANA location on Google Maps"
+                src={GOOGLE_MAPS_EMBED_URL}
+                className={styles.mapFrame}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+
+            <div className={styles.locationFooter}>
+              <div className={styles.locationAddressBlock}>
+                <p className={styles.locationTitle}>THE SSS MASALA AND KIRANA (Kadapa Unit)</p>
                 <p className={styles.contactText}>
                   D.No. 54/108-7-1, Kagithalapenta, Chemmumiyyah Pet (Near 44th Division
                   Sachivalayam), YSR Kadapa, Andhra Pradesh – 516003, India
                 </p>
               </div>
-            </div>
 
-            <div className={styles.contactItem}>
-              <Phone size={18} className={styles.contactIcon} aria-hidden="true" />
-              <div>
-                <span className={styles.contactLabel}>Phone</span>
-                <a href="tel:+916304412656" className={styles.contactLink}>
-                  +91 63044 12656
+              <div className={styles.locationActions}>
+                <a href="tel:+916304412656" className={styles.actionBtnPrimary}>
+                  <Phone size={15} aria-hidden="true" />
+                  <span>+91 63044 12656</span>
                 </a>
-              </div>
-            </div>
-
-            <div className={styles.contactItem}>
-              <Mail size={18} className={styles.contactIcon} aria-hidden="true" />
-              <div>
-                <span className={styles.contactLabel}>Email</span>
-                <a href="mailto:mahaboobtajshaik@gmail.com" className={styles.contactLink}>
-                  mahaboobtajshaik@gmail.com
+                <a
+                  href="mailto:mahaboobtajshaik@gmail.com"
+                  className={styles.actionBtnSecondary}
+                >
+                  <Mail size={15} aria-hidden="true" />
+                  <span>mahaboobtajshaik@gmail.com</span>
                 </a>
               </div>
             </div>

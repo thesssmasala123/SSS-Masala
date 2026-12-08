@@ -253,6 +253,12 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     );
     expect(within(main).queryByText(/Brand Story Template/i)).not.toBeInTheDocument();
     expect(within(main).queryByRole('link', { name: /Browse Spice Powders/i })).not.toBeInTheDocument();
+    expect(
+      within(main).getByTitle(/THE SSS MASALA AND KIRANA location on Google Maps/i),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole('link', { name: /Open in Google Maps/i }),
+    ).toHaveAttribute('href', expect.stringContaining('google.com/maps'));
   });
 
   it('removes the top announcement bar and moves utility links into the Customer Care dropdown menu', async () => {
