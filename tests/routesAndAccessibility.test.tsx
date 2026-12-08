@@ -237,4 +237,18 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     await user.click(viewCartBtn);
     expect(screen.getByRole('dialog', { name: /Shopping cart drawer/i })).toBeInTheDocument();
   });
+
+  it('displays verified business details and registrations on the About Us page without placeholders', () => {
+    renderRoute('/about');
+
+    const main = screen.getByRole('main');
+    expect(within(main).getByText('20126232000378')).toBeInTheDocument();
+    expect(within(main).getByText('37CGCPS2234Q1ZV')).toBeInTheDocument();
+    expect(within(main).getByText('UDYAM-AP-05-0021336')).toBeInTheDocument();
+    expect(within(main).getByText(/AP-11-31-007-04284176/i)).toBeInTheDocument();
+    expect(within(main).getAllByText(/THE SSS MASALA AND KIRANA/i).length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(within(main).queryByText(/Brand Story Template/i)).not.toBeInTheDocument();
+  });
 });
