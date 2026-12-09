@@ -33,15 +33,14 @@
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #ffffff;
-  padding: var(--space-2);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--color-espresso-soft);
 }
 
 .media img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .controls {
