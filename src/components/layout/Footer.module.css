@@ -2,7 +2,7 @@
   background: var(--color-espresso);
   color: #e9e2d8;
   padding-top: var(--space-12);
-  padding-bottom: calc(var(--space-12) + 64px);
+  padding-bottom: var(--space-12);
   margin-top: var(--space-12);
 }
 

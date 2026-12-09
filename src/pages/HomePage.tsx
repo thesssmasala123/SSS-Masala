@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { SITE_CONFIG } from '../config/site';
@@ -236,8 +235,6 @@ export function HomePage() {
           <ProductGrid products={displayedProducts} />
         </div>
       </section>
-
-      <PageCartSection variant="bar" />
     </>
   );
 }

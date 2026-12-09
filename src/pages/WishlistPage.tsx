@@ -1,7 +1,6 @@
 import { Heart, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
-import { PageCartSection } from '../components/store/PageCartSection';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -29,8 +28,7 @@ export function WishlistPage() {
   }, [products, wishlistIds]);
 
   return (
-    <>
-      <div className="container section">
+    <div className="container section">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Wishlist' }]} />
 
         <div className={styles.header}>
@@ -59,19 +57,16 @@ export function WishlistPage() {
           )}
         </div>
 
-        {savedProducts.length === 0 ? (
-          <EmptyState
-            icon={<Heart size={28} />}
-            title="Your wishlist is empty"
-            description="Tap the heart icon on any product to save your favourites here for quick ordering later."
-            actions={<Button to="/shop">Explore Products</Button>}
-          />
-        ) : (
-          <ProductGrid products={savedProducts} />
-        )}
-      </div>
-
-      <PageCartSection />
-    </>
+      {savedProducts.length === 0 ? (
+        <EmptyState
+          icon={<Heart size={28} />}
+          title="Your wishlist is empty"
+          description="Tap the heart icon on any product to save your favourites here for quick ordering later."
+          actions={<Button to="/shop">Explore Products</Button>}
+        />
+      ) : (
+        <ProductGrid products={savedProducts} />
+      )}
+    </div>
   );
 }

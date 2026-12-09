@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { FilterDrawer } from '../components/store/FilterDrawer';
-import { PageCartSection } from '../components/store/PageCartSection';
 import { FilterSidebar } from '../components/store/FilterSidebar';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
@@ -78,8 +77,7 @@ export function ShopPage() {
   }
 
   return (
-    <>
-      <div className="container section">
+    <div className="container section">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shop' }]} />
 
       <div className={styles.header}>
@@ -205,7 +203,5 @@ export function ShopPage() {
         onReset={resetAllFilters}
       />
     </div>
-      <PageCartSection />
-    </>
   );
 }
