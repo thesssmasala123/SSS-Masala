@@ -155,9 +155,14 @@ export function SiteHeader() {
             </button>
 
             <Link to="/" className={styles.brand}>
-              <span className={styles.brandMark} aria-hidden="true">
-                S
-              </span>
+              <img
+                src="/images/sss-brand-logo.jpg"
+                alt=""
+                aria-hidden="true"
+                className={styles.brandMark}
+                width={50}
+                height={50}
+              />
               <span className={styles.brandText}>
                 <span className={styles.brandName}>{SITE_CONFIG.brandName}</span>
                 <span className={styles.brandTag}>Masalas • Spices • Pickles</span>

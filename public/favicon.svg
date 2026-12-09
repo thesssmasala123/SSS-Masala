@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#A63426"/>
-  <path d="M18 35c0 9.389 6.268 17 14 17s14-7.611 14-17H18z" fill="#FAF6F0"/>
-  <path d="M14 35h36" stroke="#D98E16" stroke-width="4" stroke-linecap="round"/>
-  <path d="M32 14c3.5 3.5 5 7 5 11-3.5 0-7-2-8-6 1-2.5 2-4 3-5z" fill="#2B613E"/>
-  <circle cx="40" cy="24" r="3" fill="#D98E16"/>
+  <rect width="64" height="64" rx="14" fill="#FFFDF9"/>
+  <path d="M16 30L12 18L23 24L32 13L41 24L52 18L48 30H16Z" fill="#E39B17" stroke="#A66304" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="12" cy="17" r="2.6" fill="#1F6D38" stroke="#E39B17" stroke-width="1.5"/>
+  <circle cx="32" cy="12" r="3" fill="#1F6D38" stroke="#E39B17" stroke-width="1.5"/>
+  <circle cx="52" cy="17" r="2.6" fill="#1F6D38" stroke="#E39B17" stroke-width="1.5"/>
+  <path d="M14 34C13 43 19 51 28 54" stroke="#1F6D38" stroke-width="3" stroke-linecap="round"/>
+  <path d="M50 34C51 43 45 51 36 54" stroke="#1F6D38" stroke-width="3" stroke-linecap="round"/>
+  <text x="32" y="48" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="14" fill="#B22E22">SSS</text>
 </svg>
