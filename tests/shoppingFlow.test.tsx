@@ -190,4 +190,43 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(within(main).getByRole('link', { name: 'Chilli Powder' })).toBeInTheDocument();
     expect(within(main).queryByRole('link', { name: 'Mango Pickle' })).not.toBeInTheDocument();
   });
+
+  it('shows live search suggestions and navigates from non-shop pages like About, Category, and Product', async () => {
+    const user = userEvent.setup();
+    renderAt('/about');
+
+    const banner = screen.getByRole('banner');
+    const searchInput = within(banner).getAllByLabelText(/Search products/i)[0] as HTMLInputElement;
+
+    // Live predictive dropdown opens immediately while typing on /about
+    await user.type(searchInput, 'chilli');
+    const dropdown = within(banner).getByRole('region', { name: /Live search results/i });
+    const chilliResult = within(dropdown).getByRole('link', { name: /Chilli Powder/i });
+    expect(chilliResult).toBeInTheDocument();
+
+    // Selecting a live suggestion navigates straight to the product detail page
+    await user.click(chilliResult);
+    expect(screen.getByRole('heading', { name: /Chilli Powder/i })).toBeInTheDocument();
+    expect(
+      within(banner).queryByRole('region', { name: /Live search results/i }),
+    ).not.toBeInTheDocument();
+
+    // Typing an unmatched query shows empty message and clears cleanly
+    await user.type(searchInput, 'nonexistent-xyz');
+    expect(
+      within(banner).getByText(/No matching products found for “nonexistent-xyz”/i),
+    ).toBeInTheDocument();
+    await user.click(within(banner).getAllByRole('button', { name: /Clear search/i })[0]);
+    expect(searchInput.value).toBe('');
+    expect(
+      within(banner).queryByRole('region', { name: /Live search results/i }),
+    ).not.toBeInTheDocument();
+
+    // Submitting via Go from a product page navigates directly to filtered Shop page
+    await user.type(searchInput, 'chicken');
+    await user.click(within(banner).getAllByRole('button', { name: /^Go$/i })[0]);
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
+  });
 });

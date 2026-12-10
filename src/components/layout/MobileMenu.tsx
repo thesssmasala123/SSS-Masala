@@ -7,6 +7,7 @@ import { useCart } from '../../context/CartContext';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { formatINR } from '../../utils/formatCurrency';
 import { SearchBar } from '../store/SearchBar';
 import styles from './MobileMenu.module.css';
 
@@ -21,11 +22,15 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const location = useLocation();
   const [query, setQuery] = useState('');
   const { user, isStaffOrAdmin } = useAuth();
-  const { categories } = useCatalogue();
+  const { categories, queryProducts } = useCatalogue();
   const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
 
   const urlQuery = new URLSearchParams(location.search).get('q') ?? '';
+  const trimmedQuery = query.trim();
+  const drawerSearchResults = trimmedQuery
+    ? queryProducts({ query: trimmedQuery, sort: 'featured' })
+    : [];
 
   useEffect(() => {
     setQuery(location.pathname === '/shop' ? urlQuery : '');
@@ -88,6 +93,39 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             label="Search products in menu"
             compact
           />
+
+          {trimmedQuery && (
+            <div className={styles.searchResultsBox} role="region" aria-label="Search results">
+              {drawerSearchResults.length > 0 ? (
+                <>
+                  <div className={styles.linkList}>
+                    {drawerSearchResults.slice(0, 5).map((product) => (
+                      <Link
+                        key={product.id}
+                        to={`/product/${product.slug}`}
+                        className={styles.link}
+                        onClick={onClose}
+                      >
+                        <span className={styles.searchResultName}>{product.name}</span>
+                        <span className={styles.searchResultPrice}>
+                          {formatINR(product.price)}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link
+                    to={`/shop?q=${encodeURIComponent(trimmedQuery)}`}
+                    className={styles.searchViewAll}
+                    onClick={onClose}
+                  >
+                    View all {drawerSearchResults.length} results →
+                  </Link>
+                </>
+              ) : (
+                <p className={styles.searchEmpty}>No matching products found.</p>
+              )}
+            </div>
+          )}
 
           <div>
             <p className={styles.groupTitle}>Shop</p>

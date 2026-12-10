@@ -58,16 +58,42 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isStaffOrAdmin } = useAuth();
-  const { categories } = useCatalogue();
+  const { categories, queryProducts } = useCatalogue();
   const { settings } = useSiteSettings();
   const { totalItems, subtotal, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
 
+  const desktopSearchRef = useRef<HTMLDivElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
+  const [activeSearchTarget, setActiveSearchTarget] = useState<'desktop' | 'mobile' | null>(null);
+
   const urlQuery = new URLSearchParams(location.search).get('q') ?? '';
+  const isShopRoute = location.pathname === '/shop';
+  const trimmedSearch = searchValue.trim();
+  const searchResults =
+    trimmedSearch && !isShopRoute
+      ? queryProducts({ query: trimmedSearch, sort: 'featured' })
+      : [];
+  const showLiveDropdown = Boolean(trimmedSearch) && !isShopRoute;
 
   useEffect(() => {
-    setSearchValue(location.pathname === '/shop' ? urlQuery : '');
-  }, [location.pathname, urlQuery]);
+    setSearchValue(isShopRoute ? urlQuery : '');
+    setActiveSearchTarget(null);
+  }, [location.pathname, urlQuery, isShopRoute]);
+
+  useEffect(() => {
+    if (!activeSearchTarget) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const insideDesktop = desktopSearchRef.current?.contains(target) ?? false;
+      const insideMobile = mobileSearchRef.current?.contains(target) ?? false;
+      if (!insideDesktop && !insideMobile) {
+        setActiveSearchTarget(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [activeSearchTarget]);
 
   useEffect(() => {
     setIsSupportOpen(false);
@@ -112,19 +138,23 @@ export function SiteHeader() {
     navigate(qs ? `/shop?${qs}` : '/shop', { replace: true });
   };
 
-  const handleSearchChange = (term: string) => {
+  const handleSearchChange = (term: string, target: 'desktop' | 'mobile' = 'desktop') => {
     setSearchValue(term);
-    if (location.pathname === '/shop') {
+    if (isShopRoute) {
+      setActiveSearchTarget(null);
       syncShopQueryParam(term);
+      return;
     }
+    setActiveSearchTarget(term.trim() ? target : null);
   };
 
   const handleSearch = (term: string) => {
     const trimmed = term.trim();
+    setActiveSearchTarget(null);
     if (trimmed) {
       trackEvent('search', { query: trimmed });
     }
-    if (location.pathname === '/shop') {
+    if (isShopRoute) {
       syncShopQueryParam(trimmed);
       return;
     }
@@ -133,9 +163,83 @@ export function SiteHeader() {
 
   const handleClearSearch = () => {
     setSearchValue('');
-    if (location.pathname === '/shop') {
+    setActiveSearchTarget(null);
+    if (isShopRoute) {
       syncShopQueryParam('');
     }
+  };
+
+  const renderSearchDropdown = () => {
+    if (!showLiveDropdown) return null;
+    const previewItems = searchResults.slice(0, 6);
+    const shopAllUrl = `/shop?q=${encodeURIComponent(trimmedSearch)}`;
+
+    return (
+      <div
+        className={styles.searchResultsDropdown}
+        role="region"
+        aria-label="Live search results"
+      >
+        {previewItems.length > 0 ? (
+          <>
+            <div className={styles.searchResultsHeader}>
+              <span>
+                {searchResults.length === 1
+                  ? '1 matching product'
+                  : `${searchResults.length} matching products`}
+              </span>
+            </div>
+            <div className={styles.searchResultsList}>
+              {previewItems.map((product) => (
+                <Link
+                  key={product.id}
+                  to={`/product/${product.slug}`}
+                  className={styles.searchResultItem}
+                  onClick={() => setActiveSearchTarget(null)}
+                >
+                  <img
+                    src={product.image}
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.searchResultThumb}
+                    width={44}
+                    height={44}
+                  />
+                  <span className={styles.searchResultMeta}>
+                    <span className={styles.searchResultTitle}>{product.name}</span>
+                    <span className={styles.searchResultCategory}>{product.category}</span>
+                  </span>
+                  <span className={styles.searchResultPrice}>{formatINR(product.price)}</span>
+                </Link>
+              ))}
+            </div>
+            <Link
+              to={shopAllUrl}
+              className={styles.searchResultsFooter}
+              onClick={() => {
+                trackEvent('search', { query: trimmedSearch });
+                setActiveSearchTarget(null);
+              }}
+            >
+              View all {searchResults.length} {searchResults.length === 1 ? 'result' : 'results'} for “{trimmedSearch}” →
+            </Link>
+          </>
+        ) : (
+          <div className={styles.searchResultsEmpty}>
+            <p className={styles.searchResultsEmptyText}>
+              No matching products found for “{trimmedSearch}”.
+            </p>
+            <Link
+              to="/shop"
+              className={styles.searchResultsFooter}
+              onClick={() => setActiveSearchTarget(null)}
+            >
+              Browse all products →
+            </Link>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -170,14 +274,24 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          <div className={styles.searchWrap}>
+          <div
+            ref={desktopSearchRef}
+            className={styles.searchWrap}
+            onFocus={() => {
+              if (trimmedSearch && !isShopRoute) setActiveSearchTarget('desktop');
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setActiveSearchTarget(null);
+            }}
+          >
             <SearchBar
               value={searchValue}
-              onChange={handleSearchChange}
+              onChange={(term) => handleSearchChange(term, 'desktop')}
               onSubmit={handleSearch}
               onClear={handleClearSearch}
               placeholder="Search Chilli Powder, Dosa Batter, Chicken Pickle..."
             />
+            {activeSearchTarget === 'desktop' && renderSearchDropdown()}
           </div>
 
           <div className={styles.actions}>
@@ -310,15 +424,25 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <div className={`container ${styles.mobileSearchBar}`}>
+        <div
+          ref={mobileSearchRef}
+          className={`container ${styles.mobileSearchBar}`}
+          onFocus={() => {
+            if (trimmedSearch && !isShopRoute) setActiveSearchTarget('mobile');
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setActiveSearchTarget(null);
+          }}
+        >
           <SearchBar
             value={searchValue}
-            onChange={handleSearchChange}
+            onChange={(term) => handleSearchChange(term, 'mobile')}
             onSubmit={handleSearch}
             onClear={handleClearSearch}
             label="Search products on mobile"
             compact
           />
+          {activeSearchTarget === 'mobile' && renderSearchDropdown()}
         </div>
       </header>
 
