@@ -1,29 +1,20 @@
 import {
   Activity,
+  ArrowRight,
   CheckSquare,
   Copy,
-  Database,
   Download,
   Edit3,
   ExternalLink,
-  FileSpreadsheet,
-  Globe,
-  IndianRupee,
   Layers,
-  LayoutDashboard,
   LogOut,
-  MessageSquare,
-  Package,
-  PackageCheck,
   Plus,
   RotateCcw,
   Save,
   Search,
-  ShieldCheck,
   Trash2,
   Upload,
   UserPlus,
-  Users,
   X,
 } from 'lucide-react';
 import {
@@ -35,7 +26,6 @@ import {
   type FormEvent,
 } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { useAuth } from '../context/AuthContext';
@@ -64,14 +54,10 @@ import {
 import { formatINR } from '../utils/formatCurrency';
 import styles from './ShopAdminPage.module.css';
 
-type AdminTab =
-  | 'overview'
-  | 'manage-variants'
-  | 'bulk-sheet'
-  | 'csv-import'
-  | 'orders-desk'
-  | 'website-settings'
-  | 'team-roles';
+type MainTab = 'overview' | 'products' | 'orders' | 'settings';
+type ProductsSubTab = 'catalog' | 'add' | 'csv';
+type OrdersSubTab = 'orders' | 'enquiries';
+type SettingsSubTab = 'general' | 'contact' | 'banners' | 'categories' | 'team';
 
 interface EnquiryRecord {
   referenceId: string;
@@ -87,14 +73,6 @@ interface HealthSummary {
   database?: string;
   databaseName?: string;
   latencyMs?: number;
-  error?: string | null;
-  collections?: {
-    categories?: number;
-    products?: number;
-    users?: number;
-    orders?: number;
-    enquiries?: number;
-  };
 }
 
 interface DraftVariantRow {
@@ -215,7 +193,7 @@ function VariantRowsEditor({
           {rows.length > 1 && (
             <button
               type="button"
-              className={styles.dangerIconBtn}
+              className={styles.dangerBtn}
               onClick={() => onRemove(variant.id)}
               aria-label={`Remove ${contextLabel} variant ${variant.label || vIdx + 1}`}
             >
@@ -230,9 +208,9 @@ function VariantRowsEditor({
 
 export function ShopAdminPage() {
   usePageMeta({
-    title: 'Superadmin Store Console — Products, Prices & Orders',
+    title: 'Store Admin — Superadmin Console',
     description:
-      'Manage products, prices, categories, customer orders, enquiries, website content, and team roles for SSS Masala & Pickles.',
+      'Manage products, prices, customer orders, enquiries, storefront settings, and team roles.',
   });
 
   const navigate = useNavigate();
@@ -252,21 +230,25 @@ export function ShopAdminPage() {
   const { settings, updateSiteSettings, resetSiteSettings } = useSiteSettings();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [mainTab, setMainTab] = useState<MainTab>('overview');
+  const [productsSubTab, setProductsSubTab] = useState<ProductsSubTab>('catalog');
+  const [ordersSubTab, setOrdersSubTab] = useState<OrdersSubTab>('orders');
+  const [settingsSubTab, setSettingsSubTab] = useState<SettingsSubTab>('general');
+
   const [statusMessage, setStatusMessage] = useState<{
     tone: 'success' | 'error' | 'info';
     text: string;
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Orders & DB health desk state
+  // Orders & DB state
   const [adminOrders, setAdminOrders] = useState<OrderRecord[]>([]);
   const [adminEnquiries, setAdminEnquiries] = useState<EnquiryRecord[]>([]);
   const [healthInfo, setHealthInfo] = useState<HealthSummary | null>(null);
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
   const [orderSearch, setOrderSearch] = useState('');
 
-  // Website & Categories Settings drafts
+  // Website & Category drafts
   const [settingsDraft, setSettingsDraft] = useState<SiteSettings>(settings);
   const [editingCatSlug, setEditingCatSlug] = useState<CategorySlug | null>(null);
   const [catDraft, setCatDraft] = useState<Partial<CategoryInfo>>({});
@@ -275,7 +257,7 @@ export function ShopAdminPage() {
     setSettingsDraft(settings);
   }, [settings]);
 
-  // Admin-only Users & Staff management state
+  // Team state
   const [staffUsers, setStaffUsers] = useState<AuthUser[]>([]);
   const [newStaffName, setNewStaffName] = useState('');
   const [newStaffEmail, setNewStaffEmail] = useState('');
@@ -319,13 +301,13 @@ export function ShopAdminPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    if (activeTab === 'overview' || activeTab === 'orders-desk') {
+    if (mainTab === 'overview' || mainTab === 'orders') {
       void loadOrdersDesk();
     }
-    if (activeTab === 'team-roles' && isAdmin) {
+    if (mainTab === 'settings' && settingsSubTab === 'team' && isAdmin) {
       void loadTeamUsers();
     }
-  }, [activeTab, isAdmin, loadOrdersDesk, loadTeamUsers]);
+  }, [mainTab, settingsSubTab, isAdmin, loadOrdersDesk, loadTeamUsers]);
 
   const handleSignOut = async () => {
     await logout();
@@ -449,16 +431,15 @@ export function ShopAdminPage() {
     showToast('Updated account role / status');
   };
 
-  // Bulk Product Spreadsheet State
+  // Manual Add State
   const [draftRows, setDraftRows] = useState<DraftProductRow[]>(() => [
     createEmptyDraftRow('masalas'),
-    createEmptyDraftRow('pickles'),
   ]);
 
-  // CSV Bulk Import State
+  // CSV State
   const [csvText, setCsvText] = useState('');
 
-  // Existing Catalog & Bulk Variants State
+  // Catalog & Bulk Variant State
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogCatFilter, setCatalogCatFilter] = useState<string>('all');
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
@@ -517,7 +498,6 @@ export function ShopAdminPage() {
     });
   }, [adminOrders, orderStatusFilter, orderSearch]);
 
-  // Parsed draft validation
   const validatedDrafts = useMemo(() => {
     const readyInputs: CreateProductInput[] = [];
     const incompleteRowNumbers: number[] = [];
@@ -575,7 +555,7 @@ export function ShopAdminPage() {
     });
   }, [products, catalogSearch, catalogCatFilter]);
 
-  /* ---------------- Manual Add Handlers ---------------- */
+  /* ---------------- Product Draft & CSV Handlers ---------------- */
   const updateDraftField = <K extends keyof DraftProductRow>(
     rowId: string,
     key: K,
@@ -691,7 +671,7 @@ export function ShopAdminPage() {
     ]);
     setStatusMessage({
       tone: 'info',
-      text: 'Loaded 2 sample products with 3 variants each. Edit prices or click Publish to Store.',
+      text: 'Loaded 2 sample products with pack sizes. Edit or click Publish.',
     });
   };
 
@@ -699,14 +679,14 @@ export function ShopAdminPage() {
     if (validatedDrafts.incompleteRowNumbers.length > 0) {
       setStatusMessage({
         tone: 'error',
-        text: `Row(s) ${validatedDrafts.incompleteRowNumbers.join(', ')} need both a product name and at least one variant with a positive price.`,
+        text: `Product ${validatedDrafts.incompleteRowNumbers.join(', ')} needs both a name and at least one pack price.`,
       });
       return;
     }
     if (validatedDrafts.readyInputs.length === 0) {
       setStatusMessage({
         tone: 'error',
-        text: 'Fill at least one product row (name + variant pack price) before publishing.',
+        text: 'Enter a product name and pack price before publishing.',
       });
       return;
     }
@@ -718,7 +698,7 @@ export function ShopAdminPage() {
     if (!result.ok) {
       setStatusMessage({
         tone: 'error',
-        text: result.error ?? 'Failed to add bulk products.',
+        text: result.error ?? 'Failed to add products.',
       });
       return;
     }
@@ -732,9 +712,9 @@ export function ShopAdminPage() {
     });
     showToast(`Added ${result.added.length} product(s) to the store!`);
     setDraftRows([createEmptyDraftRow('spice-powders')]);
+    setProductsSubTab('catalog');
   };
 
-  /* ---------------- CSV Import Handlers ---------------- */
   const handleCsvFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -765,7 +745,7 @@ export function ShopAdminPage() {
     if (validCsvInputs.length === 0) {
       setStatusMessage({
         tone: 'error',
-        text: 'No valid CSV product rows found to import.',
+        text: 'No valid CSV rows found to import.',
       });
       return;
     }
@@ -787,9 +767,9 @@ export function ShopAdminPage() {
     });
     showToast(`Imported ${result.added.length} products from CSV!`);
     setCsvText('');
+    setProductsSubTab('catalog');
   };
 
-  /* ---------------- Catalog & Edit Handlers ---------------- */
   const toggleSelectProduct = (productId: string) => {
     setSelectedProductIds((prev) =>
       prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
@@ -808,14 +788,14 @@ export function ShopAdminPage() {
     if (selectedProductIds.length === 0) {
       setStatusMessage({
         tone: 'error',
-        text: 'Check at least one product below to apply bulk variants.',
+        text: 'Select at least one product to apply pack variants.',
       });
       return;
     }
     if (parsedVariants.length === 0) {
       setStatusMessage({
         tone: 'error',
-        text: 'Add at least one variant with pack label and positive price.',
+        text: 'Add at least one pack label with a positive price.',
       });
       return;
     }
@@ -948,586 +928,702 @@ export function ShopAdminPage() {
   };
 
   return (
-    <div className={`container ${styles.consoleWrap}`}>
-      <Breadcrumbs
-        items={[
-          { label: 'Home', to: '/' },
-          { label: 'Superadmin Console' },
-        ]}
-      />
-
-      <div className={styles.adminShell}>
-        {/* =====================================================
-            LEFT EXECUTIVE SIDEBAR RAIL
-           ===================================================== */}
-        <aside className={styles.sidebar} aria-label="Superadmin navigation">
-          <div className={styles.sidebarBrand}>
-            <span className={styles.sidebarAvatar} aria-hidden="true">
-              <ShieldCheck size={20} />
+    <div className={styles.page}>
+      {/* =====================================================
+          MINIMAL STUDIO HEADER
+         ===================================================== */}
+      <header className={styles.topHeader}>
+        <div className={styles.titleGroup}>
+          <div className={styles.titleRow}>
+            <h1 className={styles.pageTitle}>Store Admin</h1>
+            <span className={styles.liveStatus}>
+              <span
+                className={`${styles.liveDot} ${
+                  dataSource === 'mongodb' ? styles.liveDotConnected : ''
+                }`}
+                aria-hidden="true"
+              />
+              {dataSource === 'mongodb' ? 'Database Connected' : 'Local Sync'}
             </span>
-            <div className={styles.sidebarIdentity}>
-              <span className={styles.sidebarName}>{user?.fullName ?? 'Superadmin'}</span>
-              <span className={styles.sidebarRole}>
-                {user?.role === 'admin' ? 'Superadmin • Full Control' : 'Store Staff'}
-              </span>
-            </div>
           </div>
+          <p className={styles.subtitle}>
+            Signed in as {user?.fullName ?? 'Superadmin'} • Manage catalog, orders, and storefront
+          </p>
+        </div>
 
-          <div className={styles.navList} role="tablist" aria-label="Superadmin sections">
+        <div className={styles.headerActions}>
+          {customProductCount > 0 && (
             <button
               type="button"
-              role="tab"
-              aria-selected={activeTab === 'overview'}
-              className={`${styles.navTabBtn} ${activeTab === 'overview' ? styles.navTabBtnActive : ''}`}
-              onClick={() => setActiveTab('overview')}
+              className={styles.ghostBtn}
+              onClick={() => {
+                resetCustomCatalogue();
+                setStatusMessage({
+                  tone: 'info',
+                  text: 'Reset browser-local product & category additions back to baseline.',
+                });
+              }}
             >
-              <span className={styles.navTabLeft}>
-                <LayoutDashboard size={16} aria-hidden="true" />
-                Overview
-              </span>
+              <RotateCcw size={14} aria-hidden="true" />
+              Reset Local Edits
             </button>
+          )}
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'manage-variants'}
-              className={`${styles.navTabBtn} ${
-                activeTab === 'manage-variants' ? styles.navTabBtnActive : ''
-              }`}
-              onClick={() => setActiveTab('manage-variants')}
-            >
-              <span className={styles.navTabLeft}>
-                <Layers size={16} aria-hidden="true" />
-                Edit Products &amp; Prices
-              </span>
-              <span className={styles.navCountBadge}>{products.length}</span>
-            </button>
+          <Link to="/" className={styles.ghostBtn}>
+            <ExternalLink size={14} aria-hidden="true" />
+            View Live Storefront
+          </Link>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'bulk-sheet'}
-              className={`${styles.navTabBtn} ${
-                activeTab === 'bulk-sheet' ? styles.navTabBtnActive : ''
-              }`}
-              onClick={() => setActiveTab('bulk-sheet')}
-            >
-              <span className={styles.navTabLeft}>
-                <Plus size={16} aria-hidden="true" />
-                Bulk Add Products
-              </span>
-              <span className={styles.navCountBadge}>{draftRows.length}</span>
-            </button>
+          <Button
+            size="sm"
+            onClick={() => {
+              setMainTab('products');
+              setProductsSubTab('add');
+            }}
+          >
+            <Plus size={15} aria-hidden="true" /> Add Product
+          </Button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'csv-import'}
-              className={`${styles.navTabBtn} ${
-                activeTab === 'csv-import' ? styles.navTabBtnActive : ''
-              }`}
-              onClick={() => setActiveTab('csv-import')}
-            >
-              <span className={styles.navTabLeft}>
-                <FileSpreadsheet size={16} aria-hidden="true" />
-                CSV Bulk Import
-              </span>
-            </button>
+          <button type="button" className={styles.signOutBtn} onClick={handleSignOut}>
+            <LogOut size={14} aria-hidden="true" />
+            Sign Out
+          </button>
+        </div>
+      </header>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'orders-desk'}
-              className={`${styles.navTabBtn} ${
-                activeTab === 'orders-desk' ? styles.navTabBtnActive : ''
-              }`}
-              onClick={() => setActiveTab('orders-desk')}
-            >
-              <span className={styles.navTabLeft}>
-                <PackageCheck size={16} aria-hidden="true" />
-                Customer Orders &amp; DB
+      {/* =====================================================
+          4 CALM PRIMARY NAVIGATION TABS
+         ===================================================== */}
+      <nav className={styles.tabsNav} role="tablist" aria-label="Admin sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mainTab === 'overview'}
+          className={`${styles.tabItem} ${mainTab === 'overview' ? styles.tabItemActive : ''}`}
+          onClick={() => setMainTab('overview')}
+        >
+          Overview
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mainTab === 'products'}
+          className={`${styles.tabItem} ${mainTab === 'products' ? styles.tabItemActive : ''}`}
+          onClick={() => setMainTab('products')}
+        >
+          Products
+          <span className={styles.tabBadge}>{products.length}</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mainTab === 'orders'}
+          className={`${styles.tabItem} ${mainTab === 'orders' ? styles.tabItemActive : ''}`}
+          onClick={() => setMainTab('orders')}
+        >
+          Orders
+          {adminOrders.length > 0 && (
+            <span className={styles.tabBadge}>{adminOrders.length}</span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mainTab === 'settings'}
+          className={`${styles.tabItem} ${mainTab === 'settings' ? styles.tabItemActive : ''}`}
+          onClick={() => setMainTab('settings')}
+        >
+          Website &amp; Team
+        </button>
+      </nav>
+
+      {statusMessage && (
+        <InlineMessage
+          tone={statusMessage.tone}
+          title={
+            statusMessage.tone === 'error'
+              ? 'Please check inputs'
+              : statusMessage.tone === 'success'
+                ? 'Saved'
+                : 'Notice'
+          }
+        >
+          {statusMessage.text}
+        </InlineMessage>
+      )}
+
+      {/* =====================================================
+          TAB 1: OVERVIEW
+         ===================================================== */}
+      {mainTab === 'overview' && (
+        <>
+          <section className={styles.metricsGrid} aria-label="Store metrics">
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Products</span>
+              <div className={styles.metricValue}>{products.length}</div>
+              <span className={styles.metricHint}>
+                {totalVariantsCount} pack sizes • {categories.length} categories
               </span>
-              {adminOrders.length > 0 && (
-                <span className={styles.navCountBadge}>{adminOrders.length}</span>
+            </article>
+
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Order Value</span>
+              <div className={`${styles.metricValue} tabular-nums`}>
+                {formatINR(orderMetrics.totalRevenue)}
+              </div>
+              <span className={styles.metricHint}>{adminOrders.length} total orders</span>
+            </article>
+
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Pending Orders</span>
+              <div className={styles.metricValue}>{orderMetrics.activeOrders}</div>
+              <span className={styles.metricHint}>Awaiting dispatch or confirmation</span>
+            </article>
+
+            <article className={styles.metricCard}>
+              <span className={styles.metricLabel}>Customer Enquiries</span>
+              <div className={styles.metricValue}>{adminEnquiries.length}</div>
+              <span className={styles.metricHint}>
+                Free shipping at {formatINR(settings.freeShippingThreshold)}+
+              </span>
+            </article>
+          </section>
+
+          <div className={styles.splitGrid}>
+            <section className={styles.card} aria-label="Recent orders">
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2 className={styles.cardTitle}>Recent Orders</h2>
+                  <p className={styles.cardSubtitle}>Latest Cash on Delivery &amp; Enquiry orders</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => setMainTab('orders')}
+                >
+                  View All <ArrowRight size={13} aria-hidden="true" />
+                </button>
+              </div>
+
+              {adminOrders.length === 0 ? (
+                <p className={styles.mutedText}>
+                  No customer orders yet. Orders placed via Checkout appear here automatically.
+                </p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {adminOrders.slice(0, 5).map((order) => (
+                        <tr key={order.referenceId}>
+                          <td>
+                            <strong className="tabular-nums">{order.referenceId}</strong>
+                            <div className={styles.mutedText}>
+                              {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'}
+                            </div>
+                          </td>
+                          <td>
+                            <div>{order.customer.fullName}</div>
+                            <div className={styles.mutedText}>{order.customer.city}</div>
+                          </td>
+                          <td className="tabular-nums">
+                            <strong>{formatINR(order.totalEstimate)}</strong>
+                          </td>
+                          <td>
+                            <select
+                              aria-label={`Quick status for ${order.referenceId}`}
+                              className={`${styles.select} ${styles.tableSelect}`}
+                              value={order.status ?? 'received'}
+                              onChange={(e) =>
+                                handleOrderStatusChange(
+                                  order.referenceId,
+                                  e.target.value as OrderStatus,
+                                )
+                              }
+                            >
+                              <option value="received">Received</option>
+                              <option value="confirmed">Confirmed</option>
+                              <option value="packed">Packed</option>
+                              <option value="dispatched">Dispatched</option>
+                              <option value="delivered">Delivered</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
-            </button>
+            </section>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'website-settings'}
-              className={`${styles.navTabBtn} ${
-                activeTab === 'website-settings' ? styles.navTabBtnActive : ''
-              }`}
-              onClick={() => setActiveTab('website-settings')}
-            >
-              <span className={styles.navTabLeft}>
-                <Globe size={16} aria-hidden="true" />
-                Website &amp; Categories
-              </span>
-            </button>
+            <section className={styles.card} aria-label="Quick actions">
+              <div>
+                <h2 className={styles.cardTitle}>Manage Store</h2>
+                <p className={styles.cardSubtitle}>Jump straight to a section</p>
+              </div>
 
-            {isAdmin && (
+              <div className={styles.quickLinksList}>
+                <button
+                  type="button"
+                  className={styles.quickLinkBtn}
+                  onClick={() => {
+                    setMainTab('products');
+                    setProductsSubTab('catalog');
+                  }}
+                >
+                  <div className={styles.quickLinkLeft}>
+                    <div>
+                      <span className={styles.quickLinkTitle}>Edit Products &amp; Prices</span>
+                      <span className={styles.quickLinkDesc}>
+                        Rename products, update ₹ prices, MRP &amp; photos
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.quickLinkBtn}
+                  onClick={() => {
+                    setMainTab('products');
+                    setProductsSubTab('add');
+                  }}
+                >
+                  <div className={styles.quickLinkLeft}>
+                    <div>
+                      <span className={styles.quickLinkTitle}>Add New Products</span>
+                      <span className={styles.quickLinkDesc}>
+                        Publish single products, bulk rows, or CSV sheets
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.quickLinkBtn}
+                  onClick={() => {
+                    setMainTab('settings');
+                    setSettingsSubTab('general');
+                  }}
+                >
+                  <div className={styles.quickLinkLeft}>
+                    <div>
+                      <span className={styles.quickLinkTitle}>Storefront &amp; Banners</span>
+                      <span className={styles.quickLinkDesc}>
+                        Edit hero slides, categories, shipping &amp; phone
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className={styles.quickLinkBtn}
+                    onClick={() => {
+                      setMainTab('settings');
+                      setSettingsSubTab('team');
+                    }}
+                  >
+                    <div className={styles.quickLinkLeft}>
+                      <div>
+                        <span className={styles.quickLinkTitle}>Team &amp; Admins</span>
+                        <span className={styles.quickLinkDesc}>
+                          Create staff or co-admin logins and roles
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </section>
+          </div>
+        </>
+      )}
+
+      {/* =====================================================
+          TAB 2: PRODUCTS (CATALOG / ADD / CSV)
+         ===================================================== */}
+      {mainTab === 'products' && (
+        <section className={styles.card} aria-label="Products management">
+          <div className={styles.toolbar}>
+            <div className={styles.subNav} role="tablist" aria-label="Product tools">
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'team-roles'}
-                className={`${styles.navTabBtn} ${
-                  activeTab === 'team-roles' ? styles.navTabBtnActive : ''
+                aria-selected={productsSubTab === 'catalog'}
+                className={`${styles.subNavBtn} ${
+                  productsSubTab === 'catalog' ? styles.subNavBtnActive : ''
                 }`}
-                onClick={() => setActiveTab('team-roles')}
+                onClick={() => setProductsSubTab('catalog')}
               >
-                <span className={styles.navTabLeft}>
-                  <Users size={16} aria-hidden="true" />
-                  Team &amp; Roles
-                </span>
+                Catalog ({products.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={productsSubTab === 'add'}
+                className={`${styles.subNavBtn} ${
+                  productsSubTab === 'add' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setProductsSubTab('add')}
+              >
+                Add Products
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={productsSubTab === 'csv'}
+                className={`${styles.subNavBtn} ${
+                  productsSubTab === 'csv' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setProductsSubTab('csv')}
+              >
+                CSV Import
+              </button>
+            </div>
+
+            {productsSubTab === 'catalog' && (
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={() => setShowBulkVariantTool((prev) => !prev)}
+              >
+                <Layers size={14} aria-hidden="true" />
+                {showBulkVariantTool ? 'Close Bulk Tool' : 'Bulk Pack / Price Tool'}
               </button>
             )}
           </div>
 
-          <div className={styles.sidebarFooter}>
-            <Link to="/" className={styles.sidebarFooterLink}>
-              <ExternalLink size={15} aria-hidden="true" />
-              View Live Storefront
-            </Link>
-            <button type="button" className={styles.sidebarSignOutBtn} onClick={handleSignOut}>
-              <LogOut size={15} aria-hidden="true" />
-              Sign Out
-            </button>
-          </div>
-        </aside>
+          {/* ---------- CATALOG LIST ---------- */}
+          {productsSubTab === 'catalog' && (
+            <>
+              {showBulkVariantTool && (
+                <div className={styles.bulkPanel}>
+                  <div className={styles.sectionHeadingRow}>
+                    <span className={styles.sectionHeading}>
+                      Bulk Apply Pack Sizes &amp; Prices ({selectedProductIds.length} selected)
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      onClick={() =>
+                        setBulkVariantRows((prev) => [...prev, createEmptyVariant('2 kg', '', '')])
+                      }
+                    >
+                      <Plus size={13} aria-hidden="true" /> Add Pack Row
+                    </button>
+                  </div>
 
-        {/* =====================================================
-            MAIN WORKSPACE COLUMN
-           ===================================================== */}
-        <div className={styles.workspaceMain}>
-          <header className={styles.topBarCard}>
-            <div>
-              <h1 className={styles.topBarTitle}>
-                Superadmin Store Console — Products, Prices &amp; Orders
-              </h1>
-              <p className={styles.topBarSubtitle}>
-                Manage every part of {settings.brandName}: products, pack prices, customer orders,
-                enquiries, categories, banners, shipping rules, and team access.
-              </p>
-            </div>
+                  <VariantRowsEditor
+                    rows={bulkVariantRows}
+                    contextLabel="Bulk Variant"
+                    onChange={(variantId, field, value) =>
+                      setBulkVariantRows((prev) =>
+                        prev.map((item) =>
+                          item.id === variantId ? { ...item, [field]: value } : item,
+                        ),
+                      )
+                    }
+                    onRemove={(variantId) =>
+                      setBulkVariantRows((prev) => prev.filter((item) => item.id !== variantId))
+                    }
+                  />
 
-            <div className={styles.topBarActions}>
-              <span
-                className={`${styles.syncBadge} ${
-                  dataSource === 'mongodb' ? styles.syncBadgeDb : ''
-                }`}
-              >
-                <Database size={14} aria-hidden="true" />
-                {dataSource === 'mongodb' ? 'MongoDB Atlas Live' : 'Local + API Sync'}
-              </span>
+                  <div className={styles.footerBar}>
+                    <div className={styles.toolbarGroup}>
+                      <label className={styles.fieldLabel} htmlFor="bulk-variant-mode">
+                        Mode:
+                      </label>
+                      <select
+                        id="bulk-variant-mode"
+                        className={styles.select}
+                        style={{ width: 'auto' }}
+                        value={bulkVariantMode}
+                        onChange={(e) => setBulkVariantMode(e.target.value as 'append' | 'replace')}
+                      >
+                        <option value="append">Append / Update matching packs</option>
+                        <option value="replace">Replace all packs</option>
+                      </select>
+                    </div>
 
-              {customProductCount > 0 && (
-                <button
-                  type="button"
-                  className={styles.miniIconBtn}
-                  onClick={() => {
-                    resetCustomCatalogue();
-                    setStatusMessage({
-                      tone: 'info',
-                      text: 'Cleared browser-local product & category edits back to baseline.',
-                    });
-                  }}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  Reset Local Edits
-                </button>
+                    <Button
+                      size="sm"
+                      onClick={handleApplyBulkVariants}
+                      disabled={isSaving || selectedProductIds.length === 0}
+                    >
+                      <CheckSquare size={14} aria-hidden="true" />
+                      Apply Variants to {selectedProductIds.length} Selected
+                    </Button>
+                  </div>
+                </div>
               )}
 
-              <Button
-                size="sm"
-                onClick={() => setActiveTab('bulk-sheet')}
-              >
-                <Plus size={15} aria-hidden="true" /> Add Product
-              </Button>
-              <Button to="/" variant="secondary" size="sm">
-                View Live Storefront
-              </Button>
-            </div>
-          </header>
+              <div className={styles.filterBar}>
+                <div className={styles.searchWrap}>
+                  <Search size={15} className={styles.searchIcon} aria-hidden="true" />
+                  <input
+                    className={`${styles.input} ${styles.searchInput}`}
+                    placeholder="Search products by name or SKU..."
+                    aria-label="Filter catalog products"
+                    value={catalogSearch}
+                    onChange={(e) => setCatalogSearch(e.target.value)}
+                  />
+                </div>
 
-          {statusMessage && (
-            <InlineMessage
-              tone={statusMessage.tone}
-              title={
-                statusMessage.tone === 'error'
-                  ? 'Please check inputs'
-                  : statusMessage.tone === 'success'
-                    ? 'Changes published'
-                    : 'Notice'
-              }
-            >
-              {statusMessage.text}
-            </InlineMessage>
-          )}
+                <select
+                  className={styles.select}
+                  aria-label="Filter by category"
+                  value={catalogCatFilter}
+                  onChange={(e) => setCatalogCatFilter(e.target.value)}
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map((cat) => (
+                    <option key={cat.slug} value={cat.slug}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
 
-          {/* =====================================================
-              TAB 0: EXECUTIVE OVERVIEW
-             ===================================================== */}
-          {activeTab === 'overview' && (
-            <>
-              <section className={styles.kpiGrid} aria-label="Store performance metrics">
-                <article className={styles.kpiCard}>
-                  <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Live Catalog</span>
-                    <span className={styles.kpiIconBox} aria-hidden="true">
-                      <Package size={17} />
-                    </span>
-                  </div>
-                  <div className={styles.kpiValue}>{products.length} Products</div>
-                  <p className={styles.kpiFoot}>
-                    {totalVariantsCount} pack variants across {categories.length} categories
-                  </p>
-                </article>
+                {showBulkVariantTool ? (
+                  <button
+                    type="button"
+                    className={styles.iconBtn}
+                    onClick={handleSelectAllFiltered}
+                  >
+                    {filteredCatalog.length > 0 &&
+                    filteredCatalog.every((p) => selectedProductIds.includes(p.id))
+                      ? 'Unselect All'
+                      : `Select All (${filteredCatalog.length})`}
+                  </button>
+                ) : (
+                  <span className={styles.mutedText}>{filteredCatalog.length} products</span>
+                )}
+              </div>
 
-                <article className={styles.kpiCard}>
-                  <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Order Value</span>
-                    <span className={styles.kpiIconBox} aria-hidden="true">
-                      <IndianRupee size={17} />
-                    </span>
-                  </div>
-                  <div className={`${styles.kpiValue} tabular-nums`}>
-                    {formatINR(orderMetrics.totalRevenue)}
-                  </div>
-                  <p className={styles.kpiFoot}>{adminOrders.length} total recorded order(s)</p>
-                </article>
+              <div className={styles.productList}>
+                {filteredCatalog.map((product) => {
+                  const checked = selectedProductIds.includes(product.id);
+                  const productVariants = product.variants ?? [
+                    { label: product.packSize, price: product.price, mrp: product.mrp },
+                  ];
 
-                <article className={styles.kpiCard}>
-                  <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Active Orders</span>
-                    <span className={styles.kpiIconBox} aria-hidden="true">
-                      <PackageCheck size={17} />
-                    </span>
-                  </div>
-                  <div className={styles.kpiValue}>{orderMetrics.activeOrders} Pending</div>
-                  <p className={styles.kpiFoot}>Awaiting confirmation, packing, or dispatch</p>
-                </article>
+                  return (
+                    <div key={product.id} className={styles.productItem}>
+                      {showBulkVariantTool ? (
+                        <label className={styles.productLeft}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleSelectProduct(product.id)}
+                            aria-label={`Select ${product.name}`}
+                          />
+                          <img src={product.image} alt="" className={styles.thumb} />
+                          <div className={styles.productMeta}>
+                            <div className={styles.productTitleLine}>
+                              <span className={styles.productName}>{product.name}</span>
+                              <span className={styles.mutedText}>• {product.category}</span>
+                              {product.featured && <span className={styles.pillGold}>Featured</span>}
+                              {product.bestSeller && (
+                                <span className={styles.pillGreen}>Best Seller</span>
+                              )}
+                            </div>
+                            <div className={styles.priceLine}>
+                              {productVariants.map((v, i) => (
+                                <span key={v.label}>
+                                  {v.label} {formatINR(v.price)}
+                                  {i < productVariants.length - 1 ? ' · ' : ''}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </label>
+                      ) : (
+                        <div className={styles.productLeft}>
+                          <img src={product.image} alt="" className={styles.thumb} />
+                          <div className={styles.productMeta}>
+                            <div className={styles.productTitleLine}>
+                              <span className={styles.productName}>{product.name}</span>
+                              <span className={styles.mutedText}>• {product.category}</span>
+                              {product.featured && <span className={styles.pillGold}>Featured</span>}
+                              {product.bestSeller && (
+                                <span className={styles.pillGreen}>Best Seller</span>
+                              )}
+                              {product.stockStatus === 'sample_limited' && (
+                                <span className={styles.pillRed}>Limited</span>
+                              )}
+                            </div>
+                            <div className={styles.priceLine}>
+                              {productVariants.map((v, i) => (
+                                <span key={v.label}>
+                                  {v.label} <strong>{formatINR(v.price)}</strong>
+                                  {i < productVariants.length - 1 ? ' · ' : ''}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
-                <article className={styles.kpiCard}>
-                  <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Enquiries</span>
-                    <span className={styles.kpiIconBox} aria-hidden="true">
-                      <MessageSquare size={17} />
-                    </span>
-                  </div>
-                  <div className={styles.kpiValue}>{adminEnquiries.length} Messages</div>
-                  <p className={styles.kpiFoot}>
-                    Free shipping threshold: {formatINR(settings.freeShippingThreshold)}
-                  </p>
-                </article>
-              </section>
-
-              <div className={styles.overviewGrid}>
-                <section className={styles.panelCard} aria-label="Recent customer orders">
-                  <div className={styles.panelToolbar}>
-                    <div>
-                      <h2 className={styles.panelTitle}>Recent Customer Orders</h2>
-                      <p className={styles.mutedMeta}>
-                        Update order fulfillment live or inspect full customer details.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.miniIconBtn}
-                      onClick={() => setActiveTab('orders-desk')}
-                    >
-                      Open Orders Desk
-                    </button>
-                  </div>
-
-                  {adminOrders.length === 0 ? (
-                    <p className={styles.mutedMeta}>
-                      No customer orders yet. Orders placed via Checkout appear here automatically.
-                    </p>
-                  ) : (
-                    <div className={styles.tableWrap}>
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <th>Order</th>
-                            <th>Customer</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {adminOrders.slice(0, 5).map((order) => (
-                            <tr key={order.referenceId}>
-                              <td>
-                                <strong className="tabular-nums">{order.referenceId}</strong>
-                                <div className={styles.mutedMeta}>
-                                  {order.items.length} item(s) •{' '}
-                                  {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'}
-                                </div>
-                              </td>
-                              <td>
-                                <div>{order.customer.fullName}</div>
-                                <div className={styles.mutedMeta}>{order.customer.city}</div>
-                              </td>
-                              <td className="tabular-nums">
-                                <strong>{formatINR(order.totalEstimate)}</strong>
-                              </td>
-                              <td>
-                                <select
-                                  aria-label={`Quick status for ${order.referenceId}`}
-                                  className={`${styles.select} ${styles.tableSelect}`}
-                                  value={order.status ?? 'received'}
-                                  onChange={(e) =>
-                                    handleOrderStatusChange(
-                                      order.referenceId,
-                                      e.target.value as OrderStatus,
-                                    )
-                                  }
-                                >
-                                  <option value="received">Received</option>
-                                  <option value="confirmed">Confirmed</option>
-                                  <option value="packed">Packed</option>
-                                  <option value="dispatched">Dispatched</option>
-                                  <option value="delivered">Delivered</option>
-                                  <option value="cancelled">Cancelled</option>
-                                </select>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
-
-                <section className={styles.panelCard} aria-label="Quick superadmin controls">
-                  <div>
-                    <h2 className={styles.panelTitle}>Quick Store Controls</h2>
-                    <p className={styles.mutedMeta}>
-                      Jump straight to any section of your website management suite.
-                    </p>
-                  </div>
-
-                  <div className={styles.quickActionGrid}>
-                    <button
-                      type="button"
-                      className={styles.quickActionCard}
-                      onClick={() => setActiveTab('manage-variants')}
-                    >
-                      <span className={styles.quickActionIcon} aria-hidden="true">
-                        <Layers size={16} />
-                      </span>
-                      <span>
-                        <span className={styles.quickActionTitle}>Edit Products &amp; Prices</span>
-                        <span className={styles.quickActionDesc}>
-                          Update names, ₹ prices, MRP, photos &amp; packs
-                        </span>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.quickActionCard}
-                      onClick={() => setActiveTab('bulk-sheet')}
-                    >
-                      <span className={styles.quickActionIcon} aria-hidden="true">
-                        <Plus size={16} />
-                      </span>
-                      <span>
-                        <span className={styles.quickActionTitle}>Add New Products</span>
-                        <span className={styles.quickActionDesc}>
-                          Launch single or multiple spices &amp; pickles
-                        </span>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.quickActionCard}
-                      onClick={() => setActiveTab('website-settings')}
-                    >
-                      <span className={styles.quickActionIcon} aria-hidden="true">
-                        <Globe size={16} />
-                      </span>
-                      <span>
-                        <span className={styles.quickActionTitle}>Website &amp; Banners</span>
-                        <span className={styles.quickActionDesc}>
-                          Edit hero banners, categories, shipping &amp; phone
-                        </span>
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.quickActionCard}
-                      onClick={() => setActiveTab('csv-import')}
-                    >
-                      <span className={styles.quickActionIcon} aria-hidden="true">
-                        <FileSpreadsheet size={16} />
-                      </span>
-                      <span>
-                        <span className={styles.quickActionTitle}>CSV Bulk Import</span>
-                        <span className={styles.quickActionDesc}>
-                          Upload spreadsheet product catalogs at once
-                        </span>
-                      </span>
-                    </button>
-                  </div>
-
-                  {healthInfo && (
-                    <div className={styles.subSectionCard}>
-                      <div className={styles.panelToolbar}>
-                        <strong style={{ fontSize: 'var(--text-sm)' }}>Live System Health</strong>
-                        <span
-                          className={
-                            healthInfo.database === 'connected' ? styles.pillOk : styles.pillWarn
-                          }
+                      <div className={styles.toolbarGroup}>
+                        <button
+                          type="button"
+                          className={styles.iconBtn}
+                          aria-label={`Edit ${product.name}`}
+                          onClick={() => startInlineProductEdit(product)}
                         >
-                          {healthInfo.database === 'connected'
-                            ? `Connected (${healthInfo.latencyMs ?? 0} ms)`
-                            : 'Offline / Local'}
-                        </span>
+                          <Edit3 size={13} aria-hidden="true" />
+                          Edit
+                        </button>
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className={styles.dangerBtn}
+                            onClick={() => handleDeleteProduct(product)}
+                            aria-label={`Delete ${product.name}`}
+                          >
+                            <Trash2 size={13} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </div>
-                  )}
-                </section>
+                  );
+                })}
               </div>
             </>
           )}
 
-          {/* =====================================================
-              TAB 1: BULK ADD PRODUCTS
-             ===================================================== */}
-          {activeTab === 'bulk-sheet' && (
-            <section className={styles.panelCard} aria-label="Bulk add product rows">
-              <div className={styles.panelToolbar}>
+          {/* ---------- ADD PRODUCTS ---------- */}
+          {productsSubTab === 'add' && (
+            <>
+              <div className={styles.toolbar}>
                 <div>
-                  <h2 className={styles.panelTitle}>Add New Products &amp; Pack Variants</h2>
-                  <p className={styles.mutedMeta}>
-                    Create one or multiple spice powders, masalas, batters, or pickles with pack
-                    sizes and pricing.
+                  <h2 className={styles.cardTitle}>Add New Products</h2>
+                  <p className={styles.cardSubtitle}>
+                    Fill details below or load sample products to preview multi-pack pricing.
                   </p>
                 </div>
-                <div className={styles.toolbarActions}>
+                <div className={styles.toolbarGroup}>
                   <button
                     type="button"
-                    className={styles.miniIconBtn}
+                    className={styles.iconBtn}
                     onClick={handleLoadSampleRows}
                   >
                     Load 2 Sample Products
                   </button>
                   <button
                     type="button"
-                    className={styles.miniIconBtn}
+                    className={styles.iconBtn}
                     onClick={() => setDraftRows((prev) => [...prev, createEmptyDraftRow()])}
                   >
-                    <Plus size={14} aria-hidden="true" /> Add Row
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.miniIconBtn}
-                    onClick={() =>
-                      setDraftRows((prev) => [
-                        ...prev,
-                        createEmptyDraftRow('spice-powders'),
-                        createEmptyDraftRow('masalas'),
-                        createEmptyDraftRow('batters-pastes'),
-                        createEmptyDraftRow('pickles'),
-                        createEmptyDraftRow('spice-powders'),
-                      ])
-                    }
-                  >
-                    <Plus size={14} aria-hidden="true" /> Add 5 Rows
+                    <Plus size={14} aria-hidden="true" /> Add Another
                   </button>
                 </div>
               </div>
 
-              <div className={styles.draftList}>
-                {draftRows.map((row, idx) => (
-                  <div key={row.rowId} className={styles.draftCard}>
-                    <div className={styles.draftTop}>
-                      <span className={styles.draftBadge}>Product Row #{idx + 1}</span>
-                      <div className={styles.toolbarActions}>
+              {draftRows.map((row, idx) => (
+                <div key={row.rowId} className={styles.sectionBlock}>
+                  <div className={styles.sectionHeadingRow}>
+                    <span className={styles.sectionHeading}>
+                      {draftRows.length > 1 ? `New Product #${idx + 1}` : 'Product Details'}
+                    </span>
+                    <div className={styles.toolbarGroup}>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() =>
+                          setDraftRows((prev) => [
+                            ...prev,
+                            {
+                              ...row,
+                              rowId: createUid('row'),
+                              name: row.name ? `${row.name} (Copy)` : '',
+                              variants: row.variants.map((v) => ({ ...v, id: createUid('var') })),
+                            },
+                          ])
+                        }
+                      >
+                        <Copy size={13} aria-hidden="true" /> Duplicate
+                      </button>
+                      {draftRows.length > 1 && (
                         <button
                           type="button"
-                          className={styles.miniIconBtn}
+                          className={styles.dangerBtn}
                           onClick={() =>
-                            setDraftRows((prev) => [
-                              ...prev,
-                              {
-                                ...row,
-                                rowId: createUid('row'),
-                                name: row.name ? `${row.name} (Copy)` : '',
-                                variants: row.variants.map((v) => ({ ...v, id: createUid('var') })),
-                              },
-                            ])
+                            setDraftRows((prev) => prev.filter((r) => r.rowId !== row.rowId))
                           }
                         >
-                          <Copy size={13} aria-hidden="true" /> Duplicate
+                          <Trash2 size={13} aria-hidden="true" /> Remove
                         </button>
-                        {draftRows.length > 1 && (
-                          <button
-                            type="button"
-                            className={styles.dangerIconBtn}
-                            onClick={() =>
-                              setDraftRows((prev) => prev.filter((r) => r.rowId !== row.rowId))
-                            }
-                          >
-                            <Trash2 size={13} aria-hidden="true" /> Remove Row
-                          </button>
-                        )}
-                      </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={styles.twoCol}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`name-${row.rowId}`}>
+                        Product Name *
+                      </label>
+                      <input
+                        id={`name-${row.rowId}`}
+                        className={styles.input}
+                        placeholder="e.g. Garam Masala Powder"
+                        value={row.name}
+                        onChange={(e) => updateDraftField(row.rowId, 'name', e.target.value)}
+                      />
                     </div>
 
-                    <div className={styles.twoColGrid}>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor={`name-${row.rowId}`}>
-                          Product Name *
-                        </label>
-                        <input
-                          id={`name-${row.rowId}`}
-                          className={styles.input}
-                          placeholder="e.g. Garam Masala Powder"
-                          value={row.name}
-                          onChange={(e) => updateDraftField(row.rowId, 'name', e.target.value)}
-                        />
-                      </div>
-
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor={`cat-${row.rowId}`}>
-                          Category *
-                        </label>
-                        <select
-                          id={`cat-${row.rowId}`}
-                          className={styles.select}
-                          value={row.categorySlug}
-                          onChange={(e) =>
-                            updateDraftField(
-                              row.rowId,
-                              'categorySlug',
-                              e.target.value as CategorySlug,
-                            )
-                          }
-                        >
-                          {categories.map((cat) => (
-                            <option key={cat.slug} value={cat.slug}>
-                              {cat.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`cat-${row.rowId}`}>
+                        Category *
+                      </label>
+                      <select
+                        id={`cat-${row.rowId}`}
+                        className={styles.select}
+                        value={row.categorySlug}
+                        onChange={(e) =>
+                          updateDraftField(
+                            row.rowId,
+                            'categorySlug',
+                            e.target.value as CategorySlug,
+                          )
+                        }
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.slug} value={cat.slug}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  </div>
 
+                  <div className={styles.twoCol}>
                     <div className={styles.fieldGroup}>
                       <label className={styles.fieldLabel} htmlFor={`img-${row.rowId}`}>
                         Product Image
                       </label>
-                      <div className={styles.imagePickerRow}>
+                      <div className={styles.imageRow}>
                         <img
                           src={row.image || CATEGORY_DEFAULT_IMAGE[row.categorySlug]}
                           alt=""
-                          className={styles.previewThumb}
+                          className={styles.thumb}
                         />
                         <select
                           id={`img-${row.rowId}`}
@@ -1564,134 +1660,123 @@ export function ShopAdminPage() {
                       )}
                     </div>
 
-                    <div className={styles.twoColGrid}>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor={`desc-${row.rowId}`}>
-                          Description
-                        </label>
-                        <input
-                          id={`desc-${row.rowId}`}
-                          className={styles.input}
-                          placeholder="Aroma, taste, and best pairing notes..."
-                          value={row.description}
-                          onChange={(e) => updateDraftField(row.rowId, 'description', e.target.value)}
-                        />
-                      </div>
-
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor={`ing-${row.rowId}`}>
-                          Ingredients (comma-separated)
-                        </label>
-                        <input
-                          id={`ing-${row.rowId}`}
-                          className={styles.input}
-                          placeholder="e.g. Coriander, Cumin, Red Chillies"
-                          value={row.ingredientsText}
-                          onChange={(e) =>
-                            updateDraftField(row.rowId, 'ingredientsText', e.target.value)
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className={styles.variantsBox}>
-                      <div className={styles.variantsHeader}>
-                        <span className={styles.fieldLabel}>
-                          Pack Variants (Price ₹ &amp; Optional MRP) *
-                        </span>
-                        <div className={styles.toolbarActions}>
-                          <button
-                            type="button"
-                            className={styles.miniIconBtn}
-                            onClick={() =>
-                              applyPackPresetToDraftRow(row.rowId, ['250 g', '500 g', '1 kg'])
-                            }
-                          >
-                            Preset: 250g / 500g / 1kg
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.miniIconBtn}
-                            onClick={() =>
-                              applyPackPresetToDraftRow(row.rowId, [
-                                '250 g Glass Jar',
-                                '500 g Glass Jar',
-                              ])
-                            }
-                          >
-                            Preset: Pickle Jars
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.miniIconBtn}
-                            onClick={() => addVariantToDraftRow(row.rowId)}
-                          >
-                            <Plus size={13} aria-hidden="true" /> Add Variant
-                          </button>
-                        </div>
-                      </div>
-
-                      <VariantRowsEditor
-                        rows={row.variants}
-                        contextLabel={`Row ${idx + 1}`}
-                        onChange={(variantId, field, value) =>
-                          updateDraftVariant(row.rowId, variantId, field, value)
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`ing-${row.rowId}`}>
+                        Ingredients (comma-separated)
+                      </label>
+                      <input
+                        id={`ing-${row.rowId}`}
+                        className={styles.input}
+                        placeholder="e.g. Coriander, Cumin, Red Chillies"
+                        value={row.ingredientsText}
+                        onChange={(e) =>
+                          updateDraftField(row.rowId, 'ingredientsText', e.target.value)
                         }
-                        onRemove={(variantId) => removeVariantFromDraftRow(row.rowId, variantId)}
                       />
                     </div>
                   </div>
-                ))}
-              </div>
 
-              <div className={styles.publishBar}>
-                <span className={styles.mutedMeta}>
-                  {validatedDrafts.readyInputs.length} valid product row(s) ready to publish
-                  {validatedDrafts.incompleteRowNumbers.length > 0
-                    ? ` • Check row(s): ${validatedDrafts.incompleteRowNumbers.join(', ')}`
-                    : ''}
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor={`desc-${row.rowId}`}>
+                      Description
+                    </label>
+                    <input
+                      id={`desc-${row.rowId}`}
+                      className={styles.input}
+                      placeholder="Aroma, taste, and best pairing notes..."
+                      value={row.description}
+                      onChange={(e) => updateDraftField(row.rowId, 'description', e.target.value)}
+                    />
+                  </div>
+
+                  <div className={styles.sectionHeadingRow}>
+                    <span className={styles.fieldLabel}>Pack Sizes &amp; Prices *</span>
+                    <div className={styles.toolbarGroup}>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() =>
+                          applyPackPresetToDraftRow(row.rowId, ['250 g', '500 g', '1 kg'])
+                        }
+                      >
+                        250g / 500g / 1kg
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() =>
+                          applyPackPresetToDraftRow(row.rowId, [
+                            '250 g Glass Jar',
+                            '500 g Glass Jar',
+                          ])
+                        }
+                      >
+                        Pickle Jars
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => addVariantToDraftRow(row.rowId)}
+                      >
+                        <Plus size={13} aria-hidden="true" /> Add Pack
+                      </button>
+                    </div>
+                  </div>
+
+                  <VariantRowsEditor
+                    rows={row.variants}
+                    contextLabel={`Row ${idx + 1}`}
+                    onChange={(variantId, field, value) =>
+                      updateDraftVariant(row.rowId, variantId, field, value)
+                    }
+                    onRemove={(variantId) => removeVariantFromDraftRow(row.rowId, variantId)}
+                  />
+                </div>
+              ))}
+
+              <div className={styles.footerBar}>
+                <span className={styles.mutedText}>
+                  {validatedDrafts.readyInputs.length} product(s) ready to publish
                 </span>
                 <Button onClick={handlePublishDraftRows} disabled={isSaving}>
-                  <Save size={16} aria-hidden="true" />
+                  <Save size={15} aria-hidden="true" />
                   {isSaving
                     ? 'Publishing...'
                     : `Publish ${validatedDrafts.readyInputs.length} Product(s) to Store`}
                 </Button>
               </div>
-            </section>
+            </>
           )}
 
-          {/* =====================================================
-              TAB 2: CSV BULK IMPORT
-             ===================================================== */}
-          {activeTab === 'csv-import' && (
-            <section className={styles.panelCard} aria-label="CSV bulk import">
-              <div className={styles.panelToolbar}>
+          {/* ---------- CSV IMPORT ---------- */}
+          {productsSubTab === 'csv' && (
+            <>
+              <div className={styles.toolbar}>
                 <div>
-                  <h2 className={styles.panelTitle}>CSV Bulk Product &amp; Variant Import</h2>
-                  <p className={styles.mutedMeta}>
-                    Use pipe syntax for multiple pack variants:{' '}
-                    <code>250 g:150:175 | 500 g:285:320 | 1 kg:540</code>
+                  <h2 className={styles.cardTitle}>CSV Bulk Import</h2>
+                  <p className={styles.cardSubtitle}>
+                    Use pipe syntax for pack variants:{' '}
+                    <code>250 g:150:175 | 500 g:285:320</code>
                   </p>
                 </div>
-                <div className={styles.toolbarActions}>
+                <div className={styles.toolbarGroup}>
                   <button
                     type="button"
-                    className={styles.miniIconBtn}
+                    className={styles.iconBtn}
                     onClick={handleDownloadSampleCsv}
                   >
-                    <Download size={14} aria-hidden="true" /> Download Sample CSV
+                    <Download size={14} aria-hidden="true" /> Sample CSV
                   </button>
                   <button
                     type="button"
-                    className={styles.miniIconBtn}
+                    className={styles.iconBtn}
                     onClick={() => setCsvText(generateSampleBulkCsv())}
                   >
                     Fill Example CSV
                   </button>
                   <label className={styles.fileUploadLabel}>
                     <Upload size={14} aria-hidden="true" />
-                    Upload .csv File
+                    Upload File
                     <input
                       type="file"
                       accept=".csv,.txt"
@@ -1704,7 +1789,7 @@ export function ShopAdminPage() {
 
               <div className={styles.fieldGroup}>
                 <label htmlFor="bulk-csv-textarea" className={styles.fieldLabel}>
-                  Paste CSV Rows (name, categorySlug, packSize, price, mrp, variants, description,
+                  CSV Rows (name, categorySlug, packSize, price, mrp, variants, description,
                   ingredients, image)
                 </label>
                 <textarea
@@ -1724,7 +1809,6 @@ export function ShopAdminPage() {
                         <th>Row</th>
                         <th>Product</th>
                         <th>Category</th>
-                        <th>Variants</th>
                         <th>Status</th>
                       </tr>
                     </thead>
@@ -1735,23 +1819,10 @@ export function ShopAdminPage() {
                           <td>{parsed.rawName || '—'}</td>
                           <td>{parsed.input?.categorySlug ?? (parsed.rawCategory || '—')}</td>
                           <td>
-                            {parsed.input?.variants ? (
-                              <div className={styles.variantChipList}>
-                                {parsed.input.variants.map((v) => (
-                                  <span key={v.label} className={styles.variantChip}>
-                                    {v.label} • {formatINR(v.price)}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td>
                             {parsed.input ? (
-                              <span className={styles.pillOk}>Ready</span>
+                              <span className={styles.pillGreen}>Ready</span>
                             ) : (
-                              <span className={styles.pillErr}>{parsed.errors.join(' ')}</span>
+                              <span className={styles.pillRed}>{parsed.errors.join(' ')}</span>
                             )}
                           </td>
                         </tr>
@@ -1761,8 +1832,8 @@ export function ShopAdminPage() {
                 </div>
               )}
 
-              <div className={styles.publishBar}>
-                <span className={styles.mutedMeta}>
+              <div className={styles.footerBar}>
+                <span className={styles.mutedText}>
                   {validCsvInputs.length} valid row(s) detected out of {csvParsedRows.length}
                 </span>
                 <Button
@@ -1773,299 +1844,58 @@ export function ShopAdminPage() {
                   {isSaving ? 'Importing...' : `Import ${validCsvInputs.length} Valid Product(s)`}
                 </Button>
               </div>
-            </section>
+            </>
           )}
+        </section>
+      )}
 
-          {/* =====================================================
-              TAB 3: EDIT PRODUCTS, PRICES & PACK VARIANTS
-             ===================================================== */}
-          {activeTab === 'manage-variants' && (
-            <section className={styles.panelCard} aria-label="Manage products and prices">
-              <div className={styles.panelToolbar}>
-                <div>
-                  <h2 className={styles.panelTitle}>
-                    Catalog Products, Prices &amp; Pack Sizes ({filteredCatalog.length})
-                  </h2>
-                  <p className={styles.mutedMeta}>
-                    Click <strong>Edit Product</strong> on any item to modify its name, category,
-                    prices, MRP, pack sizes, image, description, or visibility badges.
-                  </p>
-                </div>
+      {/* =====================================================
+          TAB 3: ORDERS & ENQUIRIES
+         ===================================================== */}
+      {mainTab === 'orders' && (
+        <section className={styles.card} aria-label="Orders and enquiries">
+          <div className={styles.toolbar}>
+            <div className={styles.subNav} role="tablist" aria-label="Order views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={ordersSubTab === 'orders'}
+                className={`${styles.subNavBtn} ${
+                  ordersSubTab === 'orders' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setOrdersSubTab('orders')}
+              >
+                Customer Orders ({adminOrders.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={ordersSubTab === 'enquiries'}
+                className={`${styles.subNavBtn} ${
+                  ordersSubTab === 'enquiries' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setOrdersSubTab('enquiries')}
+              >
+                Enquiries ({adminEnquiries.length})
+              </button>
+            </div>
 
-                <div className={styles.toolbarActions}>
-                  <button
-                    type="button"
-                    className={styles.miniIconBtn}
-                    onClick={() => setShowBulkVariantTool((prev) => !prev)}
-                  >
-                    <Layers size={14} aria-hidden="true" />
-                    {showBulkVariantTool ? 'Hide Bulk Pack Tool' : 'Bulk Pack / Price Tool'}
-                  </button>
-                  <Button size="sm" onClick={() => setActiveTab('bulk-sheet')}>
-                    <Plus size={14} aria-hidden="true" /> Add Product
-                  </Button>
-                </div>
-              </div>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => void loadOrdersDesk()}
+            >
+              <Activity size={14} aria-hidden="true" /> Refresh
+            </button>
+          </div>
 
-              {showBulkVariantTool && (
-                <div className={styles.bulkVariantBox}>
-                  <div className={styles.variantsHeader}>
-                    <span className={styles.fieldLabel}>
-                      Bulk Apply Pack Variant(s) to Selected Products ({selectedProductIds.length}{' '}
-                      selected)
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.miniIconBtn}
-                      onClick={() =>
-                        setBulkVariantRows((prev) => [...prev, createEmptyVariant('2 kg', '', '')])
-                      }
-                    >
-                      <Plus size={13} aria-hidden="true" /> Add Variant Row
-                    </button>
-                  </div>
-
-                  <VariantRowsEditor
-                    rows={bulkVariantRows}
-                    contextLabel="Bulk Variant"
-                    onChange={(variantId, field, value) =>
-                      setBulkVariantRows((prev) =>
-                        prev.map((item) =>
-                          item.id === variantId ? { ...item, [field]: value } : item,
-                        ),
-                      )
-                    }
-                    onRemove={(variantId) =>
-                      setBulkVariantRows((prev) => prev.filter((item) => item.id !== variantId))
-                    }
-                  />
-
-                  <div className={styles.publishBar}>
-                    <div className={styles.toolbarActions}>
-                      <label className={styles.fieldLabel} htmlFor="bulk-variant-mode">
-                        Update Mode:
-                      </label>
-                      <select
-                        id="bulk-variant-mode"
-                        className={styles.select}
-                        style={{ width: 'auto' }}
-                        value={bulkVariantMode}
-                        onChange={(e) => setBulkVariantMode(e.target.value as 'append' | 'replace')}
-                      >
-                        <option value="append">Append / Update matching pack labels</option>
-                        <option value="replace">Replace all variants on selected products</option>
-                      </select>
-                    </div>
-
-                    <Button
-                      onClick={handleApplyBulkVariants}
-                      disabled={isSaving || selectedProductIds.length === 0}
-                    >
-                      <CheckSquare size={15} aria-hidden="true" />
-                      Apply Variants to {selectedProductIds.length} Selected
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <div className={styles.filterToolbar}>
-                <div className={styles.searchInputWrap}>
-                  <Search size={16} className={styles.searchIcon} aria-hidden="true" />
-                  <input
-                    className={`${styles.input} ${styles.searchInput}`}
-                    placeholder="Search products by name, category, or SKU ID..."
-                    aria-label="Filter catalog products"
-                    value={catalogSearch}
-                    onChange={(e) => setCatalogSearch(e.target.value)}
-                  />
-                </div>
-
-                <select
-                  className={styles.select}
-                  aria-label="Filter by category"
-                  value={catalogCatFilter}
-                  onChange={(e) => setCatalogCatFilter(e.target.value)}
-                >
-                  <option value="all">All Categories</option>
-                  {categories.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-
-                {showBulkVariantTool ? (
-                  <button
-                    type="button"
-                    className={styles.miniIconBtn}
-                    onClick={handleSelectAllFiltered}
-                  >
-                    {filteredCatalog.length > 0 &&
-                    filteredCatalog.every((p) => selectedProductIds.includes(p.id))
-                      ? 'Unselect All'
-                      : `Select All (${filteredCatalog.length})`}
-                  </button>
-                ) : (
-                  <span className={styles.mutedMeta}>{filteredCatalog.length} items shown</span>
-                )}
-              </div>
-
-              <div className={styles.draftList}>
-                {filteredCatalog.map((product) => {
-                  const checked = selectedProductIds.includes(product.id);
-
-                  return (
-                    <div key={product.id} className={styles.productManageRow}>
-                      <div className={styles.productManageMain}>
-                        {showBulkVariantTool ? (
-                          <label className={styles.productManageLeft}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleSelectProduct(product.id)}
-                              aria-label={`Select ${product.name}`}
-                            />
-                            <img src={product.image} alt="" className={styles.catalogThumb} />
-                            <div>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  flexWrap: 'wrap',
-                                  alignItems: 'center',
-                                  gap: '6px',
-                                }}
-                              >
-                                <strong>{product.name}</strong>
-                                <span className={styles.mutedMeta}>
-                                  ({product.id} • {product.category})
-                                </span>
-                                {product.featured && (
-                                  <span className={styles.pillWarn}>Featured</span>
-                                )}
-                                {product.bestSeller && (
-                                  <span className={styles.pillOk}>Best Seller</span>
-                                )}
-                              </div>
-                              <div className={styles.variantChipList} style={{ marginTop: '5px' }}>
-                                {(
-                                  product.variants ?? [
-                                    {
-                                      label: product.packSize,
-                                      price: product.price,
-                                      mrp: product.mrp,
-                                    },
-                                  ]
-                                ).map((v) => (
-                                  <span key={v.label} className={styles.variantChip}>
-                                    {v.label}: {formatINR(v.price)}
-                                    {v.mrp && v.mrp > v.price ? ` (MRP ${formatINR(v.mrp)})` : ''}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          </label>
-                        ) : (
-                          <div className={styles.productManageLeft}>
-                            <img src={product.image} alt="" className={styles.catalogThumb} />
-                            <div>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  flexWrap: 'wrap',
-                                  alignItems: 'center',
-                                  gap: '6px',
-                                }}
-                              >
-                                <strong>{product.name}</strong>
-                                <span className={styles.mutedMeta}>
-                                  ({product.id} • {product.category})
-                                </span>
-                                {product.featured && (
-                                  <span className={styles.pillWarn}>Featured</span>
-                                )}
-                                {product.bestSeller && (
-                                  <span className={styles.pillOk}>Best Seller</span>
-                                )}
-                                {product.stockStatus === 'sample_limited' && (
-                                  <span className={styles.pillErr}>Limited Batch</span>
-                                )}
-                              </div>
-                              <div className={styles.variantChipList} style={{ marginTop: '5px' }}>
-                                {(
-                                  product.variants ?? [
-                                    {
-                                      label: product.packSize,
-                                      price: product.price,
-                                      mrp: product.mrp,
-                                    },
-                                  ]
-                                ).map((v) => (
-                                  <span key={v.label} className={styles.variantChip}>
-                                    {v.label}: {formatINR(v.price)}
-                                    {v.mrp && v.mrp > v.price ? ` (MRP ${formatINR(v.mrp)})` : ''}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className={styles.toolbarActions}>
-                          <button
-                            type="button"
-                            className={styles.miniIconBtn}
-                            aria-label={`Edit ${product.name}`}
-                            onClick={() => startInlineProductEdit(product)}
-                          >
-                            <Edit3 size={13} aria-hidden="true" />
-                            Edit Product
-                          </button>
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              className={styles.dangerIconBtn}
-                              onClick={() => handleDeleteProduct(product)}
-                              aria-label={`Delete ${product.name}`}
-                            >
-                              <Trash2 size={13} aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* =====================================================
-              TAB 4: CUSTOMER ORDERS, ENQUIRIES & DB HEALTH
-             ===================================================== */}
-          {activeTab === 'orders-desk' && (
-            <section className={styles.panelCard} aria-label="Orders and database health">
-              <div className={styles.panelToolbar}>
-                <div>
-                  <h2 className={styles.panelTitle}>Customer Orders &amp; Enquiries</h2>
-                  <p className={styles.mutedMeta}>
-                    Filter orders, inspect delivery details, and update Cash on Delivery or Enquiry
-                    statuses.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={styles.miniIconBtn}
-                  onClick={() => void loadOrdersDesk()}
-                >
-                  <Activity size={14} aria-hidden="true" /> Refresh Orders
-                </button>
-              </div>
-
-              <div className={styles.panelToolbar}>
-                <div className={styles.filterChipBar} role="group" aria-label="Filter orders by status">
+          {ordersSubTab === 'orders' && (
+            <>
+              <div className={styles.toolbar}>
+                <div className={styles.filterChips} role="group" aria-label="Filter orders by status">
                   {(
                     [
-                      ['all', 'All Orders'],
+                      ['all', 'All'],
                       ['received', 'Received'],
                       ['confirmed', 'Confirmed'],
                       ['packed', 'Packed'],
@@ -2087,8 +1917,8 @@ export function ShopAdminPage() {
                   ))}
                 </div>
 
-                <div className={styles.searchInputWrap} style={{ minWidth: '240px' }}>
-                  <Search size={16} className={styles.searchIcon} aria-hidden="true" />
+                <div className={styles.searchWrap} style={{ minWidth: '240px' }}>
+                  <Search size={15} className={styles.searchIcon} aria-hidden="true" />
                   <input
                     className={`${styles.input} ${styles.searchInput}`}
                     placeholder="Search order ID, name, phone..."
@@ -2100,19 +1930,19 @@ export function ShopAdminPage() {
               </div>
 
               {filteredOrders.length === 0 ? (
-                <p className={styles.mutedMeta}>
+                <p className={styles.mutedText}>
                   {adminOrders.length === 0
-                    ? 'No orders recorded in database yet.'
-                    : 'No orders match the current status or search filter.'}
+                    ? 'No customer orders recorded yet.'
+                    : 'No orders match your filter.'}
                 </p>
               ) : (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
                     <thead>
                       <tr>
-                        <th>Order Ref</th>
+                        <th>Order</th>
                         <th>Customer &amp; Delivery Address</th>
-                        <th>Items Ordered</th>
+                        <th>Items</th>
                         <th>Total</th>
                         <th>Status</th>
                       </tr>
@@ -2122,18 +1952,18 @@ export function ShopAdminPage() {
                         <tr key={order.referenceId}>
                           <td>
                             <strong className="tabular-nums">{order.referenceId}</strong>
-                            <div className={styles.mutedMeta}>
+                            <div className={styles.mutedText}>
                               {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'} •{' '}
                               {new Date(order.createdAt).toLocaleDateString()}
                             </div>
                           </td>
                           <td>
                             <strong>{order.customer.fullName}</strong>
-                            <div className={styles.mutedMeta}>
+                            <div className={styles.mutedText}>
                               {order.customer.phone ? `${order.customer.phone} • ` : ''}
                               {order.customer.email}
                             </div>
-                            <div className={styles.mutedMeta}>
+                            <div className={styles.mutedText}>
                               {order.customer.address}, {order.customer.city},{' '}
                               {order.customer.state} - {order.customer.postalCode}
                             </div>
@@ -2172,551 +2002,582 @@ export function ShopAdminPage() {
                   </table>
                 </div>
               )}
+            </>
+          )}
 
-              <div className={styles.subSectionCard}>
-                <h3 className={styles.subSectionTitle}>
-                  Customer Enquiries ({adminEnquiries.length})
-                </h3>
-                {adminEnquiries.length === 0 ? (
-                  <p className={styles.mutedMeta}>No contact form enquiries submitted yet.</p>
-                ) : (
-                  <div className={styles.tableWrap}>
-                    <table className={styles.table}>
-                      <thead>
-                        <tr>
-                          <th>Reference</th>
-                          <th>From</th>
-                          <th>Subject &amp; Message</th>
-                          <th>Status</th>
+          {ordersSubTab === 'enquiries' && (
+            <>
+              {adminEnquiries.length === 0 ? (
+                <p className={styles.mutedText}>No customer enquiries submitted yet.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {adminEnquiries.map((enq) => (
+                        <tr key={enq.referenceId}>
+                          <td>
+                            <strong className="tabular-nums">{enq.referenceId}</strong>
+                          </td>
+                          <td>
+                            <div>{enq.name}</div>
+                            <div className={styles.mutedText}>{enq.email}</div>
+                          </td>
+                          <td>
+                            <strong>{enq.subject}</strong>
+                            <div className={styles.mutedText}>{enq.message}</div>
+                          </td>
+                          <td>
+                            <select
+                              aria-label={`Enquiry status for ${enq.referenceId}`}
+                              className={`${styles.select} ${styles.tableSelect}`}
+                              value={enq.status ?? 'new'}
+                              onChange={(e) =>
+                                handleEnquiryStatusChange(enq.referenceId, e.target.value)
+                              }
+                            >
+                              <option value="new">New</option>
+                              <option value="in_progress">In Progress</option>
+                              <option value="resolved">Resolved</option>
+                            </select>
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {adminEnquiries.map((enq) => (
-                          <tr key={enq.referenceId}>
-                            <td>
-                              <strong className="tabular-nums">{enq.referenceId}</strong>
-                            </td>
-                            <td>
-                              <div>{enq.name}</div>
-                              <div className={styles.mutedMeta}>{enq.email}</div>
-                            </td>
-                            <td>
-                              <strong>{enq.subject}</strong>
-                              <div className={styles.mutedMeta}>{enq.message}</div>
-                            </td>
-                            <td>
-                              <select
-                                aria-label={`Enquiry status for ${enq.referenceId}`}
-                                className={`${styles.select} ${styles.tableSelect}`}
-                                value={enq.status ?? 'new'}
-                                onChange={(e) =>
-                                  handleEnquiryStatusChange(enq.referenceId, e.target.value)
-                                }
-                              >
-                                <option value="new">New</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="resolved">Resolved</option>
-                              </select>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-
-              {healthInfo && (
-                <div className={styles.bulkVariantBox}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 'var(--space-4)',
-                      fontSize: 'var(--text-sm)',
-                    }}
-                  >
-                    <span>
-                      Database: <strong>{healthInfo.database ?? 'unknown'}</strong>{' '}
-                      {healthInfo.databaseName ? `(${healthInfo.databaseName})` : ''}
-                    </span>
-                    {typeof healthInfo.latencyMs === 'number' && (
-                      <span>
-                        Ping Latency: <strong>{healthInfo.latencyMs} ms</strong>
-                      </span>
-                    )}
-                    {healthInfo.collections && (
-                      <span>
-                        Collections: {healthInfo.collections.products ?? 0} products •{' '}
-                        {healthInfo.collections.orders ?? 0} orders •{' '}
-                        {healthInfo.collections.users ?? 0} users •{' '}
-                        {healthInfo.collections.enquiries ?? 0} enquiries
-                      </span>
-                    )}
-                  </div>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
-            </section>
+            </>
           )}
 
-          {/* =====================================================
-              TAB 5: WEBSITE CONTENT, BANNERS, SHIPPING & CATEGORIES
-             ===================================================== */}
-          {activeTab === 'website-settings' && (
-            <section className={styles.panelCard} aria-label="Website settings and categories">
-              <div className={styles.panelToolbar}>
-                <div>
-                  <h2 className={styles.panelTitle}>Website Content, Shipping &amp; Categories</h2>
-                  <p className={styles.mutedMeta}>
-                    Modify store branding, shipping fees, contact details, homepage hero banners,
-                    and product category cards live.
-                  </p>
-                </div>
+          {healthInfo && (
+            <div className={styles.footerBar}>
+              <span className={styles.mutedText}>
+                Database: <strong>{healthInfo.database ?? 'local'}</strong>
+                {healthInfo.databaseName ? ` (${healthInfo.databaseName})` : ''}
+                {typeof healthInfo.latencyMs === 'number'
+                  ? ` • ${healthInfo.latencyMs} ms`
+                  : ''}
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* =====================================================
+          TAB 4: WEBSITE SETTINGS, BANNERS, CATEGORIES & TEAM
+         ===================================================== */}
+      {mainTab === 'settings' && (
+        <section className={styles.card} aria-label="Website settings and team">
+          <div className={styles.toolbar}>
+            <div className={styles.subNav} role="tablist" aria-label="Website settings sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsSubTab === 'general'}
+                className={`${styles.subNavBtn} ${
+                  settingsSubTab === 'general' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setSettingsSubTab('general')}
+              >
+                Brand &amp; Shipping
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsSubTab === 'contact'}
+                className={`${styles.subNavBtn} ${
+                  settingsSubTab === 'contact' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setSettingsSubTab('contact')}
+              >
+                Contact Info
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsSubTab === 'banners'}
+                className={`${styles.subNavBtn} ${
+                  settingsSubTab === 'banners' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setSettingsSubTab('banners')}
+              >
+                Hero Banners
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={settingsSubTab === 'categories'}
+                className={`${styles.subNavBtn} ${
+                  settingsSubTab === 'categories' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setSettingsSubTab('categories')}
+              >
+                Categories
+              </button>
+              {isAdmin && (
                 <button
                   type="button"
-                  className={styles.miniIconBtn}
-                  onClick={async () => {
-                    await resetSiteSettings();
-                    setStatusMessage({
-                      tone: 'info',
-                      text: 'Restored default website branding, banners, shipping, and contact info.',
-                    });
-                  }}
+                  role="tab"
+                  aria-selected={settingsSubTab === 'team'}
+                  className={`${styles.subNavBtn} ${
+                    settingsSubTab === 'team' ? styles.subNavBtnActive : ''
+                  }`}
+                  onClick={() => setSettingsSubTab('team')}
                 >
-                  <RotateCcw size={13} aria-hidden="true" /> Reset Website Defaults
+                  Team &amp; Admins
                 </button>
-              </div>
+              )}
+            </div>
 
-              <form onSubmit={handleSaveWebsiteSettings} className={styles.draftList}>
-                <div className={styles.subSectionCard}>
-                  <h3 className={styles.subSectionTitle}>1. Store Branding &amp; Shipping Rules</h3>
-                  <div className={styles.twoColGrid}>
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-brand-name">
-                        Store Brand Name
-                      </label>
-                      <input
-                        id="site-brand-name"
-                        className={styles.input}
-                        value={settingsDraft.brandName}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({ ...prev, brandName: e.target.value }))
-                        }
-                      />
-                    </div>
+            {settingsSubTab !== 'categories' && settingsSubTab !== 'team' && (
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={async () => {
+                  await resetSiteSettings();
+                  setStatusMessage({
+                    tone: 'info',
+                    text: 'Restored default storefront branding, banners, and shipping.',
+                  });
+                }}
+              >
+                <RotateCcw size={13} aria-hidden="true" /> Reset Defaults
+              </button>
+            )}
+          </div>
 
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-tagline">
-                        Header Subtitle / Tagline
-                      </label>
-                      <input
-                        id="site-tagline"
-                        className={styles.input}
-                        value={settingsDraft.tagline}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({ ...prev, tagline: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-free-shipping">
-                        Free Shipping Threshold (₹)
-                      </label>
-                      <input
-                        id="site-free-shipping"
-                        type="number"
-                        min={0}
-                        className={styles.input}
-                        value={settingsDraft.freeShippingThreshold}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            freeShippingThreshold: Math.max(0, Number(e.target.value) || 0),
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-shipping-fee">
-                        Standard Shipping Fee (₹)
-                      </label>
-                      <input
-                        id="site-shipping-fee"
-                        type="number"
-                        min={0}
-                        className={styles.input}
-                        value={settingsDraft.demoShippingFee}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            demoShippingFee: Math.max(0, Number(e.target.value) || 0),
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.twoColGrid}>
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-brand-promise">
-                        Footer Brand Description
-                      </label>
-                      <textarea
-                        id="site-brand-promise"
-                        className={styles.textarea}
-                        value={settingsDraft.brandPromise}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({ ...prev, brandPromise: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-checkout-notice">
-                        COD / Checkout Notice Text
-                      </label>
-                      <textarea
-                        id="site-checkout-notice"
-                        className={styles.textarea}
-                        value={settingsDraft.demoNoticeShort}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            demoNoticeShort: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
+          {settingsSubTab === 'general' && (
+            <form onSubmit={handleSaveWebsiteSettings} className={styles.sectionBlock}>
+              <div className={styles.twoCol}>
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-brand-name">
+                    Store Brand Name
+                  </label>
+                  <input
+                    id="site-brand-name"
+                    className={styles.input}
+                    value={settingsDraft.brandName}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({ ...prev, brandName: e.target.value }))
+                    }
+                  />
                 </div>
 
-                <div className={styles.subSectionCard}>
-                  <h3 className={styles.subSectionTitle}>2. Store Contact &amp; Address Details</h3>
-                  <div className={styles.twoColGrid}>
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-email">
-                        Support Email
-                      </label>
-                      <input
-                        id="site-email"
-                        type="email"
-                        className={styles.input}
-                        value={settingsDraft.contact.email}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, email: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-phone">
-                        Support Phone / WhatsApp
-                      </label>
-                      <input
-                        id="site-phone"
-                        className={styles.input}
-                        value={settingsDraft.contact.phone}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, phone: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-addr1">
-                        Store Address Line 1
-                      </label>
-                      <input
-                        id="site-addr1"
-                        className={styles.input}
-                        value={settingsDraft.contact.addressLine1}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, addressLine1: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-addr2">
-                        Store Address Line 2 (City / State / PIN)
-                      </label>
-                      <input
-                        id="site-addr2"
-                        className={styles.input}
-                        value={settingsDraft.contact.addressLine2}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, addressLine2: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="site-hours">
-                        Business Support Hours
-                      </label>
-                      <input
-                        id="site-hours"
-                        className={styles.input}
-                        value={settingsDraft.contact.hours}
-                        onChange={(e) =>
-                          setSettingsDraft((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, hours: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-tagline">
+                    Header Subtitle / Tagline
+                  </label>
+                  <input
+                    id="site-tagline"
+                    className={styles.input}
+                    value={settingsDraft.tagline}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({ ...prev, tagline: e.target.value }))
+                    }
+                  />
                 </div>
 
-                <div className={styles.subSectionCard}>
-                  <h3 className={styles.subSectionTitle}>
-                    3. Home Page Hero Banner Slides ({settingsDraft.heroSlides.length})
-                  </h3>
-                  {settingsDraft.heroSlides.map((slide, sIdx) => (
-                    <div key={slide.id} className={styles.inlineEditorBox}>
-                      <span className={styles.draftBadge}>Banner Slide #{sIdx + 1}</span>
-                      <div className={styles.twoColGrid}>
-                        <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel} htmlFor={`slide-eyebrow-${sIdx}`}>
-                            Eyebrow Badge
-                          </label>
-                          <input
-                            id={`slide-eyebrow-${sIdx}`}
-                            className={styles.input}
-                            value={slide.eyebrow}
-                            onChange={(e) =>
-                              setSettingsDraft((prev) => ({
-                                ...prev,
-                                heroSlides: prev.heroSlides.map((item, i) =>
-                                  i === sIdx ? { ...item, eyebrow: e.target.value } : item,
-                                ),
-                              }))
-                            }
-                          />
-                        </div>
-
-                        <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel} htmlFor={`slide-headline-${sIdx}`}>
-                            Banner Headline
-                          </label>
-                          <input
-                            id={`slide-headline-${sIdx}`}
-                            className={styles.input}
-                            value={slide.headline}
-                            onChange={(e) =>
-                              setSettingsDraft((prev) => ({
-                                ...prev,
-                                heroSlides: prev.heroSlides.map((item, i) =>
-                                  i === sIdx ? { ...item, headline: e.target.value } : item,
-                                ),
-                              }))
-                            }
-                          />
-                        </div>
-
-                        <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel} htmlFor={`slide-image-${sIdx}`}>
-                            Banner Image Path / URL
-                          </label>
-                          <input
-                            id={`slide-image-${sIdx}`}
-                            className={styles.input}
-                            value={slide.image}
-                            onChange={(e) =>
-                              setSettingsDraft((prev) => ({
-                                ...prev,
-                                heroSlides: prev.heroSlides.map((item, i) =>
-                                  i === sIdx ? { ...item, image: e.target.value } : item,
-                                ),
-                              }))
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor={`slide-desc-${sIdx}`}>
-                          Banner Subtitle Copy
-                        </label>
-                        <input
-                          id={`slide-desc-${sIdx}`}
-                          className={styles.input}
-                          value={slide.description}
-                          onChange={(e) =>
-                            setSettingsDraft((prev) => ({
-                              ...prev,
-                              heroSlides: prev.heroSlides.map((item, i) =>
-                                i === sIdx ? { ...item, description: e.target.value } : item,
-                              ),
-                            }))
-                          }
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-free-shipping">
+                    Free Shipping Threshold (₹)
+                  </label>
+                  <input
+                    id="site-free-shipping"
+                    type="number"
+                    min={0}
+                    className={styles.input}
+                    value={settingsDraft.freeShippingThreshold}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        freeShippingThreshold: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                  />
                 </div>
 
-                <div className={styles.publishBar}>
-                  <span className={styles.mutedMeta}>
-                    Updates apply immediately to Header, Home Banners, Cart Shipping, Contact Page &amp;
-                    Footer.
-                  </span>
-                  <Button type="submit" disabled={isSaving}>
-                    <Save size={15} aria-hidden="true" />
-                    {isSaving ? 'Saving Settings...' : 'Save Website Settings'}
-                  </Button>
-                </div>
-              </form>
-
-              <div className={styles.subSectionCard}>
-                <h3 className={styles.subSectionTitle}>
-                  4. Storefront Categories ({categories.length})
-                </h3>
-                <div className={styles.draftList}>
-                  {categories.map((cat) => {
-                    const isCatOpen = editingCatSlug === cat.slug;
-                    return (
-                      <div key={cat.slug} className={styles.productManageRow}>
-                        <div className={styles.productManageMain}>
-                          <div className={styles.productManageLeft}>
-                            <img src={cat.image} alt="" className={styles.previewThumb} />
-                            <div>
-                              <strong>{cat.name}</strong>{' '}
-                              <span className={styles.mutedMeta}>({cat.slug})</span>
-                              <div className={styles.mutedMeta}>{cat.shortDescription}</div>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            className={styles.miniIconBtn}
-                            onClick={() => {
-                              if (isCatOpen) {
-                                setEditingCatSlug(null);
-                              } else {
-                                setEditingCatSlug(cat.slug);
-                                setCatDraft({
-                                  name: cat.name,
-                                  shortDescription: cat.shortDescription,
-                                  intro: cat.intro,
-                                  filterLabel: cat.filterLabel,
-                                  image: cat.image,
-                                });
-                              }
-                            }}
-                          >
-                            {isCatOpen ? 'Close' : 'Edit Category'}
-                          </button>
-                        </div>
-
-                        {isCatOpen && (
-                          <div className={styles.inlineEditorBox}>
-                            <div className={styles.twoColGrid}>
-                              <div className={styles.fieldGroup}>
-                                <label className={styles.fieldLabel} htmlFor={`cat-name-${cat.slug}`}>
-                                  Category Name
-                                </label>
-                                <input
-                                  id={`cat-name-${cat.slug}`}
-                                  className={styles.input}
-                                  value={catDraft.name ?? ''}
-                                  onChange={(e) =>
-                                    setCatDraft((prev) => ({ ...prev, name: e.target.value }))
-                                  }
-                                />
-                              </div>
-
-                              <div className={styles.fieldGroup}>
-                                <label className={styles.fieldLabel} htmlFor={`cat-img-${cat.slug}`}>
-                                  Category Image Path / URL
-                                </label>
-                                <input
-                                  id={`cat-img-${cat.slug}`}
-                                  className={styles.input}
-                                  value={catDraft.image ?? ''}
-                                  onChange={(e) =>
-                                    setCatDraft((prev) => ({ ...prev, image: e.target.value }))
-                                  }
-                                />
-                              </div>
-                            </div>
-
-                            <div className={styles.fieldGroup}>
-                              <label className={styles.fieldLabel} htmlFor={`cat-short-${cat.slug}`}>
-                                Short Description
-                              </label>
-                              <input
-                                id={`cat-short-${cat.slug}`}
-                                className={styles.input}
-                                value={catDraft.shortDescription ?? ''}
-                                onChange={(e) =>
-                                  setCatDraft((prev) => ({
-                                    ...prev,
-                                    shortDescription: e.target.value,
-                                  }))
-                                }
-                              />
-                            </div>
-
-                            <div className={styles.fieldGroup}>
-                              <label className={styles.fieldLabel} htmlFor={`cat-intro-${cat.slug}`}>
-                                Category Page Intro Copy
-                              </label>
-                              <textarea
-                                id={`cat-intro-${cat.slug}`}
-                                className={styles.textarea}
-                                value={catDraft.intro ?? ''}
-                                onChange={(e) =>
-                                  setCatDraft((prev) => ({ ...prev, intro: e.target.value }))
-                                }
-                              />
-                            </div>
-
-                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                              <Button size="sm" onClick={() => handleSaveCategory(cat.slug)}>
-                                <Save size={14} aria-hidden="true" /> Save Category
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-shipping-fee">
+                    Standard Shipping Fee (₹)
+                  </label>
+                  <input
+                    id="site-shipping-fee"
+                    type="number"
+                    min={0}
+                    className={styles.input}
+                    value={settingsDraft.demoShippingFee}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        demoShippingFee: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                  />
                 </div>
               </div>
-            </section>
+
+              <div className={styles.twoCol}>
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-brand-promise">
+                    Footer Description
+                  </label>
+                  <textarea
+                    id="site-brand-promise"
+                    className={styles.textarea}
+                    value={settingsDraft.brandPromise}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({ ...prev, brandPromise: e.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-checkout-notice">
+                    COD / Checkout Notice
+                  </label>
+                  <textarea
+                    id="site-checkout-notice"
+                    className={styles.textarea}
+                    value={settingsDraft.demoNoticeShort}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({ ...prev, demoNoticeShort: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className={styles.footerBar}>
+                <span className={styles.mutedText}>
+                  Updates apply immediately across Header, Cart, Checkout &amp; Footer.
+                </span>
+                <Button type="submit" disabled={isSaving}>
+                  <Save size={15} aria-hidden="true" />
+                  {isSaving ? 'Saving...' : 'Save Website Settings'}
+                </Button>
+              </div>
+            </form>
           )}
 
-          {/* =====================================================
-              TAB 6: OWNER-ONLY TEAM & ROLE ACCESS MANAGEMENT
-             ===================================================== */}
-          {activeTab === 'team-roles' && isAdmin && (
-            <section className={styles.panelCard} aria-label="Team and role access management">
-              <div>
-                <h2 className={styles.panelTitle}>Add Shop Staff or Co-Admin Account</h2>
-                <p className={styles.mutedMeta}>
-                  Create verified logins for kitchen staff (`shop_staff`) or additional superadmins
-                  (`admin`).
-                </p>
+          {settingsSubTab === 'contact' && (
+            <form onSubmit={handleSaveWebsiteSettings} className={styles.sectionBlock}>
+              <div className={styles.twoCol}>
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-email">
+                    Support Email
+                  </label>
+                  <input
+                    id="site-email"
+                    type="email"
+                    className={styles.input}
+                    value={settingsDraft.contact.email}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        contact: { ...prev.contact, email: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-phone">
+                    Phone / WhatsApp
+                  </label>
+                  <input
+                    id="site-phone"
+                    className={styles.input}
+                    value={settingsDraft.contact.phone}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        contact: { ...prev.contact, phone: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-addr1">
+                    Address Line 1
+                  </label>
+                  <input
+                    id="site-addr1"
+                    className={styles.input}
+                    value={settingsDraft.contact.addressLine1}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        contact: { ...prev.contact, addressLine1: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-addr2">
+                    Address Line 2
+                  </label>
+                  <input
+                    id="site-addr2"
+                    className={styles.input}
+                    value={settingsDraft.contact.addressLine2}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        contact: { ...prev.contact, addressLine2: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
               </div>
 
-              <form onSubmit={handleCreateStaff} className={styles.draftCard}>
-                <div className={styles.twoColGrid}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.fieldLabel} htmlFor="site-hours">
+                  Support Hours
+                </label>
+                <input
+                  id="site-hours"
+                  className={styles.input}
+                  value={settingsDraft.contact.hours}
+                  onChange={(e) =>
+                    setSettingsDraft((prev) => ({
+                      ...prev,
+                      contact: { ...prev.contact, hours: e.target.value },
+                    }))
+                  }
+                />
+              </div>
+
+              <div className={styles.footerBar}>
+                <span className={styles.mutedText}>Shown on Contact Us page.</span>
+                <Button type="submit" disabled={isSaving}>
+                  <Save size={15} aria-hidden="true" />
+                  {isSaving ? 'Saving...' : 'Save Website Settings'}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {settingsSubTab === 'banners' && (
+            <form onSubmit={handleSaveWebsiteSettings} className={styles.sectionBlock}>
+              {settingsDraft.heroSlides.map((slide, sIdx) => (
+                <div key={slide.id} className={styles.sectionBlock}>
+                  <span className={styles.sectionHeading}>Home Banner Slide #{sIdx + 1}</span>
+                  <div className={styles.twoCol}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`slide-eyebrow-${sIdx}`}>
+                        Eyebrow Tag
+                      </label>
+                      <input
+                        id={`slide-eyebrow-${sIdx}`}
+                        className={styles.input}
+                        value={slide.eyebrow}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            heroSlides: prev.heroSlides.map((item, i) =>
+                              i === sIdx ? { ...item, eyebrow: e.target.value } : item,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`slide-headline-${sIdx}`}>
+                        Headline
+                      </label>
+                      <input
+                        id={`slide-headline-${sIdx}`}
+                        className={styles.input}
+                        value={slide.headline}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            heroSlides: prev.heroSlides.map((item, i) =>
+                              i === sIdx ? { ...item, headline: e.target.value } : item,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.twoCol}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`slide-desc-${sIdx}`}>
+                        Subtitle Copy
+                      </label>
+                      <input
+                        id={`slide-desc-${sIdx}`}
+                        className={styles.input}
+                        value={slide.description}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            heroSlides: prev.heroSlides.map((item, i) =>
+                              i === sIdx ? { ...item, description: e.target.value } : item,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`slide-image-${sIdx}`}>
+                        Banner Image URL
+                      </label>
+                      <input
+                        id={`slide-image-${sIdx}`}
+                        className={styles.input}
+                        value={slide.image}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            heroSlides: prev.heroSlides.map((item, i) =>
+                              i === sIdx ? { ...item, image: e.target.value } : item,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <div className={styles.footerBar}>
+                <span className={styles.mutedText}>Changes update Home Page hero carousel live.</span>
+                <Button type="submit" disabled={isSaving}>
+                  <Save size={15} aria-hidden="true" />
+                  {isSaving ? 'Saving...' : 'Save Website Settings'}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {settingsSubTab === 'categories' && (
+            <div className={styles.productList}>
+              {categories.map((cat) => {
+                const isCatOpen = editingCatSlug === cat.slug;
+                return (
+                  <div key={cat.slug} className={styles.sectionBlock} style={{ padding: 'var(--space-4)' }}>
+                    <div className={styles.toolbar}>
+                      <div className={styles.productLeft}>
+                        <img src={cat.image} alt="" className={styles.thumb} />
+                        <div>
+                          <div className={styles.productName}>{cat.name}</div>
+                          <div className={styles.mutedText}>{cat.shortDescription}</div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => {
+                          if (isCatOpen) {
+                            setEditingCatSlug(null);
+                          } else {
+                            setEditingCatSlug(cat.slug);
+                            setCatDraft({
+                              name: cat.name,
+                              shortDescription: cat.shortDescription,
+                              intro: cat.intro,
+                              filterLabel: cat.filterLabel,
+                              image: cat.image,
+                            });
+                          }
+                        }}
+                      >
+                        {isCatOpen ? 'Close' : 'Edit Category'}
+                      </button>
+                    </div>
+
+                    {isCatOpen && (
+                      <div className={styles.sectionBlock}>
+                        <div className={styles.twoCol}>
+                          <div className={styles.fieldGroup}>
+                            <label className={styles.fieldLabel} htmlFor={`cat-name-${cat.slug}`}>
+                              Category Name
+                            </label>
+                            <input
+                              id={`cat-name-${cat.slug}`}
+                              className={styles.input}
+                              value={catDraft.name ?? ''}
+                              onChange={(e) =>
+                                setCatDraft((prev) => ({ ...prev, name: e.target.value }))
+                              }
+                            />
+                          </div>
+
+                          <div className={styles.fieldGroup}>
+                            <label className={styles.fieldLabel} htmlFor={`cat-img-${cat.slug}`}>
+                              Category Image URL
+                            </label>
+                            <input
+                              id={`cat-img-${cat.slug}`}
+                              className={styles.input}
+                              value={catDraft.image ?? ''}
+                              onChange={(e) =>
+                                setCatDraft((prev) => ({ ...prev, image: e.target.value }))
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`cat-short-${cat.slug}`}>
+                            Short Description
+                          </label>
+                          <input
+                            id={`cat-short-${cat.slug}`}
+                            className={styles.input}
+                            value={catDraft.shortDescription ?? ''}
+                            onChange={(e) =>
+                              setCatDraft((prev) => ({ ...prev, shortDescription: e.target.value }))
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`cat-intro-${cat.slug}`}>
+                            Category Intro Copy
+                          </label>
+                          <textarea
+                            id={`cat-intro-${cat.slug}`}
+                            className={styles.textarea}
+                            value={catDraft.intro ?? ''}
+                            onChange={(e) =>
+                              setCatDraft((prev) => ({ ...prev, intro: e.target.value }))
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.footerBar}>
+                          <span />
+                          <Button size="sm" onClick={() => handleSaveCategory(cat.slug)}>
+                            <Save size={14} aria-hidden="true" /> Save Category
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {settingsSubTab === 'team' && isAdmin && (
+            <div className={styles.sectionBlock}>
+              <form onSubmit={handleCreateStaff} className={styles.sectionBlock}>
+                <div className={styles.twoCol}>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="staff-name">
                       Full Name *
@@ -2759,17 +2620,13 @@ export function ShopAdminPage() {
                       onChange={(e) => setNewStaffPassword(e.target.value)}
                     />
                   </div>
-                </div>
-
-                <div className={styles.publishBar}>
-                  <div className={styles.toolbarActions}>
+                  <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="staff-role">
-                      Assign Role:
+                      Role
                     </label>
                     <select
                       id="staff-role"
                       className={styles.select}
-                      style={{ width: 'auto' }}
                       value={newStaffRole}
                       onChange={(e) => setNewStaffRole(e.target.value as 'shop_staff' | 'admin')}
                     >
@@ -2777,8 +2634,12 @@ export function ShopAdminPage() {
                       <option value="admin">Superadmin (`admin`)</option>
                     </select>
                   </div>
+                </div>
+
+                <div className={styles.footerBar}>
+                  <span className={styles.mutedText}>Create logins for co-admins or staff.</span>
                   <Button type="submit" size="sm">
-                    <UserPlus size={15} aria-hidden="true" /> Create Team Account
+                    <UserPlus size={14} aria-hidden="true" /> Create Team Account
                   </Button>
                 </div>
               </form>
@@ -2800,7 +2661,7 @@ export function ShopAdminPage() {
                         <tr key={account.userId}>
                           <td>
                             <strong>{account.fullName}</strong>
-                            {isSelf && <span className={styles.pillOk}> You</span>}
+                            {isSelf && <span className={styles.pillGreen}> You</span>}
                           </td>
                           <td>{account.email}</td>
                           <td>
@@ -2824,7 +2685,7 @@ export function ShopAdminPage() {
                             <button
                               type="button"
                               disabled={isSelf}
-                              className={account.isActive ? styles.pillOk : styles.pillErr}
+                              className={account.isActive ? styles.pillGreen : styles.pillRed}
                               onClick={() =>
                                 handleUpdateUserRole(account.userId, {
                                   isActive: !account.isActive,
@@ -2840,13 +2701,13 @@ export function ShopAdminPage() {
                   </tbody>
                 </table>
               </div>
-            </section>
+            </div>
           )}
-        </div>
-      </div>
+        </section>
+      )}
 
       {/* =====================================================
-          OFFICIAL PRODUCT EDIT MODAL DIALOG
+          CLEAN PRODUCT EDIT MODAL DIALOG
          ===================================================== */}
       {editingProduct && inlineEditForm && (
         <div
@@ -2872,15 +2733,13 @@ export function ShopAdminPage() {
                     inlineEditForm.image || CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
                   }
                   alt=""
-                  className={styles.previewThumb}
+                  className={styles.thumb}
                 />
                 <div>
                   <h2 id="edit-product-modal-title" className={styles.modalTitle}>
-                    Edit Product — {inlineEditForm.name || editingProduct.name}
+                    Edit {inlineEditForm.name || editingProduct.name}
                   </h2>
-                  <span className={styles.modalSubtitle}>
-                    SKU: {editingProduct.id} • Changes publish live across Storefront &amp; Database
-                  </span>
+                  <span className={styles.mutedText}>SKU {editingProduct.id}</span>
                 </div>
               </div>
 
@@ -2893,14 +2752,13 @@ export function ShopAdminPage() {
                   setInlineEditForm(null);
                 }}
               >
-                <X size={18} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 
             <div className={styles.modalBody}>
-              <div className={styles.modalSection}>
-                <span className={styles.modalSectionTitle}>1. Basic Information</span>
-                <div className={styles.twoColGrid}>
+              <div className={styles.sectionBlock}>
+                <div className={styles.twoCol}>
                   <div className={styles.fieldGroup}>
                     <label
                       className={styles.fieldLabel}
@@ -2993,7 +2851,7 @@ export function ShopAdminPage() {
                   </div>
                 </div>
 
-                <div className={styles.toolbarActions}>
+                <div className={styles.toolbarGroup}>
                   <label className={styles.checkboxLabel}>
                     <input
                       type="checkbox"
@@ -3004,7 +2862,7 @@ export function ShopAdminPage() {
                         )
                       }
                     />
-                    Featured on Home
+                    Featured
                   </label>
                   <label className={styles.checkboxLabel}>
                     <input
@@ -3016,13 +2874,12 @@ export function ShopAdminPage() {
                         )
                       }
                     />
-                    Best Seller Badge
+                    Best Seller
                   </label>
                 </div>
               </div>
 
-              <div className={styles.modalSection}>
-                <span className={styles.modalSectionTitle}>2. Media &amp; Copy</span>
+              <div className={styles.sectionBlock}>
                 <div className={styles.fieldGroup}>
                   <label
                     className={styles.fieldLabel}
@@ -3030,14 +2887,14 @@ export function ShopAdminPage() {
                   >
                     Product Image
                   </label>
-                  <div className={styles.imagePickerRow}>
+                  <div className={styles.imageRow}>
                     <img
                       src={
                         inlineEditForm.image ||
                         CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
                       }
                       alt=""
-                      className={styles.previewThumb}
+                      className={styles.thumb}
                     />
                     <select
                       id={`edit-img-${editingProduct.id}`}
@@ -3102,9 +2959,8 @@ export function ShopAdminPage() {
                 </div>
               </div>
 
-              <div className={styles.modalSection}>
-                <span className={styles.modalSectionTitle}>3. Ingredients, Storage &amp; Tags</span>
-                <div className={styles.twoColGrid}>
+              <div className={styles.sectionBlock}>
+                <div className={styles.twoCol}>
                   <div className={styles.fieldGroup}>
                     <label
                       className={styles.fieldLabel}
@@ -3164,14 +3020,12 @@ export function ShopAdminPage() {
                 </div>
               </div>
 
-              <div className={styles.modalSection}>
-                <div className={styles.variantsHeader}>
-                  <span className={styles.modalSectionTitle}>
-                    4. Pack Sizes, Prices (₹) &amp; MRP (₹)
-                  </span>
+              <div className={styles.sectionBlock}>
+                <div className={styles.sectionHeadingRow}>
+                  <span className={styles.sectionHeading}>Pack Sizes &amp; Prices</span>
                   <button
                     type="button"
-                    className={styles.miniIconBtn}
+                    className={styles.iconBtn}
                     onClick={() =>
                       setInlineEditForm((prev) =>
                         prev

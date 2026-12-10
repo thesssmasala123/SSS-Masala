@@ -34,31 +34,30 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
     expect(
-      await screen.findByRole('heading', {
-        name: /Superadmin Store Console — Products, Prices & Orders/i,
-      }),
+      await screen.findByRole('heading', { name: /Store Admin/i }),
     ).toBeInTheDocument();
 
     // Superadmin Orders & Website tabs are accessible
-    expect(screen.getByRole('tab', { name: /Customer Orders & DB/i })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Website & Categories/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Orders/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Website & Team/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Bulk Add Products/i }));
+    await user.click(screen.getByRole('tab', { name: /Products 17/i }));
+    await user.click(screen.getByRole('tab', { name: /Add Products/i }));
     await user.click(screen.getByRole('button', { name: /Load 2 Sample Products/i }));
     await user.click(screen.getByRole('button', { name: /Publish 2 Product\(s\) to Store/i }));
     expect(
       await screen.findByText(/Published 2 new product\(s\) with variants/i),
     ).toBeInTheDocument();
 
-    // Update Website Shipping & Headline via Superadmin Website & Categories tab
-    await user.click(screen.getByRole('tab', { name: /Website & Categories/i }));
+    // Update Website Branding via Website & Team tab
+    await user.click(screen.getByRole('tab', { name: /Website & Team/i }));
     const brandInput = screen.getByLabelText(/Store Brand Name/i);
     await user.clear(brandInput);
     await user.type(brandInput, 'SSS Heritage Masala');
     await user.click(screen.getByRole('button', { name: /Save Website Settings/i }));
     expect(await screen.findByText(/Published website settings live/i)).toBeInTheDocument();
 
-    await user.click(screen.getAllByRole('link', { name: /View Live Storefront/i })[0]);
+    await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
     expect(screen.getByRole('heading', { name: /All Products \(19\)/i })).toBeInTheDocument();
     expect(within(screen.getByRole('banner')).getByText('SSS Heritage Masala')).toBeInTheDocument();
 
@@ -86,19 +85,19 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
     expect(
-      await screen.findByRole('heading', {
-        name: /Superadmin Store Console — Products, Prices & Orders/i,
-      }),
+      await screen.findByRole('heading', { name: /Store Admin/i }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /CSV Bulk Import/i }));
+    await user.click(screen.getByRole('tab', { name: /Products 17/i }));
+    await user.click(screen.getByRole('tab', { name: /CSV Import/i }));
     await user.click(screen.getByRole('button', { name: /Fill Example CSV/i }));
     expect(screen.getByText(/3 valid row\(s\) detected/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Import 3 Valid Product\(s\)/i }));
     expect(await screen.findByText(/Imported 3 product\(s\) from CSV/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Edit Products & Prices 20/i }));
+    // CSV import automatically returns to Catalog (20) list
+    expect(screen.getByRole('tab', { name: /Catalog \(20\)/i })).toBeInTheDocument();
 
     // Edit an existing product via the official Edit Product modal dialog
     await user.click(screen.getByRole('button', { name: 'Edit Chilli Powder' }));
@@ -136,7 +135,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       await screen.findByText(/Applied 1 variant\(s\) to 2 product\(s\)/i),
     ).toBeInTheDocument();
 
-    await user.click(screen.getAllByRole('link', { name: /View Live Storefront/i })[0]);
+    await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
     expect(screen.getByRole('heading', { name: /All Products \(20\)/i })).toBeInTheDocument();
     const mirchiCard = screen
       .getByRole('link', { name: 'Guntur Royal Chilli Powder' })
