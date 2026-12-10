@@ -1,6 +1,6 @@
-import { KeyRound, ShieldCheck } from 'lucide-react';
+import { KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FormField } from '../components/ui/FormField';
@@ -10,13 +10,14 @@ import { useToast } from '../context/ToastContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './LoginPage.module.css';
 
-type AuthMode = 'login' | 'setup-owner';
+type AuthMode = 'login' | 'register' | 'setup-owner';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { user, needsOwnerSetup, databaseConnected, login, setupInitialOwner } = useAuth();
+  const { user, needsOwnerSetup, databaseConnected, login, register, setupInitialOwner } =
+    useAuth();
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [fullName, setFullName] = useState('');
@@ -36,9 +37,14 @@ export function LoginPage() {
     title:
       mode === 'setup-owner'
         ? 'Initialize Superadmin Account'
-        : 'Superadmin Sign In — SSS Masala & Pickles',
-    description:
-      'Sign in as Superadmin or Shop Staff to add products, edit prices & details, and manage customer orders.',
+        : isAdminLoginTarget
+          ? 'Superadmin Sign In — SSS Masala & Pickles'
+          : mode === 'register'
+            ? 'Create Account — SSS Masala & Pickles'
+            : 'Sign In or Register — SSS Masala & Pickles',
+    description: isAdminLoginTarget
+      ? 'Sign in as Superadmin or Shop Staff to add products, edit prices & details, and manage customer orders.'
+      : 'Sign in or create your SSS Masala & Pickles account to track orders and save delivery addresses.',
   });
 
   const navigateAfterAuth = (role: string) => {
@@ -87,7 +93,9 @@ export function LoginPage() {
     const res =
       mode === 'login'
         ? await login(email, password, isAdminLoginTarget ? { portal: 'admin' } : undefined)
-        : await setupInitialOwner({ fullName, email, password, phone });
+        : mode === 'register'
+          ? await register({ fullName, email, password, phone })
+          : await setupInitialOwner({ fullName, email, password, phone });
 
     setIsSubmitting(false);
 
@@ -101,26 +109,69 @@ export function LoginPage() {
     navigateAfterAuth(res.user.role);
   };
 
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMsg('');
+    setFieldErrors({});
+  };
+
   return (
     <div className="container section">
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },
-          { label: mode === 'setup-owner' ? 'Superadmin Setup' : 'Superadmin Sign In' },
+          {
+            label:
+              mode === 'setup-owner'
+                ? 'Superadmin Setup'
+                : mode === 'register'
+                  ? 'Create Account'
+                  : isAdminLoginTarget
+                    ? 'Superadmin Sign In'
+                    : 'Sign In / Register',
+          },
         ]}
       />
 
       <div className={styles.wrap}>
         <div className={styles.card}>
+          {!isAdminLoginTarget && mode !== 'setup-owner' && (
+            <div className={styles.tabs} role="tablist" aria-label="Authentication options">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
+                className={`${styles.tabBtn} ${mode === 'login' ? styles.tabActive : ''}`}
+                onClick={() => switchMode('login')}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'register'}
+                className={`${styles.tabBtn} ${mode === 'register' ? styles.tabActive : ''}`}
+                onClick={() => switchMode('register')}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
+
           <div>
             <h1 className={styles.title}>
               {mode === 'login'
                 ? 'Sign In to SSS Masala & Pickles'
-                : 'Initialize Superadmin Account'}
+                : mode === 'register'
+                  ? 'Create Your Account'
+                  : 'Initialize Superadmin Account'}
             </h1>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)', marginTop: 4 }}>
-              Sign in as Superadmin or Shop Staff to add products, edit prices &amp; details, and
-              track customer orders.
+              {isAdminLoginTarget
+                ? 'Sign in as Superadmin or Shop Staff to add products, edit prices & details, and track customer orders.'
+                : mode === 'register'
+                  ? 'Register to track your spice, batter & pickle orders and save delivery addresses.'
+                  : 'Sign in to view your orders and saved addresses, or manage the store if authorized.'}
             </p>
           </div>
 
@@ -250,6 +301,11 @@ export function LoginPage() {
                   <KeyRound size={17} aria-hidden="true" />
                   {isSubmitting ? 'Signing In...' : 'Sign In'}
                 </>
+              ) : mode === 'register' ? (
+                <>
+                  <UserPlus size={17} aria-hidden="true" />
+                  {isSubmitting ? 'Creating Account...' : 'Create Account'}
+                </>
               ) : (
                 <>
                   <ShieldCheck size={17} aria-hidden="true" />
@@ -260,28 +316,70 @@ export function LoginPage() {
           </form>
         </div>
 
-        <aside className={styles.asideCard} aria-label="Superadmin store access overview">
-          <h2 className={styles.asideHeading}>Superadmin &amp; Store Control</h2>
-          <p style={{ fontSize: 'var(--text-sm)', color: '#e4d7c9' }}>
-            Secured with scrypt password hashing, httpOnly JWT cookies, and MongoDB Atlas:
-          </p>
+        <aside
+          className={styles.asideCard}
+          aria-label={isAdminLoginTarget ? 'Superadmin store access overview' : 'Customer account benefits'}
+        >
+          {isAdminLoginTarget ? (
+            <>
+              <h2 className={styles.asideHeading}>Superadmin &amp; Store Control</h2>
+              <p style={{ fontSize: 'var(--text-sm)', color: '#e4d7c9' }}>
+                Secured with scrypt password hashing, httpOnly JWT cookies, and MongoDB Atlas:
+              </p>
 
-          <div className={styles.roleList}>
-            <div className={styles.roleItem}>
-              <p className={styles.roleTitle}>Superadmin (`admin`)</p>
-              <p className={styles.roleDesc}>
-                Add new products, edit product names, prices, MRP &amp; pack variants, view &amp;
-                update customer orders, and manage staff roles from `/admin`.
+              <div className={styles.roleList}>
+                <div className={styles.roleItem}>
+                  <p className={styles.roleTitle}>Superadmin (`admin`)</p>
+                  <p className={styles.roleDesc}>
+                    Add new products, edit product names, prices, MRP &amp; pack variants, view
+                    &amp; update customer orders, and manage staff roles from `/admin`.
+                  </p>
+                </div>
+                <div className={styles.roleItem}>
+                  <p className={styles.roleTitle}>Shop Staff (`shop_staff`)</p>
+                  <p className={styles.roleDesc}>
+                    Bulk upload new spices &amp; pickles, edit prices &amp; details, and confirm or
+                    dispatch customer orders.
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className={styles.asideHeading}>SSS Customer Account</h2>
+              <p style={{ fontSize: 'var(--text-sm)', color: '#e4d7c9' }}>
+                Enjoy faster ordering for freshly ground spice powders, podis, batters, and homemade
+                pickles:
               </p>
-            </div>
-            <div className={styles.roleItem}>
-              <p className={styles.roleTitle}>Shop Staff (`shop_staff`)</p>
-              <p className={styles.roleDesc}>
-                Bulk upload new spices &amp; pickles, edit prices &amp; details, and confirm or
-                dispatch customer orders.
+
+              <div className={styles.roleList}>
+                <div className={styles.roleItem}>
+                  <p className={styles.roleTitle}>Track Your Orders</p>
+                  <p className={styles.roleDesc}>
+                    View order history, check dispatch status, and reorder kitchen staples in one
+                    tap.
+                  </p>
+                </div>
+                <div className={styles.roleItem}>
+                  <p className={styles.roleTitle}>Saved Delivery Addresses</p>
+                  <p className={styles.roleDesc}>
+                    Save home or office delivery addresses across Telangana and India for quicker
+                    Cash on Delivery checkout.
+                  </p>
+                </div>
+              </div>
+
+              <p style={{ fontSize: 'var(--text-xs)', color: '#d7c6b3', marginTop: 'var(--space-1)' }}>
+                Store Owner or Staff?{' '}
+                <Link
+                  to="/admin"
+                  style={{ color: 'var(--color-accent-gold-bright)', textDecoration: 'underline' }}
+                >
+                  Open Store Admin Portal →
+                </Link>
               </p>
-            </div>
-          </div>
+            </>
+          )}
         </aside>
       </div>
     </div>

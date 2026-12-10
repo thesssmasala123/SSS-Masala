@@ -57,7 +57,7 @@ export function SiteHeader() {
   const supportTriggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isStaffOrAdmin } = useAuth();
+  const { user } = useAuth();
   const { categories, queryProducts } = useCatalogue();
   const { settings } = useSiteSettings();
   const { totalItems, subtotal, openDrawer } = useCart();
@@ -327,10 +327,10 @@ export function SiteHeader() {
             </button>
 
             <Link
-              to={isStaffOrAdmin ? '/admin' : user ? '/account' : '/login?redirect=%2Fadmin'}
+              to={user ? '/account' : '/login'}
               className={styles.loginIconBtn}
-              aria-label={isStaffOrAdmin ? 'Store Admin' : user ? 'My Account' : 'Login'}
-              title={isStaffOrAdmin ? 'Store Admin' : user ? 'My Account' : 'Login'}
+              aria-label={user ? 'My Account' : 'Login'}
+              title={user ? 'My Account' : 'Login'}
             >
               <User size={18} aria-hidden="true" />
             </Link>

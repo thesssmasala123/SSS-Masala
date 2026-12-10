@@ -21,7 +21,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [query, setQuery] = useState('');
-  const { user, isStaffOrAdmin } = useAuth();
+  const { user } = useAuth();
   const { categories, queryProducts } = useCatalogue();
   const { totalItems } = useCart();
   const { wishlistCount } = useWishlist();
@@ -173,15 +173,13 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 Track Orders
               </Link>
               <Link
-                to={isStaffOrAdmin ? '/admin' : user ? '/account' : '/login?redirect=%2Fadmin'}
+                to={user ? '/account' : '/login'}
                 className={styles.link}
                 onClick={onClose}
               >
-                {isStaffOrAdmin
-                  ? 'Store Admin'
-                  : user
-                    ? `My Account (${user.fullName.split(' ')[0]})`
-                    : 'Login'}
+                {user
+                  ? `My Account (${user.fullName.split(' ')[0]})`
+                  : 'Login / Register'}
               </Link>
               <Link to="/faq" className={styles.link} onClick={onClose}>
                 Storage &amp; FAQ

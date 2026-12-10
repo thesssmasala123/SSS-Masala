@@ -127,6 +127,14 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
     expect(await screen.findByText(/Saved changes to "Guntur Royal Chilli Powder"/i)).toBeInTheDocument();
 
+    // Even when signed in as Superadmin, clicking the header user icon opens My Account (not Store Admin)
+    await user.click(screen.getByRole('link', { name: /My Account/i }));
+    expect(await screen.findByRole('heading', { name: /Owner Rao/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Open Store Admin/i }));
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products 20/i }));
+
     // Open collapsible Bulk Pack / Price Tool and apply variants across selected products
     await user.click(screen.getByRole('button', { name: /Bulk Pack \/ Price Tool/i }));
     await user.click(screen.getByRole('checkbox', { name: /Select Guntur Royal Chilli Powder/i }));
@@ -184,5 +192,32 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(
       await screen.findByText(/Access denied\. Only Superadmin or Shop Staff accounts may sign in here/i),
     ).toBeInTheDocument();
+  });
+
+  it('opens Sign In and Create Account tabs from header user icon and registers customers cleanly', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+
+    const header = screen.getByRole('banner');
+    await user.click(within(header).getByRole('link', { name: /^Login$/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Sign In/i })).toBeInTheDocument();
+    const registerTab = screen.getByRole('tab', { name: /Create Account/i });
+    await user.click(registerTab);
+
+    expect(screen.getByRole('heading', { name: /Create Your Account/i })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Full Name/i), 'Priya Sharma');
+    await user.type(screen.getByLabelText(/Email Address/i), 'priya@example.com');
+    await user.type(screen.getByLabelText(/Password/i), 'PriyaPass123');
+    await user.click(screen.getByRole('button', { name: /Create Account/i }));
+
+    expect(await screen.findByRole('heading', { name: /Priya Sharma/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: /My Account/i })).toHaveAttribute(
+      'href',
+      '/account',
+    );
   });
 });

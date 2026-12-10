@@ -146,7 +146,7 @@ export function AccountPage() {
           {isStaffOrAdmin && (
             <Button to="/admin">
               <Shield size={16} aria-hidden="true" />
-              Open Shop Manager
+              Open Store Admin
             </Button>
           )}
           <Button variant="secondary" onClick={handleLogout}>
