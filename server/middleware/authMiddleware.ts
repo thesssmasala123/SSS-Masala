@@ -12,9 +12,11 @@ export interface AuthenticatedRequest extends Request {
   authUser?: PublicUser | null;
 }
 
+const VALID_ROLES = new Set<UserRole>(['customer', 'shop_staff', 'admin']);
+
 /**
  * Extracts and verifies the active session user from httpOnly cookie or Bearer header,
- * validating current active status against MongoDB when connected.
+ * strictly validating user existence, role, and active status against MongoDB.
  */
 export function attachSessionUser(getDbFn: () => Db | null) {
   return async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
@@ -40,29 +42,23 @@ export function attachSessionUser(getDbFn: () => Db | null) {
       }
 
       const db = getDbFn();
-      if (db) {
-        const dbUser = await db
-          .collection<DbUser>('users')
-          .findOne({ userId: payload.sub }, { projection: { _id: 0 } });
-        if (!dbUser || dbUser.isActive === false) {
-          req.authUser = null;
-          next();
-          return;
-        }
-        req.authUser = toPublicUser(dbUser);
+      if (!db) {
+        // Fail closed for authenticated sessions when database is unavailable
+        req.authUser = null;
         next();
         return;
       }
 
-      req.authUser = {
-        userId: payload.sub,
-        fullName: payload.name,
-        email: payload.email,
-        role: payload.role,
-        isActive: true,
-        savedAddresses: [],
-        createdAt: new Date(payload.iat * 1000).toISOString(),
-      };
+      const dbUser = await db
+        .collection<DbUser>('users')
+        .findOne({ userId: payload.sub }, { projection: { _id: 0 } });
+      if (!dbUser || dbUser.isActive === false || !VALID_ROLES.has(dbUser.role)) {
+        req.authUser = null;
+        next();
+        return;
+      }
+
+      req.authUser = toPublicUser(dbUser);
       next();
     } catch {
       req.authUser = null;

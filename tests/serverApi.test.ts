@@ -407,12 +407,19 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     });
     expect(lockedSetup.status).toBe(403);
 
-    // 3. Customer registration creates customer role ONLY and blocks admin actions (403)
+    // 3. Elevated role on /api/auth/register is strictly rejected (403); normal registration creates customer ONLY
+    const escalateAttempt = await dispatchRequest(app, 'POST', '/api/auth/register', {
+      fullName: 'Rogue Elev',
+      email: 'elev@example.com',
+      password: 'CustomerPass123',
+      role: 'admin',
+    });
+    expect(escalateAttempt.status).toBe(403);
+
     const custRes = await dispatchRequest(app, 'POST', '/api/auth/register', {
       fullName: 'Kavya Devi',
       email: 'kavya@example.com',
       password: 'CustomerPass123',
-      role: 'admin',
     });
     expect(custRes.status).toBe(201);
     expect((custRes.body.user as { role: string }).role).toBe('customer');
@@ -546,6 +553,38 @@ describe('Express + MongoDB Backend API & RBAC', () => {
       staffCookie,
     );
     expect(staffDelRes.status).toBe(403);
+
+    // Strict RBAC: customer cannot log into admin portal (403)
+    const custAdminPortalLogin = await dispatchRequest(app, 'POST', '/api/auth/login', {
+      email: 'kavya@example.com',
+      password: 'CustomerPass123',
+      portal: 'admin',
+    });
+    expect(custAdminPortalLogin.status).toBe(403);
+
+    // Strict RBAC: shop_staff cannot update website settings or categories (admin-only)
+    const staffSettingsAttempt = await dispatchRequest(
+      app,
+      'PUT',
+      '/api/settings',
+      { brandName: 'Unauthorized Brand' },
+      staffCookie,
+    );
+    expect(staffSettingsAttempt.status).toBe(403);
+
+    const staffCategoryAttempt = await dispatchRequest(
+      app,
+      'PUT',
+      '/api/categories/pickles',
+      { name: 'Unauthorized Category' },
+      staffCookie,
+    );
+    expect(staffCategoryAttempt.status).toBe(403);
+
+    // Unknown /api/* endpoints return structured JSON 404
+    const api404Res = await dispatchRequest(app, 'GET', '/api/unknown-endpoint');
+    expect(api404Res.status).toBe(404);
+    expect(api404Res.body.error).toMatch(/API endpoint not found/i);
 
     // Superadmin can update storewide website settings & categories
     const settingsRes = await dispatchRequest(

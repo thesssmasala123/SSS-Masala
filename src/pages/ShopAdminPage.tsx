@@ -1029,15 +1029,17 @@ export function ShopAdminPage() {
           )}
         </button>
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mainTab === 'settings'}
-          className={`${styles.tabItem} ${mainTab === 'settings' ? styles.tabItemActive : ''}`}
-          onClick={() => setMainTab('settings')}
-        >
-          Website &amp; Team
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mainTab === 'settings'}
+            className={`${styles.tabItem} ${mainTab === 'settings' ? styles.tabItemActive : ''}`}
+            onClick={() => setMainTab('settings')}
+          >
+            Website &amp; Team
+          </button>
+        )}
       </nav>
 
       {statusMessage && (
@@ -1253,24 +1255,26 @@ export function ShopAdminPage() {
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
 
-                <button
-                  type="button"
-                  className={styles.quickLinkBtn}
-                  onClick={() => {
-                    setMainTab('settings');
-                    setSettingsSubTab('general');
-                  }}
-                >
-                  <div className={styles.quickLinkLeft}>
-                    <div>
-                      <span className={styles.quickLinkTitle}>Storefront &amp; Banners</span>
-                      <span className={styles.quickLinkDesc}>
-                        Edit hero slides, categories, shipping &amp; phone
-                      </span>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className={styles.quickLinkBtn}
+                    onClick={() => {
+                      setMainTab('settings');
+                      setSettingsSubTab('general');
+                    }}
+                  >
+                    <div className={styles.quickLinkLeft}>
+                      <div>
+                        <span className={styles.quickLinkTitle}>Storefront &amp; Banners</span>
+                        <span className={styles.quickLinkDesc}>
+                          Edit hero slides, categories, shipping &amp; phone
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </button>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                )}
 
                 {isAdmin && (
                   <button
@@ -2115,7 +2119,7 @@ export function ShopAdminPage() {
       {/* =====================================================
           TAB 4: WEBSITE SETTINGS, BANNERS, CATEGORIES & TEAM
          ===================================================== */}
-      {mainTab === 'settings' && (
+      {mainTab === 'settings' && isAdmin && (
         <section className={styles.card} aria-label="Website settings and team">
           <div className={styles.toolbar}>
             <div className={styles.subNav} role="tablist" aria-label="Website settings sections">

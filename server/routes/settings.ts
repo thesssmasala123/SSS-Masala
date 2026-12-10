@@ -200,7 +200,7 @@ export function createSettingsRouter(getDbFn: () => Db | null): Router {
     }
   });
 
-  router.put('/', requireRole('shop_staff', 'admin'), async (req, res) => {
+  router.put('/', requireRole('admin'), async (req, res) => {
     const db = getDbFn();
     if (!db) {
       res.status(503).json({

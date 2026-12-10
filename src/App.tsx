@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { Footer } from './components/layout/Footer';
 import { SiteHeader } from './components/layout/SiteHeader';
@@ -65,19 +65,23 @@ export function App() {
                   <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/shop" element={<ShopPage />} />
+                  <Route path="/category" element={<Navigate to="/shop" replace />} />
+                  <Route path="/categories" element={<Navigate to="/shop" replace />} />
                   <Route path="/category/:categorySlug" element={<CategoryPage />} />
+                  <Route path="/product" element={<Navigate to="/shop" replace />} />
                   <Route path="/product/:slug" element={<ProductDetailPage />} />
                   <Route path="/wishlist" element={<WishlistPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />
                   <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+                  <Route path="/orders" element={<Navigate to="/account" replace />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/faq" element={<FaqPage />} />
                   <Route path="/policies" element={<PolicyPage />} />
                   <Route path="/policies/:policySlug" element={<PolicyPage />} />
                   <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<LoginPage />} />
+                  <Route path="/register" element={<Navigate to="/login" replace />} />
                   <Route
                     path="/account"
                     element={
@@ -98,7 +102,7 @@ export function App() {
                     path="/manage"
                     element={
                       <ProtectedRoute allowedRoles={['shop_staff', 'admin']}>
-                        <ShopAdminPage />
+                        <Navigate to="/admin" replace />
                       </ProtectedRoute>
                     }
                   />

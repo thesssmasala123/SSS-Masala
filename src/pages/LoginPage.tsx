@@ -28,6 +28,9 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const redirectTo = searchParams.get('redirect') || '';
+  const isSafeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//');
+  const isAdminLoginTarget =
+    isSafeRedirect && (redirectTo.startsWith('/admin') || redirectTo.startsWith('/manage'));
 
   usePageMeta({
     title:
@@ -39,11 +42,16 @@ export function LoginPage() {
   });
 
   const navigateAfterAuth = (role: string) => {
-    if (redirectTo && redirectTo.startsWith('/')) {
+    const canAccessAdmin = role === 'shop_staff' || role === 'admin';
+    if (isSafeRedirect) {
+      if (isAdminLoginTarget && !canAccessAdmin) {
+        navigate('/account', { replace: true });
+        return;
+      }
       navigate(redirectTo, { replace: true });
       return;
     }
-    navigate(role === 'shop_staff' || role === 'admin' ? '/admin' : '/account', {
+    navigate(canAccessAdmin ? '/admin' : '/account', {
       replace: true,
     });
   };
@@ -78,7 +86,7 @@ export function LoginPage() {
 
     const res =
       mode === 'login'
-        ? await login(email, password)
+        ? await login(email, password, isAdminLoginTarget ? { portal: 'admin' } : undefined)
         : await setupInitialOwner({ fullName, email, password, phone });
 
     setIsSubmitting(false);

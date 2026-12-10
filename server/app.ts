@@ -26,6 +26,10 @@ export function createApp(getDbFn: () => Db | null = getDb) {
   app.use('/api/contact', createContactRouter(getDbFn));
   app.use('/api/settings', createSettingsRouter(getDbFn));
 
+  app.use('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // Serve static frontend build in production
   const distDir = path.resolve(process.cwd(), 'dist');
   if (process.env.NODE_ENV === 'production' && fs.existsSync(distDir)) {

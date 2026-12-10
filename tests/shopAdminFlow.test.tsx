@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -142,5 +142,45 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       .closest('article')!;
     expect(within(mirchiCard).getByText('₹199')).toBeInTheDocument();
     expect(within(mirchiCard).getByRole('button', { name: '1 kg Bulk Pack' })).toBeInTheDocument();
+  });
+
+  it('enforces e-commerce route redirects and blocks customer accounts from signing into the admin portal', async () => {
+    const user = userEvent.setup();
+
+    // /category redirects cleanly to /shop
+    renderAt('/category');
+    expect(await screen.findByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
+    cleanup();
+
+    // /register redirects cleanly to /login
+    renderAt('/register');
+    expect(
+      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    // Create a customer via API mock, then attempt to sign into /login?redirect=/admin -> blocked (403)
+    await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Customer Only',
+        email: 'customer-only@example.com',
+        password: 'Password123',
+      }),
+    });
+    await fetch('/api/auth/logout', { method: 'POST' });
+
+    renderAt('/login?redirect=%2Fadmin');
+    expect(
+      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Email Address/i), 'customer-only@example.com');
+    await user.type(screen.getByLabelText(/Password/i), 'Password123');
+    await user.click(screen.getByRole('button', { name: /Sign In/i }));
+
+    expect(
+      await screen.findByText(/Access denied\. Only Superadmin or Shop Staff accounts may sign in here/i),
+    ).toBeInTheDocument();
   });
 });

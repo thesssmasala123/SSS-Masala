@@ -126,9 +126,15 @@ export function createAuthRouter(getDbFn: () => Db | null): Router {
     const db = requireLiveDb(getDbFn, res);
     if (!db) return;
 
-    const { fullName, email, password, phone, fieldErrors } = validateCredentialsInput(
-      (req.body ?? {}) as Record<string, unknown>,
-    );
+    const rawBody = (req.body ?? {}) as Record<string, unknown>;
+    if (rawBody.role !== undefined && rawBody.role !== 'customer') {
+      res.status(403).json({
+        error: 'Elevated staff or admin accounts can only be provisioned by an existing admin.',
+      });
+      return;
+    }
+
+    const { fullName, email, password, phone, fieldErrors } = validateCredentialsInput(rawBody);
     if (Object.keys(fieldErrors).length > 0) {
       res.status(400).json({ error: 'Validation failed', fieldErrors });
       return;
@@ -166,9 +172,14 @@ export function createAuthRouter(getDbFn: () => Db | null): Router {
     const db = requireLiveDb(getDbFn, res);
     if (!db) return;
 
-    const body = (req.body ?? {}) as { email?: unknown; password?: unknown };
+    const body = (req.body ?? {}) as {
+      email?: unknown;
+      password?: unknown;
+      portal?: unknown;
+    };
     const email = cleanStr(body.email, 120).toLowerCase();
     const password = typeof body.password === 'string' ? body.password : '';
+    const portal = cleanStr(body.portal, 20);
 
     if (!EMAIL_REGEX.test(email) || !password) {
       res.status(400).json({ error: 'Enter both email address and password.' });
@@ -187,6 +198,29 @@ export function createAuthRouter(getDbFn: () => Db | null): Router {
     if (user.isActive === false) {
       res.status(403).json({ error: 'This account has been deactivated by the store owner.' });
       return;
+    }
+
+    if (!VALID_ROLES.has(user.role)) {
+      res.status(403).json({ error: 'Account role is invalid.' });
+      return;
+    }
+
+    // Strict RBAC portal gate: customers cannot authenticate into the Superadmin/Staff portal
+    if (portal === 'admin' && user.role !== 'admin' && user.role !== 'shop_staff') {
+      res.status(403).json({
+        error: 'Access denied. Only Superadmin or Shop Staff accounts may sign in here.',
+      });
+      return;
+    }
+
+    const usersCol = db.collection<DbUser>('users') as unknown as {
+      updateOne?: (filter: object, update: object) => Promise<unknown>;
+    };
+    if (typeof usersCol.updateOne === 'function') {
+      await usersCol.updateOne(
+        { userId: user.userId },
+        { $set: { lastLoginAt: new Date().toISOString() } },
+      );
     }
 
     const token = signSessionToken(user);
@@ -348,6 +382,27 @@ export function createAuthRouter(getDbFn: () => Db | null): Router {
 
     if (typeof body.isActive === 'boolean') {
       nextFields.isActive = body.isActive;
+    }
+
+    // Prevent demoting or deactivating the last active Superadmin account
+    const targetUser = await db
+      .collection<DbUser>('users')
+      .findOne({ userId: targetUserId }, { projection: { _id: 0, passwordHash: 0 } });
+    if (!targetUser) {
+      res.status(404).json({ error: 'User not found.' });
+      return;
+    }
+    const removingAdminPrivileges =
+      targetUser.role === 'admin' &&
+      ((nextFields.role !== undefined && nextFields.role !== 'admin') || nextFields.isActive === false);
+    if (removingAdminPrivileges) {
+      const activeAdmins = await db
+        .collection<DbUser>('users')
+        .countDocuments({ role: 'admin', isActive: true });
+      if (activeAdmins <= 1) {
+        res.status(400).json({ error: 'Cannot remove or disable the last active Superadmin.' });
+        return;
+      }
     }
 
     const result = await db

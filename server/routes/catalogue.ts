@@ -58,7 +58,7 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
 
   router.put(
     '/categories/:slug',
-    requireRole('shop_staff', 'admin'),
+    requireRole('admin'),
     async (req, res) => {
       const db = getDbFn();
       if (!db) {

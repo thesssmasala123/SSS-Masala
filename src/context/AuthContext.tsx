@@ -23,7 +23,11 @@ interface AuthContextValue {
   databaseConnected: boolean;
   isStaffOrAdmin: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<AuthResult>;
+  login: (
+    email: string,
+    password: string,
+    options?: { portal?: 'admin' | 'store' },
+  ) => Promise<AuthResult>;
   register: (payload: {
     fullName: string;
     email: string;
@@ -116,8 +120,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = useCallback(
-    (email: string, password: string) =>
-      submitAuthEndpoint('/api/auth/login', { email, password }),
+    (email: string, password: string, options?: { portal?: 'admin' | 'store' }) =>
+      submitAuthEndpoint('/api/auth/login', {
+        email,
+        password,
+        ...(options?.portal ? { portal: options.portal } : {}),
+      }),
     [submitAuthEndpoint],
   );
 

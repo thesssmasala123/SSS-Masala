@@ -102,7 +102,11 @@ beforeEach(() => {
     }
 
     if (url.endsWith('/api/auth/login') && method === 'POST') {
-      const body = JSON.parse(String(init?.body ?? '{}')) as { email: string; password: string };
+      const body = JSON.parse(String(init?.body ?? '{}')) as {
+        email: string;
+        password: string;
+        portal?: string;
+      };
       const match = mockUsers.find(
         (u) => u.email === body.email.toLowerCase() && u.password === body.password,
       );
@@ -111,6 +115,17 @@ beforeEach(() => {
           status: 401,
           headers: { 'Content-Type': 'application/json' },
         });
+      }
+      if (body.portal === 'admin' && match.role !== 'admin' && match.role !== 'shop_staff') {
+        return new Response(
+          JSON.stringify({
+            error: 'Access denied. Only Superadmin or Shop Staff accounts may sign in here.',
+          }),
+          {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
       }
       const { password: _p, ...pub } = match;
       currentMockUser = pub;
