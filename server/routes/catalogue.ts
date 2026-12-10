@@ -8,6 +8,7 @@ import {
 } from '../db/seedData.js';
 import { requireRole, type AuthenticatedRequest } from '../middleware/authMiddleware.js';
 import {
+  applyServerProductUpdates,
   buildBulkServerProducts,
   mergeServerProductVariants,
   normalizeVariants,
@@ -160,6 +161,63 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
         insertedCount: builtProducts.length,
         products: builtProducts,
       });
+    },
+  );
+
+  router.put(
+    '/products/:productId',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const productId = String(req.params.productId ?? '').trim();
+      const existing = await db
+        .collection<ServerProduct>('products')
+        .findOne({ id: productId }, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } });
+      if (!existing) {
+        res.status(404).json({ error: 'Product not found' });
+        return;
+      }
+
+      const categoryDocs = await db
+        .collection<ServerCategory>('categories')
+        .find({}, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } })
+        .toArray();
+      const categories = categoryDocs.length > 0 ? categoryDocs : loadLocalCategories();
+
+      const { product: updated, unsetFields, error } = applyServerProductUpdates(
+        existing,
+        req.body,
+        categories,
+      );
+      if (error || !updated) {
+        res.status(400).json({ error: error ?? 'Invalid product update payload.' });
+        return;
+      }
+
+      const setDoc: Record<string, unknown> = {
+        ...updated,
+        updatedAt: new Date(),
+      };
+      for (const field of unsetFields) {
+        delete setDoc[field];
+      }
+
+      const updateOp: { $set: Record<string, unknown>; $unset?: Record<string, ''> } = {
+        $set: setDoc,
+      };
+      if (unsetFields.length > 0) {
+        updateOp.$unset = Object.fromEntries(unsetFields.map((f) => [f, '']));
+      }
+
+      await db.collection('products').updateOne({ id: productId }, updateOp);
+      res.json({ ok: true, source: 'mongodb', product: updated });
     },
   );
 

@@ -134,14 +134,17 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               <Link to="/account" className={styles.link} onClick={onClose}>
                 Track Orders
               </Link>
-              <Link to={user ? '/account' : '/login'} className={styles.link} onClick={onClose}>
-                {user ? `My Account (${user.fullName.split(' ')[0]})` : 'Sign In / Register'}
+              <Link
+                to={isStaffOrAdmin ? '/admin' : user ? '/account' : '/login?redirect=%2Fadmin'}
+                className={styles.link}
+                onClick={onClose}
+              >
+                {isStaffOrAdmin
+                  ? 'Superadmin Console'
+                  : user
+                    ? `My Account (${user.fullName.split(' ')[0]})`
+                    : 'Superadmin Login'}
               </Link>
-              {isStaffOrAdmin && (
-                <Link to="/admin" className={styles.link} onClick={onClose}>
-                  Shop Manager (Bulk Add)
-                </Link>
-              )}
               <Link to="/faq" className={styles.link} onClick={onClose}>
                 Storage &amp; FAQ
               </Link>

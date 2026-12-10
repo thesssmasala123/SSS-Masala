@@ -86,6 +86,20 @@ interface DraftProductRow {
   variants: DraftVariantRow[];
 }
 
+interface InlineProductEditForm {
+  name: string;
+  categorySlug: CategorySlug;
+  subcategory: string;
+  description: string;
+  ingredientsText: string;
+  storage: string;
+  tagsText: string;
+  image: string;
+  featured: boolean;
+  bestSeller: boolean;
+  variants: DraftVariantRow[];
+}
+
 function createUid(prefix = 'id'): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -191,7 +205,7 @@ export function ShopAdminPage() {
     dataSource,
     customProductCount,
     addBulkProducts,
-    updateProductVariants,
+    updateProduct,
     applyBulkVariants,
     deleteProduct,
     resetCustomCatalogue,
@@ -342,7 +356,7 @@ export function ShopAdminPage() {
   ]);
   const [bulkVariantMode, setBulkVariantMode] = useState<'append' | 'replace'>('append');
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
-  const [inlineVariants, setInlineVariants] = useState<DraftVariantRow[]>([]);
+  const [inlineEditForm, setInlineEditForm] = useState<InlineProductEditForm | null>(null);
 
   const totalVariantsCount = useMemo(
     () => products.reduce((sum, p) => sum + (p.variants?.length ?? 1), 0),
@@ -671,41 +685,96 @@ export function ShopAdminPage() {
     showToast(`Updated variants on ${result.updatedCount} products!`);
   };
 
-  const startInlineVariantEdit = (product: Product) => {
+  const startInlineProductEdit = (product: Product) => {
     setEditingProductId(product.id);
     const sourceVariants =
       product.variants && product.variants.length > 0
         ? product.variants
         : [{ label: product.packSize, price: product.price, mrp: product.mrp }];
-    setInlineVariants(
-      sourceVariants.map((v) =>
+    setInlineEditForm({
+      name: product.name,
+      categorySlug: product.categorySlug,
+      subcategory: product.subcategory ?? '',
+      description: product.description,
+      ingredientsText: product.ingredients.join(', '),
+      storage: product.storage ?? '',
+      tagsText: (product.tags ?? []).join(', '),
+      image: product.image,
+      featured: Boolean(product.featured),
+      bestSeller: Boolean(product.bestSeller),
+      variants: sourceVariants.map((v) =>
         createEmptyVariant(v.label, String(v.price), v.mrp ? String(v.mrp) : ''),
       ),
-    );
+    });
   };
 
-  const saveInlineVariantEdit = async (productId: string) => {
-    const parsed = toProductVariants(inlineVariants);
-    if (parsed.length === 0) {
+  const saveInlineProductEdit = async (productId: string) => {
+    if (!inlineEditForm) return;
+
+    const trimmedName = inlineEditForm.name.trim();
+    if (!trimmedName) {
+      setStatusMessage({ tone: 'error', text: 'Product name cannot be empty.' });
+      return;
+    }
+
+    const trimmedDesc = inlineEditForm.description.trim();
+    if (!trimmedDesc) {
+      setStatusMessage({ tone: 'error', text: 'Product description cannot be empty.' });
+      return;
+    }
+
+    const parsed = toProductVariants(inlineEditForm.variants);
+    if (parsed.length === 0 || parsed.length !== inlineEditForm.variants.length) {
       setStatusMessage({
         tone: 'error',
-        text: 'Keep at least one variant with a valid pack label and positive price.',
+        text: 'Each pack variant must have a pack size label and a positive selling price.',
       });
       return;
     }
+
+    const ingredients = inlineEditForm.ingredientsText
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (ingredients.length === 0) {
+      setStatusMessage({ tone: 'error', text: 'Provide at least one ingredient.' });
+      return;
+    }
+
+    const tags = inlineEditForm.tagsText
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
     setIsSaving(true);
-    const res = await updateProductVariants(productId, parsed, 'replace');
+    const res = await updateProduct(productId, {
+      name: trimmedName,
+      categorySlug: inlineEditForm.categorySlug,
+      subcategory: inlineEditForm.subcategory.trim() || undefined,
+      description: trimmedDesc,
+      ingredients,
+      storage:
+        inlineEditForm.storage.trim() ||
+        'Store in a cool, airtight container away from moisture.',
+      tags,
+      image: inlineEditForm.image.trim() || CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug],
+      featured: inlineEditForm.featured,
+      bestSeller: inlineEditForm.bestSeller,
+      variants: parsed,
+    });
     setIsSaving(false);
+
     if (!res.ok) {
-      setStatusMessage({ tone: 'error', text: res.error ?? 'Failed saving variants.' });
+      setStatusMessage({ tone: 'error', text: res.error ?? 'Failed saving product details.' });
       return;
     }
     setEditingProductId(null);
+    setInlineEditForm(null);
     setStatusMessage({
       tone: 'success',
-      text: `Saved ${parsed.length} variant(s) for product.`,
+      text: `Saved changes to "${trimmedName}" (${parsed.length} pack variant${parsed.length === 1 ? '' : 's'}).`,
     });
-    showToast('Product variants updated!');
+    showToast(`Updated ${trimmedName}!`);
   };
 
   const handleDeleteProduct = async (product: Product) => {
@@ -735,11 +804,11 @@ export function ShopAdminPage() {
 
       <div className={styles.topHeader}>
         <div>
-          <h1 className={styles.title}>Shop Manager — Bulk Products &amp; Variants</h1>
+          <h1 className={styles.title}>Superadmin Store Console — Products, Prices &amp; Orders</h1>
           <p className={styles.subtitle}>
             {user ? `Signed in as ${user.fullName} (${user.role.replace('_', ' ')}). ` : ''}
-            Add multiple spice powders, masalas, batters, or pickles at once, import CSV sheets,
-            and manage pack-size variants across your store.
+            Add new products, edit product names, prices, details, and pack sizes, or manage
+            customer orders live.
           </p>
         </div>
 
@@ -822,7 +891,7 @@ export function ShopAdminPage() {
           onClick={() => setActiveTab('manage-variants')}
         >
           <Layers size={16} aria-hidden="true" />
-          Bulk Variants &amp; Catalog ({products.length})
+          Edit Products &amp; Prices ({products.length})
         </button>
         <button
           type="button"
@@ -832,7 +901,7 @@ export function ShopAdminPage() {
           onClick={() => setActiveTab('orders-desk')}
         >
           <PackageCheck size={16} aria-hidden="true" />
-          Orders &amp; DB Health
+          Customer Orders &amp; DB
         </button>
         {isAdmin && (
           <button
@@ -1349,11 +1418,16 @@ export function ShopAdminPage() {
                       <button
                         type="button"
                         className={styles.miniIconBtn}
-                        onClick={() =>
-                          isEditingThis ? setEditingProductId(null) : startInlineVariantEdit(product)
-                        }
+                        onClick={() => {
+                          if (isEditingThis) {
+                            setEditingProductId(null);
+                            setInlineEditForm(null);
+                          } else {
+                            startInlineProductEdit(product);
+                          }
+                        }}
                       >
-                        {isEditingThis ? 'Close Editor' : 'Edit Variants'}
+                        {isEditingThis ? 'Close Editor' : 'Edit Product'}
                       </button>
                       {isAdmin && (
                         <button
@@ -1368,44 +1442,272 @@ export function ShopAdminPage() {
                     </div>
                   </div>
 
-                  {isEditingThis && (
+                  {isEditingThis && inlineEditForm && (
                     <div className={styles.inlineEditorBox}>
+                      <div className={styles.draftGrid}>
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-name-${product.id}`}>
+                            Product Name *
+                          </label>
+                          <input
+                            id={`edit-name-${product.id}`}
+                            className={styles.input}
+                            value={inlineEditForm.name}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, name: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-cat-${product.id}`}>
+                            Category *
+                          </label>
+                          <select
+                            id={`edit-cat-${product.id}`}
+                            className={styles.select}
+                            value={inlineEditForm.categorySlug}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev
+                                  ? { ...prev, categorySlug: e.target.value as CategorySlug }
+                                  : prev,
+                              )
+                            }
+                          >
+                            {categories.map((cat) => (
+                              <option key={cat.slug} value={cat.slug}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-sub-${product.id}`}>
+                            Subcategory
+                          </label>
+                          <input
+                            id={`edit-sub-${product.id}`}
+                            className={styles.input}
+                            placeholder="e.g. Pure Powders"
+                            value={inlineEditForm.subcategory}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, subcategory: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      <div className={styles.draftGridWide}>
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-desc-${product.id}`}>
+                            Product Description *
+                          </label>
+                          <textarea
+                            id={`edit-desc-${product.id}`}
+                            className={styles.textarea}
+                            rows={2}
+                            value={inlineEditForm.description}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, description: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-img-${product.id}`}>
+                            Product Image
+                          </label>
+                          <div className={styles.imagePickerRow}>
+                            <img
+                              src={
+                                inlineEditForm.image ||
+                                CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
+                              }
+                              alt=""
+                              className={styles.previewThumb}
+                            />
+                            <select
+                              id={`edit-img-${product.id}`}
+                              className={styles.select}
+                              value={
+                                STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image)
+                                  ? inlineEditForm.image
+                                  : 'custom'
+                              }
+                              onChange={(e) =>
+                                setInlineEditForm((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        image: e.target.value === 'custom' ? '' : e.target.value,
+                                      }
+                                    : prev,
+                                )
+                              }
+                            >
+                              {STORE_IMAGE_PRESETS.map((preset) => (
+                                <option key={preset.path} value={preset.path}>
+                                  {preset.label} Photo
+                                </option>
+                              ))}
+                              <option value="custom">Custom Image URL</option>
+                            </select>
+                          </div>
+                          {!STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image) && (
+                            <input
+                              className={styles.input}
+                              aria-label={`Custom image URL for ${product.name}`}
+                              placeholder="https://... or /images/products/..."
+                              value={inlineEditForm.image}
+                              onChange={(e) =>
+                                setInlineEditForm((prev) =>
+                                  prev ? { ...prev, image: e.target.value } : prev,
+                                )
+                              }
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className={styles.draftGrid}>
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-ing-${product.id}`}>
+                            Ingredients (comma-separated)
+                          </label>
+                          <input
+                            id={`edit-ing-${product.id}`}
+                            className={styles.input}
+                            value={inlineEditForm.ingredientsText}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, ingredientsText: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-stor-${product.id}`}>
+                            Storage Notes
+                          </label>
+                          <input
+                            id={`edit-stor-${product.id}`}
+                            className={styles.input}
+                            value={inlineEditForm.storage}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, storage: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label className={styles.fieldLabel} htmlFor={`edit-tags-${product.id}`}>
+                            Search Tags (comma-separated)
+                          </label>
+                          <input
+                            id={`edit-tags-${product.id}`}
+                            className={styles.input}
+                            value={inlineEditForm.tagsText}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, tagsText: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+
                       <div className={styles.variantsHeader}>
                         <span className={styles.fieldLabel}>
-                          Editing Variants for {product.name}
+                          Pack Sizes, Prices (₹) &amp; MRP (₹) for {inlineEditForm.name || product.name}
                         </span>
-                        <button
-                          type="button"
-                          className={styles.miniIconBtn}
-                          onClick={() =>
-                            setInlineVariants((prev) => [
-                              ...prev,
-                              createEmptyVariant('1 kg', '', ''),
-                            ])
-                          }
-                        >
-                          <Plus size={13} aria-hidden="true" /> Add Variant
-                        </button>
+                        <div className={styles.toolbarActions}>
+                          <label className={styles.checkboxLabel}>
+                            <input
+                              type="checkbox"
+                              checked={inlineEditForm.featured}
+                              onChange={(e) =>
+                                setInlineEditForm((prev) =>
+                                  prev ? { ...prev, featured: e.target.checked } : prev,
+                                )
+                              }
+                            />
+                            Featured
+                          </label>
+                          <label className={styles.checkboxLabel}>
+                            <input
+                              type="checkbox"
+                              checked={inlineEditForm.bestSeller}
+                              onChange={(e) =>
+                                setInlineEditForm((prev) =>
+                                  prev ? { ...prev, bestSeller: e.target.checked } : prev,
+                                )
+                              }
+                            />
+                            Best Seller
+                          </label>
+                          <button
+                            type="button"
+                            className={styles.miniIconBtn}
+                            onClick={() =>
+                              setInlineEditForm((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      variants: [
+                                        ...prev.variants,
+                                        createEmptyVariant('1 kg', '', ''),
+                                      ],
+                                    }
+                                  : prev,
+                              )
+                            }
+                          >
+                            <Plus size={13} aria-hidden="true" /> Add Pack Size
+                          </button>
+                        </div>
                       </div>
 
                       <VariantRowsEditor
-                        rows={inlineVariants}
+                        rows={inlineEditForm.variants}
                         contextLabel={product.name}
                         onChange={(variantId, field, value) =>
-                          setInlineVariants((prev) =>
-                            prev.map((item) =>
-                              item.id === variantId ? { ...item, [field]: value } : item,
-                            ),
+                          setInlineEditForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  variants: prev.variants.map((item) =>
+                                    item.id === variantId ? { ...item, [field]: value } : item,
+                                  ),
+                                }
+                              : prev,
                           )
                         }
                         onRemove={(variantId) =>
-                          setInlineVariants((prev) => prev.filter((item) => item.id !== variantId))
+                          setInlineEditForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  variants: prev.variants.filter((item) => item.id !== variantId),
+                                }
+                              : prev,
+                          )
                         }
                       />
 
                       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                        <Button size="sm" onClick={() => saveInlineVariantEdit(product.id)}>
-                          <Save size={14} aria-hidden="true" /> Save Variants
+                        <Button size="sm" onClick={() => saveInlineProductEdit(product.id)}>
+                          <Save size={14} aria-hidden="true" /> Save Product Changes
                         </Button>
                       </div>
                     </div>

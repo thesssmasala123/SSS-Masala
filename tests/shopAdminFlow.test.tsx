@@ -12,41 +12,35 @@ function renderAt(initialRoute: string) {
   );
 }
 
-describe('Shop Manager & Role-Based Authentication Flows', () => {
-  it('blocks guest & customer access to /admin cleanly and exposes /admin to Store Owner', async () => {
+describe('Superadmin Console & Role-Based Authentication Flows', () => {
+  it('removes public customer signup, places Superadmin button beside Cart, and lets Superadmin add products', async () => {
     const user = userEvent.setup();
 
-    // Visiting /admin while signed out redirects to /login
-    renderAt('/admin');
+    // Header exposes Superadmin Login beside Cart without public Customer Sign Up
+    renderAt('/');
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: /Superadmin Login/i })).toBeInTheDocument();
+    await user.click(within(header).getByRole('link', { name: /Superadmin Login/i }));
+
     expect(
       await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
     ).toBeInTheDocument();
-
-    // Register as a normal customer -> visiting /admin is restricted
-    await user.click(screen.getByRole('tab', { name: /Customer Sign Up/i }));
-    await user.type(screen.getByLabelText(/Full Name/i), 'Customer Priya');
-    await user.type(screen.getByLabelText(/Email Address/i), 'priya@example.com');
-    await user.type(screen.getByLabelText(/Password/i), 'Password123');
-    await user.click(screen.getByRole('button', { name: /Create Customer Account/i }));
-
-    expect(
-      await screen.findByRole('heading', { name: /Staff or Owner Role Required/i }),
-    ).toBeInTheDocument();
-
-    // Sign out, then initialize Store Owner and sign in to access /admin
-    await user.click(screen.getByRole('link', { name: /Go to My Account/i }));
-    await user.click(await screen.findByRole('button', { name: /Sign Out/i }));
-    await user.click(screen.getByRole('link', { name: /Sign in/i }));
+    expect(screen.queryByRole('tab', { name: /Customer Sign Up/i })).not.toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
     await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
     await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
     await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
-    await user.click(screen.getByRole('button', { name: /Create Store Owner Account/i }));
+    await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
     expect(
-      await screen.findByRole('heading', { name: /Shop Manager — Bulk Products & Variants/i }),
+      await screen.findByRole('heading', {
+        name: /Superadmin Store Console — Products, Prices & Orders/i,
+      }),
     ).toBeInTheDocument();
+
+    // Superadmin Orders tab is accessible
+    expect(screen.getByRole('tab', { name: /Customer Orders & DB/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Load 2 Sample Products/i }));
     await user.click(screen.getByRole('button', { name: /Publish 2 Product\(s\) to Store/i }));
@@ -66,18 +60,24 @@ describe('Shop Manager & Role-Based Authentication Flows', () => {
     expect(within(garamCard).getByText('₹320')).toBeInTheDocument();
   });
 
-  it('allows owner to import bulk CSV products and apply bulk pack variants', async () => {
+  it('allows Superadmin to import CSV, apply bulk variants, and edit product name, prices & details', async () => {
     const user = userEvent.setup();
-    renderAt('/login');
+    renderAt('/admin');
+
+    expect(
+      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+    ).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
     await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
     await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
     await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
-    await user.click(screen.getByRole('button', { name: /Create Store Owner Account/i }));
+    await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
     expect(
-      await screen.findByRole('heading', { name: /Shop Manager — Bulk Products & Variants/i }),
+      await screen.findByRole('heading', {
+        name: /Superadmin Store Console — Products, Prices & Orders/i,
+      }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /CSV Bulk Import/i }));
@@ -87,8 +87,29 @@ describe('Shop Manager & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('button', { name: /Import 3 Valid Product\(s\)/i }));
     expect(await screen.findByText(/Imported 3 product\(s\) from CSV/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Bulk Variants & Catalog \(20\)/i }));
-    await user.click(screen.getByRole('checkbox', { name: /Select Chilli Powder/i }));
+    await user.click(screen.getByRole('tab', { name: /Edit Products & Prices \(20\)/i }));
+
+    // Edit an existing product's name, description, and pack price
+    const chilliRow = screen.getByRole('checkbox', { name: /Select Chilli Powder/i }).closest('div')!;
+    await user.click(within(chilliRow).getByRole('button', { name: /Edit Product/i }));
+
+    const nameInput = screen.getByLabelText(/Product Name \*/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Guntur Royal Chilli Powder');
+
+    const descInput = screen.getByLabelText(/Product Description \*/i);
+    await user.clear(descInput);
+    await user.type(descInput, 'Sun-dried Guntur chilli powder freshly ground to order.');
+
+    const firstPriceInput = screen.getByLabelText(/Chilli Powder variant 1 selling price/i);
+    await user.clear(firstPriceInput);
+    await user.type(firstPriceInput, '199');
+
+    await user.click(screen.getByRole('button', { name: /Save Product Changes/i }));
+    expect(await screen.findByText(/Saved changes to "Guntur Royal Chilli Powder"/i)).toBeInTheDocument();
+
+    // Also test bulk variant application across selected products
+    await user.click(screen.getByRole('checkbox', { name: /Select Guntur Royal Chilli Powder/i }));
     await user.click(screen.getByRole('checkbox', { name: /Select Turmeric Powder/i }));
 
     await user.click(screen.getByRole('button', { name: /Apply Variants to 2 Selected/i }));
@@ -98,7 +119,10 @@ describe('Shop Manager & Role-Based Authentication Flows', () => {
 
     await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
     expect(screen.getByRole('heading', { name: /All Products \(20\)/i })).toBeInTheDocument();
-    const mirchiCard = screen.getByRole('link', { name: 'Chilli Powder' }).closest('article')!;
+    const mirchiCard = screen
+      .getByRole('link', { name: 'Guntur Royal Chilli Powder' })
+      .closest('article')!;
+    expect(within(mirchiCard).getByText('₹199')).toBeInTheDocument();
     expect(within(mirchiCard).getByRole('button', { name: '1 kg Bulk Pack' })).toBeInTheDocument();
   });
 });

@@ -7,8 +7,8 @@ import {
   PackageSearch,
   PhoneCall,
   PlusCircle,
+  ShieldCheck,
   ShoppingBag,
-  User,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -182,17 +182,6 @@ export function SiteHeader() {
 
           <div className={styles.actions}>
             <Link
-              to={user ? '/account' : '/login'}
-              className={styles.wishlistBtn}
-              aria-label={user ? `Account profile for ${user.fullName}` : 'Sign in or create account'}
-            >
-              <User size={17} aria-hidden="true" />
-              <span className={styles.hideMobile}>
-                {user ? user.fullName.split(' ')[0] : 'Sign In'}
-              </span>
-            </Link>
-
-            <Link
               to="/wishlist"
               className={styles.wishlistBtn}
               aria-label={`Saved wishlist (${wishlistCount} items)`}
@@ -222,6 +211,20 @@ export function SiteHeader() {
               )}
               <span className={`${styles.cartCount} tabular-nums`}>{totalItems}</span>
             </button>
+
+            <Link
+              to={isStaffOrAdmin ? '/admin' : '/login?redirect=%2Fadmin'}
+              className={styles.superadminBtn}
+              aria-label={isStaffOrAdmin ? 'Open Superadmin Console' : 'Superadmin Login'}
+              title={
+                isStaffOrAdmin
+                  ? `Superadmin Console (${user?.fullName ?? 'Admin'})`
+                  : 'Superadmin Login'
+              }
+            >
+              <ShieldCheck size={17} aria-hidden="true" />
+              <span className={styles.hideMobile}>Superadmin</span>
+            </Link>
           </div>
         </div>
 

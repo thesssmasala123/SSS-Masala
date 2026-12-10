@@ -275,3 +275,200 @@ export function mergeServerProductVariants(
     variants: merged,
   };
 }
+
+/**
+ * Validates and applies partial or full product edits (`name`, `categorySlug`, `price`, `mrp`,
+ * `packSize`, `description`, `ingredients`, `storage`, `tags`, `image`, `featured`, `bestSeller`,
+ * `variants`) onto an existing `ServerProduct`.
+ */
+export function applyServerProductUpdates(
+  product: ServerProduct,
+  rawUpdates: unknown,
+  categories: ServerCategory[],
+): { product?: ServerProduct; unsetFields: string[]; error?: string } {
+  if (!rawUpdates || typeof rawUpdates !== 'object') {
+    return { unsetFields: [], error: 'Update payload must be a JSON object.' };
+  }
+
+  const payload = rawUpdates as IncomingProductPayload;
+  const categoryMap = new Map(categories.map((c) => [c.slug, c]));
+  const unsetFields: string[] = [];
+
+  const next: ServerProduct = { ...product };
+
+  if (payload.name !== undefined) {
+    const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+    if (!name) {
+      return { unsetFields: [], error: 'Product name cannot be empty.' };
+    }
+    next.name = name;
+  }
+
+  if (payload.categorySlug !== undefined) {
+    const categorySlug =
+      typeof payload.categorySlug === 'string' ? payload.categorySlug.trim().toLowerCase() : '';
+    if (!VALID_CATEGORY_SLUGS.has(categorySlug)) {
+      return { unsetFields: [], error: `Invalid categorySlug "${categorySlug}".` };
+    }
+    next.categorySlug = categorySlug;
+    next.category = categoryMap.get(categorySlug)?.name ?? next.category;
+  }
+
+  if (payload.subcategory !== undefined) {
+    const sub = typeof payload.subcategory === 'string' ? payload.subcategory.trim() : '';
+    if (sub) {
+      next.subcategory = sub;
+    } else {
+      delete next.subcategory;
+      unsetFields.push('subcategory');
+    }
+  }
+
+  if (payload.description !== undefined) {
+    const desc = typeof payload.description === 'string' ? payload.description.trim() : '';
+    if (!desc) {
+      return { unsetFields: [], error: 'Product description cannot be empty.' };
+    }
+    next.description = desc;
+  }
+
+  if (payload.ingredients !== undefined) {
+    const parsedIngredients = Array.isArray(payload.ingredients)
+      ? payload.ingredients.map((item) => String(item).trim()).filter(Boolean)
+      : typeof payload.ingredients === 'string'
+        ? payload.ingredients
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean)
+        : [];
+    if (parsedIngredients.length === 0) {
+      return { unsetFields: [], error: 'Provide at least one ingredient.' };
+    }
+    next.ingredients = parsedIngredients;
+  }
+
+  if (payload.allergenNote !== undefined) {
+    const note = typeof payload.allergenNote === 'string' ? payload.allergenNote.trim() : '';
+    if (note) {
+      next.allergenNote = note;
+    } else {
+      delete next.allergenNote;
+      unsetFields.push('allergenNote');
+    }
+  }
+
+  if (payload.storage !== undefined) {
+    const storage = typeof payload.storage === 'string' ? payload.storage.trim() : '';
+    if (storage) {
+      next.storage = storage;
+    }
+  }
+
+  if (payload.tags !== undefined) {
+    const parsedTags = Array.isArray(payload.tags)
+      ? payload.tags.map((item) => String(item).trim()).filter(Boolean)
+      : typeof payload.tags === 'string'
+        ? payload.tags
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean)
+        : [];
+    next.tags = parsedTags;
+  }
+
+  if (payload.image !== undefined) {
+    const image = typeof payload.image === 'string' ? payload.image.trim() : '';
+    if (!image) {
+      return { unsetFields: [], error: 'Product image URL cannot be empty.' };
+    }
+    next.image = image;
+    const restGallery = (product.gallery ?? []).filter((src) => src && src !== product.image);
+    next.gallery = [image, ...restGallery.filter((src) => src !== image)];
+  }
+
+  if (payload.featured !== undefined) {
+    next.featured = Boolean(payload.featured);
+  }
+
+  if (payload.bestSeller !== undefined) {
+    next.bestSeller = Boolean(payload.bestSeller);
+  }
+
+  if (payload.stockStatus !== undefined) {
+    next.stockStatus =
+      payload.stockStatus === 'sample_limited' ? 'sample_limited' : 'sample_in_stock';
+  }
+
+  if (payload.variants !== undefined) {
+    const { variants, errors } = normalizeVariants(payload.variants);
+    if (errors.length > 0) {
+      return { unsetFields: [], error: errors.join(' ') };
+    }
+    if (variants.length === 0) {
+      return { unsetFields: [], error: 'Provide at least one valid pack variant.' };
+    }
+    const primary = variants[0];
+    next.variants = variants;
+    next.packSize = primary.label;
+    next.price = primary.price;
+    if (primary.mrp && primary.mrp > primary.price) {
+      next.mrp = primary.mrp;
+    } else {
+      delete next.mrp;
+      unsetFields.push('mrp');
+    }
+  } else if (
+    payload.price !== undefined ||
+    payload.mrp !== undefined ||
+    payload.packSize !== undefined
+  ) {
+    const nextPrice =
+      payload.price !== undefined ? Number(payload.price) : Number(next.price);
+    if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+      return { unsetFields: [], error: 'Product price must be a positive number.' };
+    }
+    const roundedPrice = Math.round(nextPrice);
+    const nextPackSize =
+      payload.packSize !== undefined
+        ? typeof payload.packSize === 'string' && payload.packSize.trim()
+          ? payload.packSize.trim()
+          : next.packSize
+        : next.packSize;
+
+    let nextMrp: number | undefined = next.mrp;
+    if (payload.mrp !== undefined) {
+      if (payload.mrp === null || payload.mrp === '') {
+        nextMrp = undefined;
+      } else {
+        const candidateMrp = Number(payload.mrp);
+        if (!Number.isFinite(candidateMrp) || candidateMrp < roundedPrice) {
+          return { unsetFields: [], error: 'MRP must be greater than or equal to price.' };
+        }
+        nextMrp = candidateMrp > roundedPrice ? Math.round(candidateMrp) : undefined;
+      }
+    } else if (nextMrp !== undefined && nextMrp < roundedPrice) {
+      nextMrp = undefined;
+    }
+
+    next.price = roundedPrice;
+    next.packSize = nextPackSize;
+    if (nextMrp !== undefined && nextMrp > roundedPrice) {
+      next.mrp = nextMrp;
+    } else {
+      delete next.mrp;
+      unsetFields.push('mrp');
+    }
+
+    const baseVariants =
+      next.variants && next.variants.length > 0
+        ? [...next.variants]
+        : [{ label: nextPackSize, price: roundedPrice, ...(nextMrp ? { mrp: nextMrp } : {}) }];
+    baseVariants[0] =
+      nextMrp && nextMrp > roundedPrice
+        ? { label: nextPackSize, price: roundedPrice, mrp: nextMrp }
+        : { label: nextPackSize, price: roundedPrice };
+    next.variants = baseVariants;
+  }
+
+  return { product: next, unsetFields };
+}

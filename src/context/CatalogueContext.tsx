@@ -32,7 +32,15 @@ const CATALOGUE_OVERLAY_STORAGE_KEY = 'sss_masala_custom_catalogue_v1';
 interface CatalogueOverlay {
   addedProducts: Product[];
   variantOverrides: Record<string, ProductVariant[]>;
+  productOverrides: Record<string, Partial<Product>>;
   deletedIds: string[];
+}
+
+export interface UpdateProductResult {
+  ok: boolean;
+  product?: Product;
+  persistedToDb: boolean;
+  error?: string;
 }
 
 export interface BulkAddResult {
@@ -63,6 +71,7 @@ interface CatalogueContextValue {
   getCategoryProductCount: (categorySlug: CategorySlug) => number;
   queryProducts: (options?: Omit<ProductQueryOptions, 'productsSource'>) => Product[];
   addBulkProducts: (inputs: CreateProductInput[]) => Promise<BulkAddResult>;
+  updateProduct: (productId: string, updates: Partial<Product>) => Promise<UpdateProductResult>;
   updateProductVariants: (
     productId: string,
     variants: ProductVariant[],
@@ -91,6 +100,7 @@ const initialProducts = productsData as Product[];
 const EMPTY_OVERLAY: CatalogueOverlay = {
   addedProducts: [],
   variantOverrides: {},
+  productOverrides: {},
   deletedIds: [],
 };
 
@@ -105,6 +115,10 @@ function loadCatalogueOverlay(): CatalogueOverlay {
       variantOverrides:
         parsed.variantOverrides && typeof parsed.variantOverrides === 'object'
           ? parsed.variantOverrides
+          : {},
+      productOverrides:
+        parsed.productOverrides && typeof parsed.productOverrides === 'object'
+          ? parsed.productOverrides
           : {},
       deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
     };
@@ -122,6 +136,15 @@ function saveCatalogueOverlay(overlay: CatalogueOverlay) {
   }
 }
 
+function applyOverlayToProduct(product: Product, overlay: CatalogueOverlay): Product {
+  const prodOverride = overlay.productOverrides[product.id];
+  const merged = prodOverride ? { ...product, ...prodOverride } : product;
+  const varOverride = overlay.variantOverrides[product.id];
+  return varOverride && varOverride.length > 0
+    ? applyVariantsToProduct(merged, varOverride, 'replace')
+    : merged;
+}
+
 function mergeCatalogueWithOverlay(base: Product[], overlay: CatalogueOverlay): Product[] {
   const deletedSet = new Set(overlay.deletedIds);
   const existingIds = new Set<string>();
@@ -129,16 +152,12 @@ function mergeCatalogueWithOverlay(base: Product[], overlay: CatalogueOverlay): 
     .filter((p) => !deletedSet.has(p.id))
     .map((p) => {
       existingIds.add(p.id);
-      const override = overlay.variantOverrides[p.id];
-      return override && override.length > 0 ? applyVariantsToProduct(p, override, 'replace') : p;
+      return applyOverlayToProduct(p, overlay);
     });
 
   const extra = overlay.addedProducts
     .filter((p) => !deletedSet.has(p.id) && !existingIds.has(p.id))
-    .map((p) => {
-      const override = overlay.variantOverrides[p.id];
-      return override && override.length > 0 ? applyVariantsToProduct(p, override, 'replace') : p;
-    });
+    .map((p) => applyOverlayToProduct(p, overlay));
 
   return [...mergedBase, ...extra];
 }
@@ -258,6 +277,153 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       }));
 
       return { ok: true, added: addedProducts, persistedToDb };
+    },
+    [categories, products, persistOverlay],
+  );
+
+  const updateProduct = useCallback(
+    async (productId: string, updates: Partial<Product>): Promise<UpdateProductResult> => {
+      const target = products.find((p) => p.id === productId);
+      if (!target) {
+        return { ok: false, persistedToDb: false, error: 'Product not found.' };
+      }
+
+      const trimmedName =
+        updates.name !== undefined ? updates.name.trim() : target.name;
+      if (!trimmedName) {
+        return { ok: false, persistedToDb: false, error: 'Product name cannot be empty.' };
+      }
+
+      const nextCategorySlug = updates.categorySlug ?? target.categorySlug;
+      const nextCategory =
+        categories.find((c) => c.slug === nextCategorySlug)?.name ?? target.category;
+
+      const nextVariants =
+        updates.variants && updates.variants.length > 0
+          ? updates.variants
+          : target.variants && target.variants.length > 0
+            ? target.variants
+            : [{ label: target.packSize, price: target.price, ...(target.mrp ? { mrp: target.mrp } : {}) }];
+
+      const primaryVariant = nextVariants[0];
+      const nextPrice =
+        updates.variants && updates.variants.length > 0
+          ? primaryVariant.price
+          : updates.price !== undefined
+            ? Math.round(updates.price)
+            : target.price;
+      const nextPackSize =
+        updates.variants && updates.variants.length > 0
+          ? primaryVariant.label
+          : updates.packSize !== undefined
+            ? updates.packSize.trim() || target.packSize
+            : target.packSize;
+      const nextMrp =
+        updates.variants && updates.variants.length > 0
+          ? primaryVariant.mrp
+          : 'mrp' in updates
+            ? updates.mrp && updates.mrp > nextPrice
+              ? Math.round(updates.mrp)
+              : undefined
+            : target.mrp;
+
+      if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+        return { ok: false, persistedToDb: false, error: 'Price must be greater than zero.' };
+      }
+
+      const syncedVariants = nextVariants.map((v, index) =>
+        index === 0 && !updates.variants
+          ? {
+              label: nextPackSize,
+              price: nextPrice,
+              ...(nextMrp && nextMrp > nextPrice ? { mrp: nextMrp } : {}),
+            }
+          : v,
+      );
+
+      const nextImage = updates.image !== undefined ? updates.image.trim() : target.image;
+      const mergedLocal: Product = {
+        ...target,
+        ...updates,
+        name: trimmedName,
+        categorySlug: nextCategorySlug,
+        category: nextCategory,
+        price: nextPrice,
+        packSize: nextPackSize,
+        variants: syncedVariants,
+        image: nextImage || target.image,
+        gallery:
+          nextImage && nextImage !== target.image
+            ? [nextImage, ...(target.gallery ?? []).filter((g) => g !== target.image && g !== nextImage)]
+            : target.gallery,
+      };
+      if (nextMrp && nextMrp > nextPrice) {
+        mergedLocal.mrp = nextMrp;
+      } else {
+        delete mergedLocal.mrp;
+      }
+
+      let finalProduct = mergedLocal;
+      let persistedToDb = false;
+
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: mergedLocal.name,
+            categorySlug: mergedLocal.categorySlug,
+            subcategory: mergedLocal.subcategory ?? '',
+            description: mergedLocal.description,
+            ingredients: mergedLocal.ingredients,
+            allergenNote: mergedLocal.allergenNote ?? '',
+            storage: mergedLocal.storage,
+            tags: mergedLocal.tags,
+            image: mergedLocal.image,
+            featured: mergedLocal.featured,
+            bestSeller: mergedLocal.bestSeller,
+            stockStatus: mergedLocal.stockStatus,
+            variants: mergedLocal.variants,
+          }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { source?: string; product?: Product };
+          if (json.product) {
+            finalProduct = json.product;
+          }
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseProducts((prev) =>
+              prev.map((p) => (p.id === productId ? finalProduct : p)),
+            );
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, persistedToDb: false, error: rejection };
+          }
+        }
+      } catch {
+        // Fallback persisted below
+      }
+
+      if (!persistedToDb) {
+        persistOverlay((prev) => {
+          const nextVarOverrides = { ...prev.variantOverrides };
+          delete nextVarOverrides[productId];
+          return {
+            ...prev,
+            variantOverrides: nextVarOverrides,
+            productOverrides: {
+              ...prev.productOverrides,
+              [productId]: finalProduct,
+            },
+          };
+        });
+      }
+
+      return { ok: true, product: finalProduct, persistedToDb };
     },
     [categories, products, persistOverlay],
   );
@@ -434,7 +600,8 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       categories,
       products,
       dataSource,
-      customProductCount: overlay.addedProducts.length,
+      customProductCount:
+        overlay.addedProducts.length + Object.keys(overlay.productOverrides).length,
       getCategoryBySlug: (slug) => getCategoryBySlug(slug, categories),
       getProductBySlug: (slug) => getProductBySlug(slug, products),
       getProductsByIds: (ids) => getProductsByIds(ids, products),
@@ -444,6 +611,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       getCategoryProductCount: (slug) => getCategoryProductCount(slug, products),
       queryProducts: (options) => queryProducts({ ...options, productsSource: products }),
       addBulkProducts,
+      updateProduct,
       updateProductVariants,
       applyBulkVariants,
       deleteProduct,
@@ -454,7 +622,9 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       products,
       dataSource,
       overlay.addedProducts.length,
+      overlay.productOverrides,
       addBulkProducts,
+      updateProduct,
       updateProductVariants,
       applyBulkVariants,
       deleteProduct,

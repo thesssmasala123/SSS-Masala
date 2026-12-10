@@ -470,6 +470,37 @@ describe('Express + MongoDB Backend API & RBAC', () => {
       (variantRes.body.product as { variants: Array<{ label: string }> }).variants,
     ).toHaveLength(2);
 
+    // Superadmin (owner) and staff can edit full product name, price, and description via PUT /api/products/:id
+    const editRes = await dispatchRequest(
+      app,
+      'PUT',
+      `/api/products/${added[0].id}`,
+      {
+        name: 'Royal Garam Masala Special',
+        categorySlug: 'masalas',
+        description: 'Freshly stone-ground royal garam masala blend.',
+        ingredients: ['Cloves', 'Cinnamon', 'Green Cardamom'],
+        variants: [
+          { label: '100 g', price: 160, mrp: 185 },
+          { label: '250 g', price: 350, mrp: 390 },
+        ],
+      },
+      ownerCookie,
+    );
+    expect(editRes.status).toBe(200);
+    expect((editRes.body.product as { name: string }).name).toBe('Royal Garam Masala Special');
+    expect((editRes.body.product as { price: number }).price).toBe(160);
+
+    // Invalid empty name returns 400
+    const badEditRes = await dispatchRequest(
+      app,
+      'PUT',
+      `/api/products/${added[0].id}`,
+      { name: '   ' },
+      ownerCookie,
+    );
+    expect(badEditRes.status).toBe(400);
+
     // Staff cannot delete products (403); owner can delete products (200)
     const staffDelRes = await dispatchRequest(
       app,
