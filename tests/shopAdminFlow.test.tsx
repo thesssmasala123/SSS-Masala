@@ -100,24 +100,30 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
 
     await user.click(screen.getByRole('tab', { name: /Edit Products & Prices 20/i }));
 
-    // Edit an existing product's name, description, and pack price
-    const chilliCheckbox = screen.getByRole('checkbox', { name: /Select Chilli Powder/i });
-    const chilliRow = chilliCheckbox.closest('.productManageMain') ?? chilliCheckbox.closest('div')!.parentElement!;
-    await user.click(within(chilliRow as HTMLElement).getByRole('button', { name: /Edit Product/i }));
+    // Edit an existing product via the official Edit Product modal dialog
+    await user.click(screen.getByRole('button', { name: 'Edit Chilli Powder' }));
+    const editDialog = screen.getByRole('dialog');
 
-    const nameInput = screen.getByLabelText(/Product Name \*/i);
+    const nameInput = within(editDialog).getByLabelText(/Product Name \*/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'Guntur Royal Chilli Powder');
 
-    const descInput = screen.getByLabelText(/Product Description \*/i);
+    // Verify Category dropdown works cleanly inside the modal
+    const categorySelect = within(editDialog).getByLabelText(/Category \*/i);
+    await user.selectOptions(categorySelect, 'masalas');
+    await user.selectOptions(categorySelect, 'spice-powders');
+
+    const descInput = within(editDialog).getByLabelText(/Product Description \*/i);
     await user.clear(descInput);
     await user.type(descInput, 'Sun-dried Guntur chilli powder freshly ground to order.');
 
-    const firstPriceInput = screen.getByLabelText(/Chilli Powder variant 1 selling price/i);
+    const firstPriceInput = within(editDialog).getByLabelText(
+      /Chilli Powder variant 1 selling price/i,
+    );
     await user.clear(firstPriceInput);
     await user.type(firstPriceInput, '199');
 
-    await user.click(screen.getByRole('button', { name: /Save Product Changes/i }));
+    await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
     expect(await screen.findByText(/Saved changes to "Guntur Royal Chilli Powder"/i)).toBeInTheDocument();
 
     // Open collapsible Bulk Pack / Price Tool and apply variants across selected products
