@@ -928,7 +928,7 @@ export function ShopAdminPage() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={`container ${styles.page}`}>
       {/* =====================================================
           MINIMAL STUDIO HEADER
          ===================================================== */}
@@ -1109,9 +1109,50 @@ export function ShopAdminPage() {
               </div>
 
               {adminOrders.length === 0 ? (
-                <p className={styles.mutedText}>
-                  No customer orders yet. Orders placed via Checkout appear here automatically.
-                </p>
+                <div className={styles.sectionBlock} style={{ paddingTop: 0, borderTop: 'none' }}>
+                  <p className={styles.mutedText}>
+                    No customer orders yet. Orders placed via Checkout appear here automatically.
+                  </p>
+                  <div className={styles.tableWrap}>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th>Category</th>
+                          <th>Products</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {categories.map((cat) => {
+                          const catCount = products.filter(
+                            (p) => p.categorySlug === cat.slug,
+                          ).length;
+                          return (
+                            <tr key={cat.slug}>
+                              <td>
+                                <strong>{cat.name}</strong>
+                              </td>
+                              <td className="tabular-nums">{catCount} items</td>
+                              <td style={{ textAlign: 'right' }}>
+                                <button
+                                  type="button"
+                                  className={styles.iconBtn}
+                                  onClick={() => {
+                                    setMainTab('products');
+                                    setProductsSubTab('catalog');
+                                    setCatalogCatFilter(cat.slug);
+                                  }}
+                                >
+                                  Manage <ArrowRight size={12} aria-hidden="true" />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               ) : (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
