@@ -187,12 +187,15 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
 
       expect(screen.queryByRole('button', { name: /Next hero slide/i })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Pause hero slideshow/i })).not.toBeInTheDocument();
-      expect(screen.getByText('01 / 03')).toBeInTheDocument();
+      expect(screen.queryByText('01 / 03')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Bring Home the Taste of Tradition/i }),
+      ).toBeInTheDocument();
 
       act(() => {
         vi.advanceTimersByTime(2900);
       });
-      expect(screen.getByText('02 / 03')).toBeInTheDocument();
+      expect(screen.queryByText('02 / 03')).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: /Fresh Dosa Batter & Ginger-Garlic Paste/i }),
       ).toBeInTheDocument();

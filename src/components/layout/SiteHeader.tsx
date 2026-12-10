@@ -6,8 +6,8 @@ import {
   Menu,
   PackageSearch,
   PhoneCall,
-  ShieldCheck,
   ShoppingBag,
+  User,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -213,17 +213,12 @@ export function SiteHeader() {
             </button>
 
             <Link
-              to={isStaffOrAdmin ? '/admin' : '/login?redirect=%2Fadmin'}
-              className={styles.superadminBtn}
-              aria-label={isStaffOrAdmin ? 'Open Superadmin Console' : 'Superadmin Login'}
-              title={
-                isStaffOrAdmin
-                  ? `Superadmin Console (${user?.fullName ?? 'Admin'})`
-                  : 'Superadmin Login'
-              }
+              to={isStaffOrAdmin ? '/admin' : user ? '/account' : '/login?redirect=%2Fadmin'}
+              className={styles.loginIconBtn}
+              aria-label={isStaffOrAdmin ? 'Store Admin' : user ? 'My Account' : 'Login'}
+              title={isStaffOrAdmin ? 'Store Admin' : user ? 'My Account' : 'Login'}
             >
-              <ShieldCheck size={17} aria-hidden="true" />
-              <span className={styles.hideMobile}>Superadmin</span>
+              <User size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>

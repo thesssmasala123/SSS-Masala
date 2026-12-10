@@ -140,10 +140,10 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 onClick={onClose}
               >
                 {isStaffOrAdmin
-                  ? 'Superadmin Console'
+                  ? 'Store Admin'
                   : user
                     ? `My Account (${user.fullName.split(' ')[0]})`
-                    : 'Superadmin Login'}
+                    : 'Login'}
               </Link>
               <Link to="/faq" className={styles.link} onClick={onClose}>
                 Storage &amp; FAQ

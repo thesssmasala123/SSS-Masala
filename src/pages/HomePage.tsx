@@ -92,37 +92,11 @@ export function HomePage() {
             </div>
 
             <div className={styles.heroBottomBar}>
-              <div className={styles.heroControls}>
-                <span className={`${styles.slideCounter} tabular-nums`}>
-                  {String(safeSlideIdx + 1).padStart(2, '0')} /{' '}
-                  {String(heroSlides.length).padStart(2, '0')}
-                </span>
-
-                <div className={styles.dots} aria-hidden="true">
-                  {heroSlides.map((slide, idx) => (
-                    <span
-                      key={slide.id}
-                      className={`${styles.dotIndicator} ${
-                        idx === safeSlideIdx ? styles.dotActive : ''
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
               <a href="#all-products-section" className={styles.scrollCueBtn}>
                 <span>Browse All {allProducts.length} Products</span>
                 <ArrowDown size={16} aria-hidden="true" />
               </a>
             </div>
-          </div>
-
-          <div className={styles.heroProgressTrack} aria-hidden="true">
-            <div
-              key={currentSlide.id}
-              className={styles.heroProgressBar}
-              style={{ animationDuration: `${HERO_SLIDE_INTERVAL_MS}ms` }}
-            />
           </div>
         </div>
       </section>

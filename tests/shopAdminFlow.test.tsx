@@ -16,11 +16,13 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
   it('removes public customer signup, places Superadmin button beside Cart, and lets Superadmin add products', async () => {
     const user = userEvent.setup();
 
-    // Header exposes Superadmin Login beside Cart without public Customer Sign Up
+    // Header exposes icon-only Login beside Cart without public Customer Sign Up or visible Superadmin label
     renderAt('/');
     const header = screen.getByRole('banner');
-    expect(within(header).getByRole('link', { name: /Superadmin Login/i })).toBeInTheDocument();
-    await user.click(within(header).getByRole('link', { name: /Superadmin Login/i }));
+    expect(within(header).queryByText(/Superadmin/i)).not.toBeInTheDocument();
+    const loginLink = within(header).getByRole('link', { name: /^Login$/i });
+    expect(loginLink).toBeInTheDocument();
+    await user.click(loginLink);
 
     expect(
       await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
