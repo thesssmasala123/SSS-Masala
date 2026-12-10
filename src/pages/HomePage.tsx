@@ -2,70 +2,12 @@ import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
-import { SITE_CONFIG } from '../config/site';
 import { useCatalogue } from '../context/CatalogueContext';
+import { DEFAULT_STORE_SETTINGS, useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './HomePage.module.css';
 
 const HERO_SLIDE_INTERVAL_MS = 2800;
-
-interface HeroSlide {
-  id: string;
-  eyebrow: string;
-  headline: string;
-  description: string;
-  primaryLabel: string;
-  primaryTo: string;
-  secondaryLabel: string;
-  secondaryTo: string;
-  image: string;
-  imageAlt: string;
-}
-
-const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: 'tradition',
-    eyebrow: 'Pure Spices & Pickles',
-    headline: SITE_CONFIG.heroCopy.headline,
-    description:
-      'Fresh spice powders, everyday masalas, dosa batters, and homemade pickles made for your kitchen.',
-    primaryLabel: SITE_CONFIG.heroCopy.primaryCtaLabel,
-    primaryTo: '/shop',
-    secondaryLabel: SITE_CONFIG.heroCopy.secondaryCtaLabel,
-    secondaryTo: '/category/pickles',
-    image: '/images/hero/pantry-hero.jpg',
-    imageAlt:
-      'Assorted Indian masalas, spices in brass bowls, and traditional glass pickle jars on cream linen',
-  },
-  {
-    id: 'batters-pastes',
-    eyebrow: 'Fresh Every Day',
-    headline: 'Fresh Dosa Batter & Ginger-Garlic Paste',
-    description:
-      'Ready-to-cook Dosa Batter, soft Idli Batter, and smooth Ginger and Garlic Paste for quick daily meals.',
-    primaryLabel: 'Shop Pastes & Batters',
-    primaryTo: '/category/batters-pastes',
-    secondaryLabel: 'Browse Pickles',
-    secondaryTo: '/category/pickles',
-    image: '/images/hero/batters-paste-banner.jpg',
-    imageAlt:
-      'Stoneware bowl of fermented idli and dosa batter beside fluffy idlis, golden dosa, and a glass jar of creamy ginger-garlic paste with whole garlic and fresh ginger',
-  },
-  {
-    id: 'craft',
-    eyebrow: 'Daily Kitchen Spices',
-    headline: 'Fresh Spice Powders & Masala Mixes',
-    description:
-      'Everyday Chilli, Turmeric, and Coriander powders along with Sambar, Rasam, Biryani Masala, and roasted podis.',
-    primaryLabel: 'Shop Masalas & Podis',
-    primaryTo: '/category/masalas',
-    secondaryLabel: 'Shop Spice Powders',
-    secondaryTo: '/category/spice-powders',
-    image: '/images/hero/powders-podis-banner.jpg',
-    imageAlt:
-      'Brass and ceramic bowls filled with vibrant chilli, turmeric, and coriander powders alongside sambar masala and roasted groundnut podi',
-  },
-];
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -82,6 +24,9 @@ export function HomePage() {
   });
 
   const { categories, products: allProducts, getBestSellers, queryProducts } = useCatalogue();
+  const { settings } = useSiteSettings();
+  const heroSlides =
+    settings.heroSlides.length > 0 ? settings.heroSlides : DEFAULT_STORE_SETTINGS.heroSlides;
 
   // Full-page hero automatic slideshow state
   const [slideIdx, setSlideIdx] = useState(0);
@@ -89,16 +34,17 @@ export function HomePage() {
   // Category filter tab for the full product grid below the banner
   const [activeTab, setActiveTab] = useState<string>('all');
 
-  const currentSlide = HERO_SLIDES[slideIdx];
+  const safeSlideIdx = slideIdx % heroSlides.length;
+  const currentSlide = heroSlides[safeSlideIdx];
 
   // Continuously auto-advance full-page hero banner every 2.8 seconds
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+      setSlideIdx((prev) => (prev + 1) % heroSlides.length);
     }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [heroSlides.length]);
 
   const displayedProducts =
     activeTab === 'all'
@@ -148,16 +94,16 @@ export function HomePage() {
             <div className={styles.heroBottomBar}>
               <div className={styles.heroControls}>
                 <span className={`${styles.slideCounter} tabular-nums`}>
-                  {String(slideIdx + 1).padStart(2, '0')} /{' '}
-                  {String(HERO_SLIDES.length).padStart(2, '0')}
+                  {String(safeSlideIdx + 1).padStart(2, '0')} /{' '}
+                  {String(heroSlides.length).padStart(2, '0')}
                 </span>
 
                 <div className={styles.dots} aria-hidden="true">
-                  {HERO_SLIDES.map((slide, idx) => (
+                  {heroSlides.map((slide, idx) => (
                     <span
                       key={slide.id}
                       className={`${styles.dotIndicator} ${
-                        idx === slideIdx ? styles.dotActive : ''
+                        idx === safeSlideIdx ? styles.dotActive : ''
                       }`}
                     />
                   ))}

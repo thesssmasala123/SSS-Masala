@@ -39,17 +39,28 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       }),
     ).toBeInTheDocument();
 
-    // Superadmin Orders tab is accessible
+    // Superadmin Orders & Website tabs are accessible
     expect(screen.getByRole('tab', { name: /Customer Orders & DB/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Website & Categories/i })).toBeInTheDocument();
 
+    await user.click(screen.getByRole('tab', { name: /Bulk Add Products/i }));
     await user.click(screen.getByRole('button', { name: /Load 2 Sample Products/i }));
     await user.click(screen.getByRole('button', { name: /Publish 2 Product\(s\) to Store/i }));
     expect(
       await screen.findByText(/Published 2 new product\(s\) with variants/i),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
+    // Update Website Shipping & Headline via Superadmin Website & Categories tab
+    await user.click(screen.getByRole('tab', { name: /Website & Categories/i }));
+    const brandInput = screen.getByLabelText(/Store Brand Name/i);
+    await user.clear(brandInput);
+    await user.type(brandInput, 'SSS Heritage Masala');
+    await user.click(screen.getByRole('button', { name: /Save Website Settings/i }));
+    expect(await screen.findByText(/Published website settings live/i)).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('link', { name: /View Live Storefront/i })[0]);
     expect(screen.getByRole('heading', { name: /All Products \(19\)/i })).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByText('SSS Heritage Masala')).toBeInTheDocument();
 
     const main = screen.getByRole('main');
     const garamLink = within(main).getByRole('link', { name: 'Garam Masala Powder' });
@@ -87,11 +98,12 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('button', { name: /Import 3 Valid Product\(s\)/i }));
     expect(await screen.findByText(/Imported 3 product\(s\) from CSV/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Edit Products & Prices \(20\)/i }));
+    await user.click(screen.getByRole('tab', { name: /Edit Products & Prices 20/i }));
 
     // Edit an existing product's name, description, and pack price
-    const chilliRow = screen.getByRole('checkbox', { name: /Select Chilli Powder/i }).closest('div')!;
-    await user.click(within(chilliRow).getByRole('button', { name: /Edit Product/i }));
+    const chilliCheckbox = screen.getByRole('checkbox', { name: /Select Chilli Powder/i });
+    const chilliRow = chilliCheckbox.closest('.productManageMain') ?? chilliCheckbox.closest('div')!.parentElement!;
+    await user.click(within(chilliRow as HTMLElement).getByRole('button', { name: /Edit Product/i }));
 
     const nameInput = screen.getByLabelText(/Product Name \*/i);
     await user.clear(nameInput);
@@ -108,7 +120,8 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('button', { name: /Save Product Changes/i }));
     expect(await screen.findByText(/Saved changes to "Guntur Royal Chilli Powder"/i)).toBeInTheDocument();
 
-    // Also test bulk variant application across selected products
+    // Open collapsible Bulk Pack / Price Tool and apply variants across selected products
+    await user.click(screen.getByRole('button', { name: /Bulk Pack \/ Price Tool/i }));
     await user.click(screen.getByRole('checkbox', { name: /Select Guntur Royal Chilli Powder/i }));
     await user.click(screen.getByRole('checkbox', { name: /Select Turmeric Powder/i }));
 
@@ -117,7 +130,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       await screen.findByText(/Applied 1 variant\(s\) to 2 product\(s\)/i),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: /View Live Storefront/i }));
+    await user.click(screen.getAllByRole('link', { name: /View Live Storefront/i })[0]);
     expect(screen.getByRole('heading', { name: /All Products \(20\)/i })).toBeInTheDocument();
     const mirchiCard = screen
       .getByRole('link', { name: 'Guntur Royal Chilli Powder' })

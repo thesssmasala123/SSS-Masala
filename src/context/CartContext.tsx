@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import { SITE_CONFIG } from '../config/site';
+import { useSiteSettings } from './SiteSettingsContext';
 import { trackEvent } from '../services/analyticsService';
 import {
   clearCartStorage,
@@ -111,6 +111,7 @@ export interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { settings } = useSiteSettings();
   const [state, dispatch] = useReducer(cartReducer, undefined, () => ({
     items: loadCartFromStorage(),
     isDrawerOpen: false,
@@ -124,11 +125,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const totalItems = state.items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = state.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const shippingEstimate =
-      subtotal === 0 || subtotal >= SITE_CONFIG.freeShippingThreshold
+      subtotal === 0 || subtotal >= settings.freeShippingThreshold
         ? 0
-        : SITE_CONFIG.demoShippingFee;
+        : settings.demoShippingFee;
     const totalEstimate = subtotal + shippingEstimate;
-    const freeShippingRemaining = Math.max(0, SITE_CONFIG.freeShippingThreshold - subtotal);
+    const freeShippingRemaining = Math.max(0, settings.freeShippingThreshold - subtotal);
 
     return {
       items: state.items,

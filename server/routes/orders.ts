@@ -135,7 +135,37 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
         (sum, item) => sum + item.unitPrice * item.quantity,
         0,
       );
-      const shippingEstimate = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+
+      let freeThreshold = FREE_SHIPPING_THRESHOLD;
+      let standardFee = STANDARD_SHIPPING_FEE;
+      try {
+        const settingsCol = db.collection<{
+          _id?: string;
+          freeShippingThreshold?: number;
+          demoShippingFee?: number;
+        }>('site_settings');
+        if (typeof settingsCol?.findOne === 'function') {
+          const settingsDoc = await settingsCol.findOne({ _id: 'storefront' });
+          if (
+            settingsDoc &&
+            typeof settingsDoc.freeShippingThreshold === 'number' &&
+            Number.isFinite(settingsDoc.freeShippingThreshold)
+          ) {
+            freeThreshold = settingsDoc.freeShippingThreshold;
+          }
+          if (
+            settingsDoc &&
+            typeof settingsDoc.demoShippingFee === 'number' &&
+            Number.isFinite(settingsDoc.demoShippingFee)
+          ) {
+            standardFee = settingsDoc.demoShippingFee;
+          }
+        }
+      } catch {
+        // Default shipping constants remain in effect
+      }
+
+      const shippingEstimate = subtotal >= freeThreshold ? 0 : standardFee;
       const totalEstimate = subtotal + shippingEstimate;
 
       const now = new Date();

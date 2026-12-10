@@ -8,6 +8,7 @@ import { ToastRegion } from './components/ui/Toast';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { CatalogueProvider } from './context/CatalogueContext';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import { ToastProvider } from './context/ToastContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { AboutPage } from './pages/AboutPage';
@@ -50,17 +51,18 @@ export function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <CatalogueProvider>
-          <WishlistProvider>
-            <CartProvider>
-              <ScrollToTopAndSpaRecovery />
-              <a href="#main-content" className="skip-link">
-                Skip to main content
-              </a>
-              <SiteHeader />
+        <SiteSettingsProvider>
+          <CatalogueProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <ScrollToTopAndSpaRecovery />
+                <a href="#main-content" className="skip-link">
+                  Skip to main content
+                </a>
+                <SiteHeader />
 
-              <main id="main-content" tabIndex={-1}>
-                <Routes>
+                <main id="main-content" tabIndex={-1}>
+                  <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/shop" element={<ShopPage />} />
                   <Route path="/category/:categorySlug" element={<CategoryPage />} />
@@ -110,6 +112,7 @@ export function App() {
             </CartProvider>
           </WishlistProvider>
         </CatalogueProvider>
+        </SiteSettingsProvider>
       </AuthProvider>
     </ToastProvider>
   );

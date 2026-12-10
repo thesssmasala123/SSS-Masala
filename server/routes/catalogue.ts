@@ -56,6 +56,77 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
     }
   });
 
+  router.put(
+    '/categories/:slug',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const slug = String(req.params.slug ?? '').trim();
+      const existing = await db
+        .collection<ServerCategory>('categories')
+        .findOne({ slug }, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } });
+      if (!existing) {
+        res.status(404).json({ error: 'Category not found' });
+        return;
+      }
+
+      const body = (req.body ?? {}) as {
+        name?: unknown;
+        shortDescription?: unknown;
+        intro?: unknown;
+        filterLabel?: unknown;
+        image?: unknown;
+      };
+
+      const nextName =
+        typeof body.name === 'string' && body.name.trim() ? body.name.trim() : existing.name;
+      const nextShort =
+        typeof body.shortDescription === 'string' && body.shortDescription.trim()
+          ? body.shortDescription.trim()
+          : existing.shortDescription;
+      const nextIntro =
+        typeof body.intro === 'string' && body.intro.trim() ? body.intro.trim() : existing.intro;
+      const nextFilterLabel =
+        typeof body.filterLabel === 'string' && body.filterLabel.trim()
+          ? body.filterLabel.trim()
+          : existing.filterLabel;
+      const nextImage =
+        typeof body.image === 'string' && body.image.trim() ? body.image.trim() : existing.image;
+
+      const updatedCategory: ServerCategory = {
+        ...existing,
+        name: nextName,
+        shortDescription: nextShort,
+        intro: nextIntro,
+        filterLabel: nextFilterLabel,
+        image: nextImage,
+      };
+
+      await db
+        .collection('categories')
+        .updateOne({ slug }, { $set: { ...updatedCategory, updatedAt: new Date() } });
+
+      // Keep product category display labels in sync if the category name changed
+      if (nextName !== existing.name) {
+        const productsCol = db.collection('products') as unknown as {
+          updateMany?: (filter: object, update: object) => Promise<unknown>;
+        };
+        if (typeof productsCol.updateMany === 'function') {
+          await productsCol.updateMany({ categorySlug: slug }, { $set: { category: nextName } });
+        }
+      }
+
+      res.json({ ok: true, source: 'mongodb', category: updatedCategory });
+    },
+  );
+
   router.get('/products', async (_req, res) => {
     try {
       const db = getDbFn();

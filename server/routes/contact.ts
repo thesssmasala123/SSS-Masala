@@ -88,5 +88,33 @@ export function createContactRouter(getDbFn: () => Db | null): Router {
     res.json({ enquiries });
   });
 
+  router.patch('/:referenceId/status', requireRole('shop_staff', 'admin'), async (req, res) => {
+    const db = getDbFn();
+    if (!db) {
+      res.status(503).json({
+        error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+      });
+      return;
+    }
+
+    const referenceId = clean(req.params.referenceId, 40);
+    const rawStatus = clean((req.body as { status?: unknown })?.status, 30);
+    const allowed = new Set(['new', 'in_progress', 'resolved']);
+    if (!allowed.has(rawStatus)) {
+      res.status(400).json({ error: 'Invalid enquiry status.' });
+      return;
+    }
+
+    const result = await db
+      .collection('enquiries')
+      .updateOne({ referenceId }, { $set: { status: rawStatus, updatedAt: new Date().toISOString() } });
+    if (result.matchedCount === 0) {
+      res.status(404).json({ error: 'Enquiry not found' });
+      return;
+    }
+
+    res.json({ ok: true, referenceId, status: rawStatus });
+  });
+
   return router;
 }

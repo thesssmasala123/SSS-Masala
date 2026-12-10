@@ -1,19 +1,20 @@
 import { Link } from 'react-router-dom';
-import { SITE_CONFIG } from '../../config/site';
 import { useCatalogue } from '../../context/CatalogueContext';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import styles from './Footer.module.css';
 
 export function Footer() {
   const { categories } = useCatalogue();
+  const { settings } = useSiteSettings();
 
   return (
     <footer className={styles.footer}>
       <div className="container">
         <div className={styles.grid}>
           <div>
-            <p className={styles.brandHeading}>{SITE_CONFIG.brandName}</p>
-            <p className={styles.brandDesc}>{SITE_CONFIG.brandPromise}</p>
-            <p className={styles.demoNote}>{SITE_CONFIG.demoNoticeShort}</p>
+            <p className={styles.brandHeading}>{settings.brandName}</p>
+            <p className={styles.brandDesc}>{settings.brandPromise}</p>
+            <p className={styles.demoNote}>{settings.demoNoticeShort}</p>
           </div>
 
           <div>
@@ -99,7 +100,7 @@ export function Footer() {
 
         <div className={styles.bottom}>
           <span>
-            &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}.
+            &copy; {new Date().getFullYear()} {settings.brandName}.
           </span>
           <span>Prices shown in INR (₹) • Cash on Delivery &amp; Order Enquiry</span>
         </div>

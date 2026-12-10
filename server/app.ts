@@ -10,6 +10,7 @@ import { createCatalogueRouter } from './routes/catalogue.js';
 import { createContactRouter } from './routes/contact.js';
 import { createHealthRouter } from './routes/health.js';
 import { createOrdersRouter } from './routes/orders.js';
+import { createSettingsRouter } from './routes/settings.js';
 
 export function createApp(getDbFn: () => Db | null = getDb) {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp(getDbFn: () => Db | null = getDb) {
   app.use('/api', createCatalogueRouter(getDbFn));
   app.use('/api/orders', createOrdersRouter(getDbFn));
   app.use('/api/contact', createContactRouter(getDbFn));
+  app.use('/api/settings', createSettingsRouter(getDbFn));
 
   // Serve static frontend build in production
   const distDir = path.resolve(process.cwd(), 'dist');

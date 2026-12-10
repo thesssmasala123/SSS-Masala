@@ -4,7 +4,7 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FormField } from '../components/ui/FormField';
 import { InlineMessage } from '../components/ui/InlineMessage';
-import { SITE_CONFIG } from '../config/site';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { submitContactToApi } from '../services/checkoutService';
 import {
@@ -22,6 +22,7 @@ const INITIAL_CONTACT: ContactFormData = {
 };
 
 export function ContactPage() {
+  const { settings } = useSiteSettings();
   usePageMeta({
     title: 'Contact Us',
     description:
@@ -88,8 +89,8 @@ export function ContactPage() {
             <Mail size={18} className={styles.infoIcon} aria-hidden="true" />
             <div>
               <span className={styles.label}>Email</span>
-              <a href={`mailto:${SITE_CONFIG.contact.email}`} className={styles.muted}>
-                {SITE_CONFIG.contact.email}
+              <a href={`mailto:${settings.contact.email}`} className={styles.muted}>
+                {settings.contact.email}
               </a>
             </div>
           </div>
@@ -99,10 +100,10 @@ export function ContactPage() {
             <div>
               <span className={styles.label}>Phone</span>
               <a
-                href={`tel:${SITE_CONFIG.contact.phone.replace(/\s+/g, '')}`}
+                href={`tel:${settings.contact.phone.replace(/\s+/g, '')}`}
                 className={styles.muted}
               >
-                {SITE_CONFIG.contact.phone}
+                {settings.contact.phone}
               </a>
             </div>
           </div>
@@ -112,9 +113,9 @@ export function ContactPage() {
             <div>
               <span className={styles.label}>Address</span>
               <span className={styles.muted}>
-                {SITE_CONFIG.contact.addressLine1}
+                {settings.contact.addressLine1}
                 <br />
-                {SITE_CONFIG.contact.addressLine2}
+                {settings.contact.addressLine2}
               </span>
             </div>
           </div>
@@ -123,7 +124,7 @@ export function ContactPage() {
             <Clock size={18} className={styles.infoIcon} aria-hidden="true" />
             <div>
               <span className={styles.label}>Support Hours</span>
-              <span className={styles.muted}>{SITE_CONFIG.contact.hours}</span>
+              <span className={styles.muted}>{settings.contact.hours}</span>
             </div>
           </div>
 

@@ -85,6 +85,8 @@ function createMockDb() {
   const insertedOrders: Array<Record<string, unknown>> = [];
   const insertedEnquiries: Array<Record<string, unknown>> = [];
   const usersStore: Array<Record<string, unknown>> = [];
+  let categoriesStore = loadLocalCategories().map((c) => ({ ...c }));
+  let siteSettingsStore: Record<string, unknown> | null = null;
   let productsStore = loadLocalProducts().map((p) => ({ ...p }));
 
   const mockDb = {
@@ -93,12 +95,31 @@ function createMockDb() {
     collection: (name: string) => {
       if (name === 'categories') {
         return {
-          countDocuments: async () => loadLocalCategories().length,
+          countDocuments: async () => categoriesStore.length,
           find: () => ({
             sort: () => ({
-              toArray: async () => loadLocalCategories(),
+              toArray: async () => categoriesStore,
             }),
-            toArray: async () => loadLocalCategories(),
+            toArray: async () => categoriesStore,
+          }),
+          findOne: async (query: { slug?: string }) =>
+            categoriesStore.find((c) => c.slug === query.slug) ?? null,
+          updateOne: vi.fn(
+            async (filter: { slug?: string }, update: { $set?: Record<string, unknown> }) => {
+              categoriesStore = categoriesStore.map((c) =>
+                c.slug === filter.slug ? { ...c, ...(update.$set ?? {}) } : c,
+              );
+              return { matchedCount: 1 };
+            },
+          ),
+        };
+      }
+      if (name === 'site_settings') {
+        return {
+          findOne: async () => siteSettingsStore,
+          updateOne: vi.fn(async (_filter: unknown, update: { $set?: Record<string, unknown> }) => {
+            siteSettingsStore = { ...(siteSettingsStore ?? {}), ...(update.$set ?? {}) };
+            return { matchedCount: 1 };
           }),
         };
       }
@@ -249,6 +270,21 @@ function createMockDb() {
               }),
             }),
           }),
+          updateOne: vi.fn(
+            async (
+              filter: { referenceId?: string },
+              update: { $set?: Record<string, unknown> },
+            ) => {
+              let matched = 0;
+              for (const enq of insertedEnquiries) {
+                if (enq.referenceId === filter.referenceId) {
+                  Object.assign(enq, update.$set ?? {});
+                  matched = 1;
+                }
+              }
+              return { matchedCount: matched };
+            },
+          ),
         };
       }
       return {};
@@ -510,6 +546,29 @@ describe('Express + MongoDB Backend API & RBAC', () => {
       staffCookie,
     );
     expect(staffDelRes.status).toBe(403);
+
+    // Superadmin can update storewide website settings & categories
+    const settingsRes = await dispatchRequest(
+      app,
+      'PUT',
+      '/api/settings',
+      { brandName: 'SSS Heritage Spices', freeShippingThreshold: 699, demoShippingFee: 35 },
+      ownerCookie,
+    );
+    expect(settingsRes.status).toBe(200);
+    expect((settingsRes.body.settings as { brandName: string }).brandName).toBe(
+      'SSS Heritage Spices',
+    );
+
+    const catUpdateRes = await dispatchRequest(
+      app,
+      'PUT',
+      '/api/categories/pickles',
+      { name: 'Homemade Pickles' },
+      ownerCookie,
+    );
+    expect(catUpdateRes.status).toBe(200);
+    expect((catUpdateRes.body.category as { name: string }).name).toBe('Homemade Pickles');
 
     const ownerDelRes = await dispatchRequest(
       app,

@@ -6,16 +6,15 @@ import {
   Menu,
   PackageSearch,
   PhoneCall,
-  PlusCircle,
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { SITE_CONFIG } from '../../config/site';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCatalogue } from '../../context/CatalogueContext';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { trackEvent } from '../../services/analyticsService';
 import { formatINR } from '../../utils/formatCurrency';
@@ -60,6 +59,7 @@ export function SiteHeader() {
   const location = useLocation();
   const { user, isStaffOrAdmin } = useAuth();
   const { categories } = useCatalogue();
+  const { settings } = useSiteSettings();
   const { totalItems, subtotal, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
 
@@ -164,8 +164,8 @@ export function SiteHeader() {
                 height={50}
               />
               <span className={styles.brandText}>
-                <span className={styles.brandName}>{SITE_CONFIG.brandName}</span>
-                <span className={styles.brandTag}>Masalas • Spices • Pickles</span>
+                <span className={styles.brandName}>{settings.brandName}</span>
+                <span className={styles.brandTag}>{settings.tagline}</span>
               </span>
             </Link>
           </div>
@@ -312,18 +312,6 @@ export function SiteHeader() {
                 </div>
               </span>
             </nav>
-
-            {isStaffOrAdmin && (
-              <NavLink
-                to="/admin"
-                className={({ isActive }) =>
-                  `${styles.adminNavPill} ${isActive ? styles.adminNavPillActive : ''}`
-                }
-              >
-                <PlusCircle size={15} aria-hidden="true" />
-                <span>Shop Manager</span>
-              </NavLink>
-            )}
           </div>
         </div>
 

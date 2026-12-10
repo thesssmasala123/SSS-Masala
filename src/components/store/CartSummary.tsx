@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from '../../config/site';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { formatINR } from '../../utils/formatCurrency';
 import { Button } from '../ui/Button';
 import styles from './CartSummary.module.css';
@@ -22,6 +22,7 @@ export function CartSummary({
   showCheckoutCta = true,
   onActionClick,
 }: CartSummaryProps) {
+  const { settings } = useSiteSettings();
   return (
     <aside className={styles.box} aria-label="Cart summary">
       <h2 className={styles.heading}>Order Estimate</h2>
@@ -46,11 +47,11 @@ export function CartSummary({
       {subtotal > 0 && freeShippingRemaining > 0 ? (
         <p className={styles.shippingTip}>
           Add {formatINR(freeShippingRemaining)} more for free shipping (orders{' '}
-          {formatINR(SITE_CONFIG.freeShippingThreshold)}+).
+          {formatINR(settings.freeShippingThreshold)}+).
         </p>
       ) : subtotal > 0 ? (
         <p className={styles.shippingTip}>
-          Qualifies for free shipping estimate ({formatINR(SITE_CONFIG.freeShippingThreshold)}+).
+          Qualifies for free shipping estimate ({formatINR(settings.freeShippingThreshold)}+).
         </p>
       ) : null}
 
@@ -65,7 +66,7 @@ export function CartSummary({
         </>
       )}
 
-      <p className={styles.demoNote}>{SITE_CONFIG.demoNoticeShort}</p>
+      <p className={styles.demoNote}>{settings.demoNoticeShort}</p>
     </aside>
   );
 }

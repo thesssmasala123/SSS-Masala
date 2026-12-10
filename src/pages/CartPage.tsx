@@ -6,9 +6,9 @@ import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
-import { SITE_CONFIG } from '../config/site';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './CartPage.module.css';
@@ -33,6 +33,7 @@ export function CartPage() {
   } = useCart();
 
   const { wishlistIds } = useWishlist();
+  const { settings } = useSiteSettings();
   const { getProductsByIds } = useCatalogue();
   const savedProducts = getProductsByIds(wishlistIds);
 
@@ -68,7 +69,7 @@ export function CartPage() {
         <div className={styles.layout}>
           <div className={styles.list}>
             <InlineMessage tone="info" title="Your Cart Summary">
-              {SITE_CONFIG.demoNoticeShort} Cart items stay saved in your browser while you browse.
+              {settings.demoNoticeShort} Cart items stay saved in your browser while you browse.
             </InlineMessage>
 
             {items.map((item) => (
