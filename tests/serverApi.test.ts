@@ -4,7 +4,9 @@ import { Socket } from 'node:net';
 import type { Db } from 'mongodb';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../server/app.js';
+import * as dbClient from '../server/db/client.js';
 import { loadLocalCategories, loadLocalProducts } from '../server/db/seedData.js';
+import vercelHandler from '../api/index.js';
 
 interface MockResponse {
   status: number;
@@ -618,5 +620,21 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     );
     expect(ownerDelRes.status).toBe(200);
     expect(getProductsCount()).toBe(18);
+  });
+
+  it('routes Vercel serverless /api handler cleanly for health and catalogue endpoints', async () => {
+    const spy = vi.spyOn(dbClient, 'ensureDatabaseConnected').mockResolvedValue(null);
+    const handlerApp = vercelHandler as unknown as ReturnType<typeof createApp>;
+
+    const healthRes = await dispatchRequest(handlerApp, 'GET', '/api/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.status).toBe('ok');
+
+    const productsRes = await dispatchRequest(handlerApp, 'GET', '/api/products');
+    expect(productsRes.status).toBe(200);
+    expect(Array.isArray(productsRes.body.products)).toBe(true);
+    expect((productsRes.body.products as unknown[]).length).toBeGreaterThanOrEqual(17);
+
+    spy.mockRestore();
   });
 });

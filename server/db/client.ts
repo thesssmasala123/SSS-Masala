@@ -21,9 +21,10 @@ export async function connectToDatabase(): Promise<Db | null> {
 
   connectingPromise = (async () => {
     try {
+      const isServerless = Boolean(process.env.VERCEL);
       const nextClient = new MongoClient(env.mongodbUri, {
-        maxPoolSize: 20,
-        minPoolSize: 2,
+        maxPoolSize: isServerless ? 5 : 20,
+        minPoolSize: isServerless ? 0 : 2,
         serverSelectionTimeoutMS: 8000,
         socketTimeoutMS: 20000,
         connectTimeoutMS: 8000,
