@@ -1,0 +1,356 @@
+.sceneRoot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #b8daf0 0%, #dbeaf5 52%, #e8dfd2 100%);
+  user-select: none;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 820px) {
+  .sceneRoot {
+    min-height: 100%;
+  }
+}
+
+.skyBackdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 75% 18%, rgba(255, 248, 225, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.72) 0%, transparent 42%),
+    linear-gradient(180deg, #a8d2ec 0%, #d4e8f5 58%, #dce5eb 100%);
+}
+
+.cloudsLayer {
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  transition: transform 180ms ease-out;
+}
+
+.cloud {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, rgba(255, 255, 255, 0.84) 68%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(2px);
+}
+
+.cloudTopRight {
+  width: 220px;
+  height: 110px;
+  top: 12px;
+  right: -30px;
+  opacity: 0.92;
+  animation: cloudDrift 16s ease-in-out infinite alternate;
+}
+
+.cloudTopLeft {
+  width: 170px;
+  height: 90px;
+  top: 40px;
+  left: -30px;
+  opacity: 0.78;
+  animation: cloudDrift 20s ease-in-out infinite alternate-reverse;
+}
+
+.cloudMid {
+  width: 260px;
+  height: 110px;
+  top: 110px;
+  right: 10%;
+  opacity: 0.62;
+}
+
+.floatingSpices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 140ms ease-out;
+}
+
+.spiceOrb {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0.7;
+  filter: blur(0.4px);
+}
+
+.chilliOrb {
+  width: 12px;
+  height: 12px;
+  top: 22%;
+  left: 14%;
+  background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
+  box-shadow: 0 4px 10px rgba(185, 28, 28, 0.25);
+  animation: floatBob 4.2s ease-in-out infinite;
+}
+
+.turmericOrb {
+  width: 10px;
+  height: 10px;
+  top: 18%;
+  right: 16%;
+  background: radial-gradient(circle at 35% 35%, #fde047, #ca8a04);
+  box-shadow: 0 4px 10px rgba(202, 138, 4, 0.25);
+  animation: floatBob 5.1s ease-in-out infinite reverse;
+}
+
+.leafOrb {
+  width: 14px;
+  height: 8px;
+  top: 42%;
+  left: 10%;
+  border-radius: 12px 2px 12px 2px;
+  background: linear-gradient(135deg, #4d7c0f, #166534);
+  animation: floatBob 4.8s ease-in-out infinite;
+}
+
+/* Grassy hill foreground echoing the pin */
+.hillStage {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -18px;
+  height: 44%;
+  pointer-events: none;
+  transition: transform 180ms ease-out;
+}
+
+.hillBack {
+  position: absolute;
+  inset: 14px 0 0 0;
+  border-radius: 52% 48% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(180deg, #4b602f 0%, #2c3a1a 75%);
+}
+
+.hillFront {
+  position: absolute;
+  inset: 42px -10% 0 -10%;
+  border-radius: 55% 45% 0 0 / 80% 80% 0 0;
+  background: linear-gradient(180deg, #354720 0%, #1c2710 100%);
+}
+
+.mascotWrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 12px 48px;
+  animation: gentleBreath 4.4s ease-in-out infinite;
+}
+
+.mascotSvg {
+  width: min(230px, 72%);
+  max-height: 290px;
+  overflow: visible;
+}
+
+@media (min-width: 820px) {
+  .mascotSvg {
+    width: min(295px, 84%);
+    max-height: 360px;
+  }
+}
+
+.headGroup {
+  transform-origin: 160px 135px;
+  transition: transform 120ms ease-out;
+}
+
+.eyesWrap {
+  transform-origin: 160px 116px;
+  animation: naturalBlink 4.6s ease-in-out infinite;
+}
+
+.armLeftWave {
+  transform-origin: 230px 176px;
+  animation: friendlyWave 3.6s ease-in-out infinite;
+}
+
+.armRightIdle {
+  transform-origin: 90px 186px;
+  animation: armSway 4.4s ease-in-out infinite;
+}
+
+.armLeftPrivacy {
+  transform-origin: 230px 176px;
+  transform: rotate(-28deg) translate(-18px, -16px);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.armRightPrivacy {
+  transform-origin: 90px 186px;
+  transform: rotate(36deg) translate(22px, -38px);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.privacyPaws {
+  opacity: 0;
+  transform: translateY(34px) scale(0.85);
+  transform-origin: 160px 120px;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.privacyPawsActive {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mascotShake {
+  animation: mascotShake 0.45s ease-in-out;
+}
+
+.mascotCheer {
+  animation: mascotCheer 0.6s ease-in-out infinite;
+}
+
+.bottomScrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(16, 23, 10, 0) 0%, rgba(12, 18, 8, 0.78) 100%);
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.headline {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+}
+
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes floatBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes gentleBreath {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes friendlyWave {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+  65% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+  85% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes armSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes naturalBlink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mascotShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes mascotCheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloudTopRight,
+  .cloudTopLeft,
+  .chilliOrb,
+  .turmericOrb,
+  .leafOrb,
+  .mascotWrap,
+  .eyesWrap,
+  .armLeftWave,
+  .armRightIdle {
+    animation: none;
+  }
+}

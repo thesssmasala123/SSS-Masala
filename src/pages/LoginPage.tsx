@@ -1,6 +1,7 @@
 import { ShieldCheck, ShoppingBag } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Masala3DScene, type MascotMood } from '../components/auth/Masala3DScene';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { InlineMessage } from '../components/ui/InlineMessage';
@@ -30,6 +31,8 @@ export function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const [focusedField, setFocusedField] = useState<'fullName' | 'email' | 'phone' | 'password' | null>(null);
 
   const redirectTo = searchParams.get('redirect') || '';
   const isSafeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//');
@@ -94,6 +97,32 @@ export function LoginPage() {
     setErrorMsg('');
     setFieldErrors({});
     setShowHelpNote(false);
+    setFocusedField(null);
+  };
+
+  const handleStageMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setPointer({
+      x: Math.max(-1, Math.min(1, normX)),
+      y: Math.max(-1, Math.min(1, normY)),
+    });
+  };
+
+  const mascotMood: MascotMood = isSubmitting
+    ? 'success'
+    : focusedField === 'password'
+      ? 'privacy'
+      : errorMsg
+        ? 'error'
+        : focusedField === 'email' || focusedField === 'fullName' || focusedField === 'phone'
+          ? 'looking'
+          : 'idle';
+
+  const cardTiltStyle = {
+    transform: `rotateX(${(-pointer.y * 2.4).toFixed(2)}deg) rotateY(${(pointer.x * 2.8).toFixed(2)}deg)`,
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -141,21 +170,18 @@ export function LoginPage() {
     navigateAfterAuth(res.user.role);
   };
 
-  const visualImage =
-    mode === 'register'
-      ? '/images/hero/powders-podis-banner.jpg'
-      : mode === 'setup-owner'
-        ? '/images/hero/batters-paste-banner.jpg'
-        : '/images/hero/pantry-hero.jpg';
-
   const mediaLines = isAdminLoginTarget
     ? ['SSS MASALA.', 'PURE TRADITION.']
     : mode === 'register'
-      ? ['FRESHLY CRAFTED.', 'HOMEMADE TASTE.']
-      : ['PURE SPICES.', 'REAL TRADITION.'];
+      ? ['EXPLORE.', 'CRAFTED TASTE.']
+      : ['EXPLORE.', 'PURE. TRADITIONAL.'];
 
   return (
-    <div className={styles.pageStage}>
+    <div
+      className={styles.pageStage}
+      onMouseMove={handleStageMouseMove}
+      onMouseLeave={() => setPointer({ x: 0, y: 0 })}
+    >
       <div className={styles.breadcrumbsWrap}>
         <Breadcrumbs
           items={[
@@ -174,27 +200,23 @@ export function LoginPage() {
         />
       </div>
 
-      <section className={styles.splitCard} aria-label="Account authentication">
-        <div className={styles.mediaFrame}>
-          <div className={styles.mediaPanel}>
-            <img
-              src={visualImage}
-              alt="SSS Masala spices, homemade batters, and traditional pickles"
-              className={styles.mediaImage}
+      <div className={styles.cardStage}>
+        <section
+          className={styles.splitCard}
+          style={cardTiltStyle}
+          aria-label="Account authentication"
+        >
+          <div className={styles.mediaFrame}>
+            <Masala3DScene
+              pointerX={pointer.x}
+              pointerY={pointer.y}
+              mood={mascotMood}
+              lines={mediaLines}
             />
-            <div className={styles.mediaScrim} aria-hidden="true" />
-            <div className={styles.mediaCaption}>
-              {mediaLines.map((line) => (
-                <span key={line} className={styles.mediaHeadline}>
-                  {line}
-                </span>
-              ))}
-            </div>
           </div>
-        </div>
 
-        <div className={styles.formPanel}>
-          <div className={styles.formInner}>
+          <div key={mode} className={`${styles.formPanel} ${styles.formModeAnimate}`}>
+            <div className={styles.formInner}>
             <div className={styles.brandHeader}>
               <img
                 src="/images/sss-brand-logo.jpg"
@@ -284,6 +306,8 @@ export function LoginPage() {
                     placeholder="Enter your full name"
                     className={`${styles.softInput} ${fieldErrors.fullName ? styles.softInputError : ''}`}
                     value={fullName}
+                    onFocus={() => setFocusedField('fullName')}
+                    onBlur={() => setFocusedField(null)}
                     onChange={(e) => setFullName(e.target.value)}
                   />
                   {fieldErrors.fullName && (
@@ -304,6 +328,8 @@ export function LoginPage() {
                   placeholder="Enter your email"
                   className={`${styles.softInput} ${fieldErrors.email ? styles.softInputError : ''}`}
                   value={email}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
                   onChange={(e) => setEmail(e.target.value)}
                 />
                 {fieldErrors.email && (
@@ -324,6 +350,8 @@ export function LoginPage() {
                     placeholder="Enter 10-digit mobile number"
                     className={`${styles.softInput} ${fieldErrors.phone ? styles.softInputError : ''}`}
                     value={phone}
+                    onFocus={() => setFocusedField('phone')}
+                    onBlur={() => setFocusedField(null)}
                     onChange={(e) => setPhone(e.target.value)}
                   />
                   {fieldErrors.phone && (
@@ -344,6 +372,8 @@ export function LoginPage() {
                   placeholder="Enter your password"
                   className={`${styles.softInput} ${fieldErrors.password ? styles.softInputError : ''}`}
                   value={password}
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField(null)}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 {fieldErrors.password && (
@@ -447,7 +477,8 @@ export function LoginPage() {
             )}
           </div>
         </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

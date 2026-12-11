@@ -205,6 +205,15 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(
       await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
+    const scene = screen.getByLabelText(/Interactive 3D SSS Masala mascot scene/i);
+    expect(scene).toHaveAttribute('data-mood', 'idle');
+
+    await user.click(screen.getByLabelText(/^Email$/i));
+    expect(scene).toHaveAttribute('data-mood', 'looking');
+
+    await user.click(screen.getByLabelText(/Password/i));
+    expect(scene).toHaveAttribute('data-mood', 'privacy');
+
     const signUpSwitch = screen.getByRole('button', { name: /^Sign up$/i });
     await user.click(signUpSwitch);
 

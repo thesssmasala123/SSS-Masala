@@ -1,34 +1,58 @@
 .pageStage {
-  min-height: calc(100vh - 220px);
-  padding: var(--space-8) var(--space-4) var(--space-12);
+  min-height: calc(100vh - 160px);
+  padding: var(--space-5) var(--space-4) var(--space-12);
   background:
-    radial-gradient(circle at 18% 15%, rgba(233, 210, 179, 0.55) 0%, transparent 48%),
-    radial-gradient(circle at 85% 20%, rgba(214, 224, 232, 0.52) 0%, transparent 46%),
-    linear-gradient(180deg, #f5efe6 0%, #ede6dc 100%);
+    radial-gradient(circle at 82% 14%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 44%),
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, #c7dff0 0%, #e4eff7 52%, #cfd8e0 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: var(--space-4);
 }
 
 .breadcrumbsWrap {
   width: 100%;
   max-width: 960px;
-  margin-bottom: var(--space-3);
+}
+
+.cardStage {
+  width: 100%;
+  max-width: 960px;
+  perspective: 1400px;
+  margin-block: auto;
 }
 
 .splitCard {
   width: 100%;
-  max-width: 960px;
   background: #ffffff;
   border-radius: 22px;
   box-shadow:
-    0 24px 60px rgba(24, 18, 14, 0.12),
-    0 4px 16px rgba(24, 18, 14, 0.05);
+    0 28px 65px rgba(20, 32, 46, 0.16),
+    0 6px 18px rgba(20, 32, 46, 0.06);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid rgba(226, 214, 199, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+@keyframes modeFlipIn {
+  0% {
+    opacity: 0.7;
+    transform: rotateY(-8deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.formModeAnimate {
+  animation: modeFlipIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 820px) {
@@ -50,61 +74,14 @@
   }
 }
 
-.mediaPanel {
-  position: relative;
-  width: 100%;
-  min-height: 210px;
-  border-radius: 15px;
-  overflow: hidden;
-  background: #221611;
-}
-
-@media (min-width: 820px) {
-  .mediaPanel {
-    min-height: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .splitCard {
+    transform: none !important;
   }
-}
 
-.mediaImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.mediaScrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(22, 14, 10, 0.08) 0%,
-    rgba(22, 14, 10, 0.25) 55%,
-    rgba(16, 10, 7, 0.84) 100%
-  );
-}
-
-.mediaCaption {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 22px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mediaHeadline {
-  font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
-  font-size: clamp(1.55rem, 2.5vw, 2rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: #ffffff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+  .formModeAnimate {
+    animation: none;
+  }
 }
 
 /* Right Auth Form Panel */
