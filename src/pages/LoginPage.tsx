@@ -102,12 +102,32 @@ export function LoginPage() {
     setFieldErrors({});
     setIsSubmitting(true);
 
+    const formData = new FormData(e.currentTarget);
+    const submittedFullName = String(formData.get('fullName') ?? fullName);
+    const submittedEmail = String(formData.get('email') ?? email);
+    const submittedPhone = String(formData.get('phone') ?? phone);
+    const submittedPassword = String(formData.get('password') ?? password);
+
     const res =
       mode === 'login'
-        ? await login(email, password, isAdminLoginTarget ? { portal: 'admin' } : undefined)
+        ? await login(
+            submittedEmail,
+            submittedPassword,
+            isAdminLoginTarget ? { portal: 'admin' } : undefined,
+          )
         : mode === 'register'
-          ? await register({ fullName, email, password, phone })
-          : await setupInitialOwner({ fullName, email, password, phone });
+          ? await register({
+              fullName: submittedFullName,
+              email: submittedEmail,
+              password: submittedPassword,
+              phone: submittedPhone,
+            })
+          : await setupInitialOwner({
+              fullName: submittedFullName,
+              email: submittedEmail,
+              password: submittedPassword,
+              phone: submittedPhone,
+            });
 
     setIsSubmitting(false);
 
@@ -123,10 +143,10 @@ export function LoginPage() {
 
   const visualImage =
     mode === 'register'
-      ? '/images/hero-masala.jpg'
+      ? '/images/hero/powders-podis-banner.jpg'
       : mode === 'setup-owner'
-        ? '/images/hero-batter.jpg'
-        : '/images/hero-main.jpg';
+        ? '/images/hero/batters-paste-banner.jpg'
+        : '/images/hero/pantry-hero.jpg';
 
   const mediaLines = isAdminLoginTarget
     ? ['MANAGE.', 'CATALOG. ORDERS.']
@@ -258,6 +278,7 @@ export function LoginPage() {
                   </label>
                   <input
                     id="auth-fullName"
+                    name="fullName"
                     type="text"
                     autoComplete="name"
                     placeholder="Enter your full name"
@@ -277,6 +298,7 @@ export function LoginPage() {
                 </label>
                 <input
                   id="auth-email"
+                  name="email"
                   type="email"
                   autoComplete="email"
                   placeholder="Enter your email"
@@ -296,6 +318,7 @@ export function LoginPage() {
                   </label>
                   <input
                     id="auth-phone"
+                    name="phone"
                     type="tel"
                     autoComplete="tel"
                     placeholder="Enter 10-digit mobile number"
@@ -315,6 +338,7 @@ export function LoginPage() {
                 </label>
                 <input
                   id="auth-password"
+                  name="password"
                   type="password"
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   placeholder="Enter your password"
