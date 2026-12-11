@@ -173,8 +173,8 @@ export function LoginPage() {
   const mediaLines = isAdminLoginTarget
     ? ['SSS MASALA.', 'PURE TRADITION.']
     : mode === 'register'
-      ? ['EXPLORE.', 'CRAFTED TASTE.']
-      : ['EXPLORE.', 'PURE. TRADITIONAL.'];
+      ? ['HOMEMADE PICKLES.', 'FRESHLY CRAFTED.']
+      : ['PURE SPICES.', 'MASALAS & PODIS.'];
 
   return (
     <div
