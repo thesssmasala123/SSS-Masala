@@ -25,13 +25,13 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(loginLink);
 
     expect(
-      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Customer Sign Up/i })).not.toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
     await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
-    await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
+    await user.type(screen.getByLabelText(/^Email$/i), 'owner@sssmasala.in');
     await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
     await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
@@ -77,12 +77,12 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     renderAt('/admin');
 
     expect(
-      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: /Create Initial Owner Account/i }));
     await user.type(screen.getByLabelText(/Full Name/i), 'Owner Rao');
-    await user.type(screen.getByLabelText(/Email Address/i), 'owner@sssmasala.in');
+    await user.type(screen.getByLabelText(/^Email$/i), 'owner@sssmasala.in');
     await user.type(screen.getByLabelText(/Password/i), 'OwnerPass123!');
     await user.click(screen.getByRole('button', { name: /Create Superadmin Account/i }));
 
@@ -165,7 +165,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     // /register redirects cleanly to /login
     renderAt('/register');
     expect(
-      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
     cleanup();
 
@@ -183,18 +183,19 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
 
     renderAt('/login?redirect=%2Fadmin');
     expect(
-      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/Email Address/i), 'customer-only@example.com');
+    expect(screen.queryByRole('button', { name: /^Sign up$/i })).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Email$/i), 'customer-only@example.com');
     await user.type(screen.getByLabelText(/Password/i), 'Password123');
-    await user.click(screen.getByRole('button', { name: /Sign In/i }));
+    await user.click(screen.getByRole('button', { name: /^Sign In$/i }));
 
     expect(
       await screen.findByText(/Access denied\. Only Superadmin or Shop Staff accounts may sign in here/i),
     ).toBeInTheDocument();
   });
 
-  it('opens Sign In and Create Account tabs from header user icon and registers customers cleanly', async () => {
+  it('opens split Welcome Back login & Sign up registration flow from header user icon', async () => {
     const user = userEvent.setup();
     renderAt('/');
 
@@ -202,17 +203,16 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(within(header).getByRole('link', { name: /^Login$/i }));
 
     expect(
-      await screen.findByRole('heading', { name: /Sign In to SSS Masala & Pickles/i }),
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Sign In/i })).toBeInTheDocument();
-    const registerTab = screen.getByRole('tab', { name: /Create Account/i });
-    await user.click(registerTab);
+    const signUpSwitch = screen.getByRole('button', { name: /^Sign up$/i });
+    await user.click(signUpSwitch);
 
-    expect(screen.getByRole('heading', { name: /Create Your Account/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Create Account/i })).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Full Name/i), 'Priya Sharma');
-    await user.type(screen.getByLabelText(/Email Address/i), 'priya@example.com');
+    await user.type(screen.getByLabelText(/^Email$/i), 'priya@example.com');
     await user.type(screen.getByLabelText(/Password/i), 'PriyaPass123');
-    await user.click(screen.getByRole('button', { name: /Create Account/i }));
+    await user.click(screen.getByRole('button', { name: /^Sign Up$/i }));
 
     expect(await screen.findByRole('heading', { name: /Priya Sharma/i })).toBeInTheDocument();
     expect(within(screen.getByRole('banner')).getByRole('link', { name: /My Account/i })).toHaveAttribute(

@@ -1,11 +1,11 @@
-import { KeyRound, ShieldCheck, UserPlus } from 'lucide-react';
+import { ShieldCheck, ShoppingBag } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
-import { FormField } from '../components/ui/FormField';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { useAuth } from '../context/AuthContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useToast } from '../context/ToastContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './LoginPage.module.css';
@@ -16,6 +16,7 @@ export function LoginPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { settings } = useSiteSettings();
   const { user, needsOwnerSetup, databaseConnected, login, register, setupInitialOwner } =
     useAuth();
 
@@ -24,6 +25,8 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [showHelpNote, setShowHelpNote] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,10 +44,10 @@ export function LoginPage() {
           ? 'Superadmin Sign In — SSS Masala & Pickles'
           : mode === 'register'
             ? 'Create Account — SSS Masala & Pickles'
-            : 'Sign In or Register — SSS Masala & Pickles',
+            : 'Welcome Back — Sign In or Register',
     description: isAdminLoginTarget
-      ? 'Sign in as Superadmin or Shop Staff to add products, edit prices & details, and manage customer orders.'
-      : 'Sign in or create your SSS Masala & Pickles account to track orders and save delivery addresses.',
+      ? 'Sign in as Superadmin or Shop Staff to manage products, pricing, and customer orders.'
+      : 'Sign in or create an SSS Masala & Pickles account to track your orders and save delivery addresses.',
   });
 
   const navigateAfterAuth = (role: string) => {
@@ -64,18 +67,20 @@ export function LoginPage() {
 
   if (user) {
     return (
-      <div className="container section">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Account' }]} />
-        <div className={styles.card} style={{ maxWidth: '520px', marginInline: 'auto' }}>
+      <div className={styles.pageStage}>
+        <div className={styles.breadcrumbsWrap}>
+          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Account' }]} />
+        </div>
+        <div className={styles.signedInCard}>
           <h1 className={styles.title}>Signed in as {user.fullName}</h1>
-          <p style={{ color: 'var(--color-text-muted)' }}>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
             Email: <strong>{user.email}</strong> • Role: <strong>{user.role}</strong>
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
             <Button to="/account">My Orders &amp; Profile</Button>
             {(user.role === 'shop_staff' || user.role === 'admin') && (
               <Button to="/admin" variant="secondary">
-                Open Superadmin Console
+                Open Store Admin
               </Button>
             )}
           </div>
@@ -83,6 +88,13 @@ export function LoginPage() {
       </div>
     );
   }
+
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMsg('');
+    setFieldErrors({});
+    setShowHelpNote(false);
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -109,279 +121,309 @@ export function LoginPage() {
     navigateAfterAuth(res.user.role);
   };
 
-  const switchMode = (nextMode: AuthMode) => {
-    setMode(nextMode);
-    setErrorMsg('');
-    setFieldErrors({});
-  };
+  const visualImage =
+    mode === 'register'
+      ? '/images/hero-masala.jpg'
+      : mode === 'setup-owner'
+        ? '/images/hero-batter.jpg'
+        : '/images/hero-main.jpg';
+
+  const mediaLines = isAdminLoginTarget
+    ? ['MANAGE.', 'CATALOG. ORDERS.']
+    : mode === 'register'
+      ? ['CRAFTED.', 'PURE. HOMEMADE.']
+      : ['PURE.', 'FRESH. TRADITIONAL.'];
 
   return (
-    <div className="container section">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', to: '/' },
-          {
-            label:
-              mode === 'setup-owner'
-                ? 'Superadmin Setup'
-                : mode === 'register'
-                  ? 'Create Account'
-                  : isAdminLoginTarget
-                    ? 'Superadmin Sign In'
-                    : 'Sign In / Register',
-          },
-        ]}
-      />
+    <div className={styles.pageStage}>
+      <div className={styles.breadcrumbsWrap}>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            {
+              label:
+                mode === 'setup-owner'
+                  ? 'Superadmin Setup'
+                  : mode === 'register'
+                    ? 'Sign Up'
+                    : isAdminLoginTarget
+                      ? 'Admin Sign In'
+                      : 'Sign In',
+            },
+          ]}
+        />
+      </div>
 
-      <div className={styles.wrap}>
-        <div className={styles.card}>
-          {!isAdminLoginTarget && mode !== 'setup-owner' && (
-            <div className={styles.tabs} role="tablist" aria-label="Authentication options">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'login'}
-                className={`${styles.tabBtn} ${mode === 'login' ? styles.tabActive : ''}`}
-                onClick={() => switchMode('login')}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'register'}
-                className={`${styles.tabBtn} ${mode === 'register' ? styles.tabActive : ''}`}
-                onClick={() => switchMode('register')}
-              >
-                Create Account
-              </button>
+      <section className={styles.splitCard} aria-label="Account authentication">
+        <div className={styles.mediaFrame}>
+          <div className={styles.mediaPanel}>
+            <img
+              src={visualImage}
+              alt="SSS Masala spices, homemade batters, and traditional pickles"
+              className={styles.mediaImage}
+            />
+            <div className={styles.mediaScrim} aria-hidden="true" />
+            <div className={styles.mediaCaption}>
+              {mediaLines.map((line) => (
+                <span key={line} className={styles.mediaHeadline}>
+                  {line}
+                </span>
+              ))}
             </div>
-          )}
-
-          <div>
-            <h1 className={styles.title}>
-              {mode === 'login'
-                ? 'Sign In to SSS Masala & Pickles'
-                : mode === 'register'
-                  ? 'Create Your Account'
-                  : 'Initialize Superadmin Account'}
-            </h1>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)', marginTop: 4 }}>
-              {isAdminLoginTarget
-                ? 'Sign in as Superadmin or Shop Staff to add products, edit prices & details, and track customer orders.'
-                : mode === 'register'
-                  ? 'Register to track your spice, batter & pickle orders and save delivery addresses.'
-                  : 'Sign in to view your orders and saved addresses, or manage the store if authorized.'}
-            </p>
           </div>
-
-          {!databaseConnected && (
-            <InlineMessage tone="warning" title="Database Offline">
-              MongoDB Atlas is currently unreachable from the API server. Start the Express + MongoDB
-              server (`npm run dev:full`) in your terminal with internet access to sign in or create
-              accounts.
-            </InlineMessage>
-          )}
-
-          {needsOwnerSetup && mode !== 'setup-owner' && (
-            <div className={styles.ownerSetupCard}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}>
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>First-Time Setup: No Store Owner Exists Yet</span>
-              </div>
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-                Initialize the primary Owner (`admin`) login to manage bulk products, pack
-                variants, orders, and staff permissions.
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setMode('setup-owner');
-                  setErrorMsg('');
-                  setFieldErrors({});
-                }}
-              >
-                Create Initial Owner Account
-              </Button>
-            </div>
-          )}
-
-          {mode === 'setup-owner' && (
-            <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setMode('login');
-                  setErrorMsg('');
-                  setFieldErrors({});
-                }}
-              >
-                Back to Superadmin Sign In
-              </Button>
-            </div>
-          )}
-
-          {errorMsg && (
-            <InlineMessage tone="error" title="Authentication Error">
-              {errorMsg}
-            </InlineMessage>
-          )}
-
-          <form className={styles.form} onSubmit={handleSubmit} noValidate>
-            {mode !== 'login' && (
-              <FormField
-                id="auth-fullName"
-                label="Full Name"
-                required
-                error={fieldErrors.fullName}
-              >
-                <input
-                  id="auth-fullName"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="e.g. Ananya Rao"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </FormField>
-            )}
-
-            <FormField id="auth-email" label="Email Address" required error={fieldErrors.email}>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </FormField>
-
-            {mode !== 'login' && (
-              <FormField
-                id="auth-phone"
-                label="Phone Number (Optional)"
-                error={fieldErrors.phone}
-              >
-                <input
-                  id="auth-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="9876543210"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </FormField>
-            )}
-
-            <FormField
-              id="auth-password"
-              label="Password"
-              required
-              helperText={mode === 'login' ? undefined : 'Minimum 8 characters'}
-              error={fieldErrors.password}
-            >
-              <input
-                id="auth-password"
-                type="password"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                placeholder="Enter password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </FormField>
-
-            <Button type="submit" size="lg" fullWidth disabled={isSubmitting}>
-              {mode === 'login' ? (
-                <>
-                  <KeyRound size={17} aria-hidden="true" />
-                  {isSubmitting ? 'Signing In...' : 'Sign In'}
-                </>
-              ) : mode === 'register' ? (
-                <>
-                  <UserPlus size={17} aria-hidden="true" />
-                  {isSubmitting ? 'Creating Account...' : 'Create Account'}
-                </>
-              ) : (
-                <>
-                  <ShieldCheck size={17} aria-hidden="true" />
-                  {isSubmitting ? 'Initializing Superadmin...' : 'Create Superadmin Account'}
-                </>
-              )}
-            </Button>
-          </form>
         </div>
 
-        <aside
-          className={styles.asideCard}
-          aria-label={isAdminLoginTarget ? 'Superadmin store access overview' : 'Customer account benefits'}
-        >
-          {isAdminLoginTarget ? (
-            <>
-              <h2 className={styles.asideHeading}>Superadmin &amp; Store Control</h2>
-              <p style={{ fontSize: 'var(--text-sm)', color: '#e4d7c9' }}>
-                Secured with scrypt password hashing, httpOnly JWT cookies, and MongoDB Atlas:
+        <div className={styles.formPanel}>
+          <div className={styles.formInner}>
+            <div className={styles.brandHeader}>
+              <img
+                src="/images/sss-brand-logo.jpg"
+                alt=""
+                aria-hidden="true"
+                className={styles.brandMark}
+              />
+              <span className={styles.brandWordmark}>{settings.brandName}</span>
+            </div>
+
+            <div className={styles.titleBlock}>
+              <h1 className={styles.title}>
+                {mode === 'login'
+                  ? 'Welcome Back'
+                  : mode === 'register'
+                    ? 'Create Account'
+                    : 'Owner Setup'}
+              </h1>
+              <p className={styles.subtitle}>
+                {isAdminLoginTarget
+                  ? 'Enter your Superadmin or Shop Staff email and password to manage the store'
+                  : mode === 'register'
+                    ? 'Enter your details below to register and track your spice & pickle orders'
+                    : mode === 'setup-owner'
+                      ? 'Initialize the primary Store Owner account for full admin control'
+                      : 'Enter your email and password to access your account'}
               </p>
+            </div>
 
-              <div className={styles.roleList}>
-                <div className={styles.roleItem}>
-                  <p className={styles.roleTitle}>Superadmin (`admin`)</p>
-                  <p className={styles.roleDesc}>
-                    Add new products, edit product names, prices, MRP &amp; pack variants, view
-                    &amp; update customer orders, and manage staff roles from `/admin`.
-                  </p>
-                </div>
-                <div className={styles.roleItem}>
-                  <p className={styles.roleTitle}>Shop Staff (`shop_staff`)</p>
-                  <p className={styles.roleDesc}>
-                    Bulk upload new spices &amp; pickles, edit prices &amp; details, and confirm or
-                    dispatch customer orders.
-                  </p>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 className={styles.asideHeading}>SSS Customer Account</h2>
-              <p style={{ fontSize: 'var(--text-sm)', color: '#e4d7c9' }}>
-                Enjoy faster ordering for freshly ground spice powders, podis, batters, and homemade
-                pickles:
-              </p>
+            {!databaseConnected && (
+              <InlineMessage tone="warning" title="Database Offline">
+                MongoDB Atlas is unreachable from the API server. Start `npm run dev:full` to sign
+                in or create accounts.
+              </InlineMessage>
+            )}
 
-              <div className={styles.roleList}>
-                <div className={styles.roleItem}>
-                  <p className={styles.roleTitle}>Track Your Orders</p>
-                  <p className={styles.roleDesc}>
-                    View order history, check dispatch status, and reorder kitchen staples in one
-                    tap.
-                  </p>
+            {needsOwnerSetup && mode !== 'setup-owner' && (
+              <div className={styles.ownerSetupCard}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.8rem' }}>
+                  <ShieldCheck size={16} aria-hidden="true" />
+                  <span>First-Time Setup Required</span>
                 </div>
-                <div className={styles.roleItem}>
-                  <p className={styles.roleTitle}>Saved Delivery Addresses</p>
-                  <p className={styles.roleDesc}>
-                    Save home or office delivery addresses across Telangana and India for quicker
-                    Cash on Delivery checkout.
-                  </p>
-                </div>
-              </div>
-
-              <p style={{ fontSize: 'var(--text-xs)', color: '#d7c6b3', marginTop: 'var(--space-1)' }}>
-                Store Owner or Staff?{' '}
-                <Link
-                  to="/admin"
-                  style={{ color: 'var(--color-accent-gold-bright)', textDecoration: 'underline' }}
+                <p style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', margin: 0 }}>
+                  No Store Owner account exists yet. Initialize the primary Owner login now.
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => switchMode('setup-owner')}
                 >
-                  Open Store Admin Portal →
+                  Create Initial Owner Account
+                </Button>
+              </div>
+            )}
+
+            {mode === 'setup-owner' && (
+              <div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => switchMode('login')}
+                >
+                  Back to Sign In
+                </Button>
+              </div>
+            )}
+
+            {errorMsg && (
+              <InlineMessage tone="error" title="Authentication Error">
+                {errorMsg}
+              </InlineMessage>
+            )}
+
+            <form className={styles.form} onSubmit={handleSubmit} noValidate>
+              {mode !== 'login' && (
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="auth-fullName" className={styles.fieldLabel}>
+                    Full Name
+                  </label>
+                  <input
+                    id="auth-fullName"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Enter your full name"
+                    className={`${styles.softInput} ${fieldErrors.fullName ? styles.softInputError : ''}`}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                  {fieldErrors.fullName && (
+                    <span className={styles.fieldError}>{fieldErrors.fullName}</span>
+                  )}
+                </div>
+              )}
+
+              <div className={styles.fieldGroup}>
+                <label htmlFor="auth-email" className={styles.fieldLabel}>
+                  Email
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="Enter your email"
+                  className={`${styles.softInput} ${fieldErrors.email ? styles.softInputError : ''}`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                {fieldErrors.email && (
+                  <span className={styles.fieldError}>{fieldErrors.email}</span>
+                )}
+              </div>
+
+              {mode !== 'login' && (
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="auth-phone" className={styles.fieldLabel}>
+                    Phone Number (Optional)
+                  </label>
+                  <input
+                    id="auth-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="Enter 10-digit mobile number"
+                    className={`${styles.softInput} ${fieldErrors.phone ? styles.softInputError : ''}`}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                  {fieldErrors.phone && (
+                    <span className={styles.fieldError}>{fieldErrors.phone}</span>
+                  )}
+                </div>
+              )}
+
+              <div className={styles.fieldGroup}>
+                <label htmlFor="auth-password" className={styles.fieldLabel}>
+                  Password
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  placeholder="Enter your password"
+                  className={`${styles.softInput} ${fieldErrors.password ? styles.softInputError : ''}`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                {fieldErrors.password && (
+                  <span className={styles.fieldError}>{fieldErrors.password}</span>
+                )}
+              </div>
+
+              {mode === 'login' && (
+                <div className={styles.optionsRow}>
+                  <label className={styles.rememberLabel}>
+                    <input
+                      type="checkbox"
+                      className={styles.rememberCheckbox}
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span>Remember me</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    className={styles.forgotBtn}
+                    onClick={() => setShowHelpNote((prev) => !prev)}
+                  >
+                    Forgot Password
+                  </button>
+                </div>
+              )}
+
+              {showHelpNote && (
+                <div className={styles.helpBox}>
+                  Need help resetting your password? Contact store support at{' '}
+                  <Link to="/contact" style={{ fontWeight: 700, textDecoration: 'underline' }}>
+                    Customer Support
+                  </Link>{' '}
+                  or call {settings.contact.phone}.
+                </div>
+              )}
+
+              <button type="submit" className={styles.primaryCta} disabled={isSubmitting}>
+                {mode === 'login'
+                  ? isSubmitting
+                    ? 'Signing In...'
+                    : 'Sign In'
+                  : mode === 'register'
+                    ? isSubmitting
+                      ? 'Creating Account...'
+                      : 'Sign Up'
+                    : isSubmitting
+                      ? 'Initializing Superadmin...'
+                      : 'Create Superadmin Account'}
+              </button>
+
+              {!isAdminLoginTarget ? (
+                <Link to="/shop" className={styles.secondaryCta}>
+                  <ShoppingBag size={15} aria-hidden="true" />
+                  <span>Browse Store as Guest</span>
+                </Link>
+              ) : (
+                <Link to="/login" className={styles.secondaryCta}>
+                  <span>Switch to Customer Sign In</span>
+                </Link>
+              )}
+            </form>
+
+            {!isAdminLoginTarget && mode !== 'setup-owner' && (
+              <div className={styles.switchRow}>
+                {mode === 'login' ? (
+                  <>
+                    Don&apos;t have an account?
+                    <button
+                      type="button"
+                      className={styles.switchLink}
+                      onClick={() => switchMode('register')}
+                    >
+                      Sign up
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?
+                    <button
+                      type="button"
+                      className={styles.switchLink}
+                      onClick={() => switchMode('login')}
+                    >
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {!isAdminLoginTarget && !needsOwnerSetup && (
+              <p className={styles.portalHint}>
+                Store Owner or Staff?{' '}
+                <Link to="/admin" className={styles.portalHintLink}>
+                  Admin Portal →
                 </Link>
               </p>
-            </>
-          )}
-        </aside>
-      </div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
