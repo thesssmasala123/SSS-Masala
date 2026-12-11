@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'whatsapp' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface BaseProps {
@@ -17,15 +17,26 @@ interface ActionButtonProps
   extends BaseProps,
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> {
   to?: undefined;
+  href?: undefined;
 }
 
 interface LinkButtonProps extends BaseProps {
   to: string;
+  href?: undefined;
   ariaLabel?: string;
   onClick?: () => void;
 }
 
-export type ButtonProps = ActionButtonProps | LinkButtonProps;
+interface ExternalLinkButtonProps extends BaseProps {
+  to?: undefined;
+  href: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  onClick?: () => void;
+}
+
+export type ButtonProps = ActionButtonProps | LinkButtonProps | ExternalLinkButtonProps;
 
 export function Button(props: ButtonProps) {
   const {
@@ -56,6 +67,23 @@ export function Button(props: ButtonProps) {
       >
         {children}
       </Link>
+    );
+  }
+
+  if (typeof props.href === 'string') {
+    const target = props.target ?? '_blank';
+    const rel = props.rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
+    return (
+      <a
+        href={props.href}
+        target={target}
+        rel={rel}
+        className={classes}
+        aria-label={props.ariaLabel}
+        onClick={props.onClick}
+      >
+        {children}
+      </a>
     );
   }
 

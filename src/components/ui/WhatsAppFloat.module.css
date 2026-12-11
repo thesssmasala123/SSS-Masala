@@ -1,0 +1,48 @@
+.floatBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 28;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.72rem;
+  border-radius: var(--radius-pill);
+  background: #15803d;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow:
+    0 10px 26px rgba(21, 128, 61, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.14);
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.floatBtn:hover,
+.floatBtn:focus-visible {
+  background: #166534;
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 30px rgba(21, 128, 61, 0.42),
+    0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.label {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .floatBtn {
+    right: 22px;
+    bottom: 22px;
+    padding: 0.72rem 1.08rem;
+  }
+
+  .label {
+    display: inline;
+  }
+}

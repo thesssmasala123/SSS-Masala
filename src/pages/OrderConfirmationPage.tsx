@@ -4,10 +4,14 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { trackEvent } from '../services/analyticsService';
 import { getLastSavedOrder } from '../services/checkoutService';
 import type { OrderRecord } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
+import { buildOrderConfirmationMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './OrderConfirmationPage.module.css';
 
 interface ConfirmationLocationState {
@@ -21,6 +25,7 @@ export function OrderConfirmationPage() {
       'Order confirmation summary saved by the SSS Masala & Pickles storefront.',
   });
 
+  const { settings } = useSiteSettings();
   const location = useLocation();
   const state = location.state as ConfirmationLocationState | null;
   const order = state?.order ?? getLastSavedOrder();
@@ -130,6 +135,26 @@ export function OrderConfirmationPage() {
           </div>
 
           <div className={styles.actions}>
+            <Button
+              variant="whatsapp"
+              size="lg"
+              href={buildWhatsAppUrl(
+                settings.contact.phone,
+                buildOrderConfirmationMessage({
+                  brandName: settings.brandName,
+                  order,
+                }),
+              )}
+              onClick={() =>
+                trackEvent('whatsapp_click', {
+                  location: 'order_confirmation',
+                  referenceId: order.referenceId,
+                })
+              }
+            >
+              <WhatsAppIcon size={18} />
+              Share Order on WhatsApp
+            </Button>
             <Button to="/shop" size="lg">
               Return to Shop
             </Button>

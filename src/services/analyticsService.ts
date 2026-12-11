@@ -11,6 +11,7 @@ export type AnalyticsEventName =
   | 'remove_from_cart'
   | 'wishlist_toggle'
   | 'product_rating'
+  | 'whatsapp_click'
   | 'demo_checkout_complete';
 
 export interface AnalyticsPayload {

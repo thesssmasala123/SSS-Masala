@@ -1,15 +1,20 @@
 import { ShoppingBag, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useCart } from '../../context/CartContext';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { trackEvent } from '../../services/analyticsService';
 import { formatINR } from '../../utils/formatCurrency';
+import { buildCartOrderMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import { CartItem } from './CartItem';
 import styles from './CartDrawer.module.css';
 
 export function CartDrawer() {
   const drawerRef = useRef<HTMLDivElement>(null);
+  const { settings } = useSiteSettings();
   const {
     items,
     totalItems,
@@ -93,6 +98,25 @@ export function CartDrawer() {
                 Checkout
               </Button>
             </div>
+            <Button
+              variant="whatsapp"
+              fullWidth
+              href={buildWhatsAppUrl(
+                settings.contact.phone,
+                buildCartOrderMessage({
+                  brandName: settings.brandName,
+                  items,
+                  subtotal,
+                }),
+              )}
+              onClick={() => {
+                trackEvent('whatsapp_click', { location: 'cart_drawer', totalItems });
+                closeDrawer();
+              }}
+            >
+              <WhatsAppIcon size={17} />
+              Order via WhatsApp
+            </Button>
           </div>
         )}
       </div>

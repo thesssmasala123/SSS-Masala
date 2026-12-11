@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { InlineMessage } from '../components/ui/InlineMessage';
 import { QuantityStepper } from '../components/ui/QuantityStepper';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -27,6 +28,7 @@ import {
   recordRecentlyViewed,
 } from '../services/recentlyViewedStorage';
 import { formatINR } from '../utils/formatCurrency';
+import { buildProductOrderMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './ProductDetailPage.module.css';
 
 const PRODUCT_GALLERY_INTERVAL_MS = 3800;
@@ -409,6 +411,31 @@ export function ProductDetailPage() {
               {saved ? 'Saved' : 'Save'}
             </Button>
           </div>
+
+          <Button
+            variant="whatsapp"
+            size="lg"
+            href={buildWhatsAppUrl(
+              settings.contact.phone,
+              buildProductOrderMessage({
+                brandName: settings.brandName,
+                productName: product.name,
+                packLabel: currentPack,
+                quantity,
+                unitPrice: currentPrice,
+                totalPrice,
+              }),
+            )}
+            onClick={() =>
+              trackEvent('whatsapp_click', {
+                location: 'product_detail',
+                productId: product.id,
+              })
+            }
+          >
+            <WhatsAppIcon size={18} />
+            Order on WhatsApp
+          </Button>
 
           <div className={styles.detailsPanel}>
             <div>

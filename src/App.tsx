@@ -5,6 +5,7 @@ import { Footer } from './components/layout/Footer';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { CartDrawer } from './components/store/CartDrawer';
 import { ToastRegion } from './components/ui/Toast';
+import { WhatsAppFloat } from './components/ui/WhatsAppFloat';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { CatalogueProvider } from './context/CatalogueContext';
@@ -112,6 +113,7 @@ export function App() {
 
               <Footer />
               <CartDrawer />
+              <WhatsAppFloat />
               <ToastRegion />
             </CartProvider>
           </WishlistProvider>

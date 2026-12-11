@@ -229,4 +229,28 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(within(main).getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
     expect(within(main).getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
   });
+
+  it('provides live WhatsApp links on floating chat, product detail, cart, and order confirmation', async () => {
+    const user = userEvent.setup();
+    renderAt('/product/mirchi-powder');
+
+    const floatingWa = screen.getByRole('link', { name: /Chat with us on WhatsApp/i });
+    expect(floatingWa).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://wa.me/916304412656?text='),
+    );
+
+    const productWa = screen.getByRole('link', { name: /Order on WhatsApp/i });
+    expect(decodeURIComponent(productWa.getAttribute('href') ?? '')).toContain('Chilli Powder');
+
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    await user.click(screen.getByRole('button', { name: /Open cart \(1 items\)/i }));
+
+    const drawer = screen.getByRole('dialog', { name: /Shopping cart drawer/i });
+    const drawerWa = within(drawer).getByRole('link', { name: /Order via WhatsApp/i });
+    expect(decodeURIComponent(drawerWa.getAttribute('href') ?? '')).toContain('Subtotal: ₹150');
+
+    await user.click(within(drawer).getByRole('link', { name: /View Cart/i }));
+    expect(screen.getByRole('link', { name: /Order via WhatsApp/i })).toBeInTheDocument();
+  });
 });

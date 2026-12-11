@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 import styles from './Footer.module.css';
 
 export function Footer() {
@@ -52,6 +53,19 @@ export function Footer() {
                 <Link to="/contact" className={styles.link}>
                   Contact Us
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={buildWhatsAppUrl(
+                    settings.contact.phone,
+                    buildGeneralEnquiryMessage(settings.brandName),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.link}
+                >
+                  Chat on WhatsApp
+                </a>
               </li>
               <li>
                 <Link to="/cart" className={styles.link}>

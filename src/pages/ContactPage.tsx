@@ -4,9 +4,12 @@ import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FormField } from '../components/ui/FormField';
 import { InlineMessage } from '../components/ui/InlineMessage';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { trackEvent } from '../services/analyticsService';
 import { submitContactToApi } from '../services/checkoutService';
+import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import {
   validateContactForm,
   type ContactFormData,
@@ -104,6 +107,28 @@ export function ContactPage() {
                 className={styles.muted}
               >
                 {settings.contact.phone}
+              </a>
+            </div>
+          </div>
+
+          <div className={styles.infoRow}>
+            <span className={styles.infoIcon} style={{ color: '#15803d' }}>
+              <WhatsAppIcon size={18} />
+            </span>
+            <div>
+              <span className={styles.label}>WhatsApp Instant Support</span>
+              <a
+                href={buildWhatsAppUrl(
+                  settings.contact.phone,
+                  buildGeneralEnquiryMessage(settings.brandName),
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.muted}
+                style={{ fontWeight: 700, color: '#15803d' }}
+                onClick={() => trackEvent('whatsapp_click', { location: 'contact_page' })}
+              >
+                Chat on WhatsApp ({settings.contact.phone})
               </a>
             </div>
           </div>

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { formatINR } from '../src/utils/formatCurrency';
 import {
+  buildCartOrderMessage,
+  buildProductOrderMessage,
+  buildWhatsAppUrl,
+  normalizeWhatsAppNumber,
+} from '../src/utils/whatsapp';
+import {
   isValidEmail,
   isValidIndianPin,
   isValidOptionalPhone,
@@ -70,5 +76,46 @@ describe('validators', () => {
       message: 'Short',
     });
     expect(Object.keys(errs)).toHaveLength(4);
+  });
+});
+
+describe('whatsapp utilities', () => {
+  it('normalizes domestic and +91 Indian numbers and builds wa.me URLs', () => {
+    expect(normalizeWhatsAppNumber('+91 63044 12656')).toBe('916304412656');
+    expect(normalizeWhatsAppNumber('6304412656')).toBe('916304412656');
+    expect(normalizeWhatsAppNumber('06304412656')).toBe('916304412656');
+
+    const productMsg = buildProductOrderMessage({
+      brandName: 'SSS Masala & Pickles',
+      productName: 'Chilli Powder',
+      packLabel: '250 g',
+      quantity: 2,
+      unitPrice: 150,
+      totalPrice: 300,
+    });
+    const url = buildWhatsAppUrl('+91 63044 12656', productMsg);
+    expect(url.startsWith('https://wa.me/916304412656?text=')).toBe(true);
+    expect(decodeURIComponent(url)).toContain('Chilli Powder');
+    expect(decodeURIComponent(url)).toContain('₹300');
+
+    const cartMsg = buildCartOrderMessage({
+      brandName: 'SSS Masala & Pickles',
+      items: [
+        {
+          productId: 'PWD-001',
+          slug: 'mirchi-powder',
+          name: 'Chilli Powder',
+          image: '/images/products/mirchi-powder.jpg',
+          variantLabel: '250 g',
+          unitPrice: 150,
+          quantity: 1,
+        },
+      ],
+      subtotal: 150,
+      shippingEstimate: 49,
+      totalEstimate: 199,
+    });
+    expect(cartMsg).toContain('Subtotal: ₹150');
+    expect(cartMsg).toContain('Estimated Total: ₹199');
   });
 });

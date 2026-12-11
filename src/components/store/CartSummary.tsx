@@ -1,6 +1,10 @@
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { trackEvent } from '../../services/analyticsService';
+import type { CartItem } from '../../types/store';
 import { formatINR } from '../../utils/formatCurrency';
+import { buildCartOrderMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 import styles from './CartSummary.module.css';
 
 interface CartSummaryProps {
@@ -9,6 +13,7 @@ interface CartSummaryProps {
   shippingEstimate: number;
   totalEstimate: number;
   freeShippingRemaining: number;
+  items?: CartItem[];
   showCheckoutCta?: boolean;
   onActionClick?: () => void;
 }
@@ -19,6 +24,7 @@ export function CartSummary({
   shippingEstimate,
   totalEstimate,
   freeShippingRemaining,
+  items = [],
   showCheckoutCta = true,
   onActionClick,
 }: CartSummaryProps) {
@@ -60,6 +66,30 @@ export function CartSummary({
           <Button to="/checkout" size="lg" fullWidth onClick={onActionClick}>
             Proceed to Checkout
           </Button>
+          {items.length > 0 && (
+            <Button
+              variant="whatsapp"
+              size="md"
+              fullWidth
+              href={buildWhatsAppUrl(
+                settings.contact.phone,
+                buildCartOrderMessage({
+                  brandName: settings.brandName,
+                  items,
+                  subtotal,
+                  shippingEstimate,
+                  totalEstimate,
+                }),
+              )}
+              onClick={() => {
+                trackEvent('whatsapp_click', { location: 'cart_summary', totalItems });
+                onActionClick?.();
+              }}
+            >
+              <WhatsAppIcon size={17} />
+              Order via WhatsApp
+            </Button>
+          )}
           <Button to="/shop" variant="secondary" fullWidth onClick={onActionClick}>
             Continue Shopping
           </Button>

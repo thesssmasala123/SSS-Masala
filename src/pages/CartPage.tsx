@@ -90,6 +90,7 @@ export function CartPage() {
             shippingEstimate={shippingEstimate}
             totalEstimate={totalEstimate}
             freeShippingRemaining={freeShippingRemaining}
+            items={items}
           />
         </div>
       )}
