@@ -235,6 +235,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     renderAt('/product/mirchi-powder');
 
     const floatingWa = screen.getByRole('link', { name: /Chat with us on WhatsApp/i });
+    expect(floatingWa).toHaveTextContent('');
     expect(floatingWa).toHaveAttribute(
       'href',
       expect.stringContaining('https://wa.me/916304412656?text='),
