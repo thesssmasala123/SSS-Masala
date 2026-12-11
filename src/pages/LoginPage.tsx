@@ -149,10 +149,10 @@ export function LoginPage() {
         : '/images/hero/pantry-hero.jpg';
 
   const mediaLines = isAdminLoginTarget
-    ? ['MANAGE.', 'CATALOG. ORDERS.']
+    ? ['SSS MASALA.', 'PURE TRADITION.']
     : mode === 'register'
-      ? ['CRAFTED.', 'PURE. HOMEMADE.']
-      : ['PURE.', 'FRESH. TRADITIONAL.'];
+      ? ['FRESHLY CRAFTED.', 'HOMEMADE TASTE.']
+      : ['PURE SPICES.', 'REAL TRADITION.'];
 
   return (
     <div className={styles.pageStage}>
