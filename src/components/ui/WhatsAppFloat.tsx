@@ -28,9 +28,10 @@ export function WhatsAppFloat() {
       title="Chat on WhatsApp"
       onClick={() => trackEvent('whatsapp_click', { location: 'floating_button', path: pathname })}
     >
-      <span className={styles.orbitRing} aria-hidden="true">
-        <span className={styles.orbitDot} />
+      <span className={styles.outerOrbit} aria-hidden="true">
+        <span className={styles.orbitOrb} />
       </span>
+      <span className={styles.innerOrbit} aria-hidden="true" />
       <span className={styles.badgeSurface} aria-hidden="true">
         <span className={styles.iconSpinner}>
           <WhatsAppIcon size={25} />
