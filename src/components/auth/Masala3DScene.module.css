@@ -5,7 +5,7 @@
   min-height: 240px;
   border-radius: 15px;
   overflow: hidden;
-  background: linear-gradient(180deg, #b8daf0 0%, #dbeaf5 52%, #e8dfd2 100%);
+  background: linear-gradient(180deg, #f8e5c4 0%, #fcf2de 52%, #f1e2ca 100%);
   user-select: none;
   transform-style: preserve-3d;
 }
@@ -20,9 +20,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 75% 18%, rgba(255, 248, 225, 0.85) 0%, transparent 45%),
-    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.72) 0%, transparent 42%),
-    linear-gradient(180deg, #a8d2ec 0%, #d4e8f5 58%, #dce5eb 100%);
+    radial-gradient(circle at 75% 18%, rgba(255, 252, 244, 0.92) 0%, transparent 45%),
+    radial-gradient(circle at 22% 28%, rgba(253, 230, 184, 0.72) 0%, transparent 46%),
+    linear-gradient(180deg, #f7dfb8 0%, #fcf2df 58%, #f2e4ce 100%);
 }
 
 .cloudsLayer {
@@ -124,14 +124,14 @@
   position: absolute;
   inset: 14px 0 0 0;
   border-radius: 52% 48% 0 0 / 70% 70% 0 0;
-  background: linear-gradient(180deg, #4b602f 0%, #2c3a1a 75%);
+  background: linear-gradient(180deg, #32734b 0%, #235d3a 75%);
 }
 
 .hillFront {
   position: absolute;
   inset: 42px -10% 0 -10%;
   border-radius: 55% 45% 0 0 / 80% 80% 0 0;
-  background: linear-gradient(180deg, #354720 0%, #1c2710 100%);
+  background: linear-gradient(180deg, #235d3a 0%, #153b24 100%);
 }
 
 .mascotWrap {
@@ -237,14 +237,14 @@
 }
 
 .headline {
-  font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
-  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 2px 12px rgba(20, 14, 10, 0.52);
 }
 
 @keyframes cloudDrift {
