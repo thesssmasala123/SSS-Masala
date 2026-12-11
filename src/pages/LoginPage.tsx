@@ -98,6 +98,10 @@ export function LoginPage() {
     setFieldErrors({});
     setShowHelpNote(false);
     setFocusedField(null);
+    if (nextMode !== 'login') {
+      setEmail('');
+      setPassword('');
+    }
   };
 
   const handleStageMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -294,25 +298,48 @@ export function LoginPage() {
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
               {mode !== 'login' && (
-                <div className={styles.fieldGroup}>
-                  <label htmlFor="auth-fullName" className={styles.fieldLabel}>
-                    Full Name
-                  </label>
-                  <input
-                    id="auth-fullName"
-                    name="fullName"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Enter your full name"
-                    className={`${styles.softInput} ${fieldErrors.fullName ? styles.softInputError : ''}`}
-                    value={fullName}
-                    onFocus={() => setFocusedField('fullName')}
-                    onBlur={() => setFocusedField(null)}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                  {fieldErrors.fullName && (
-                    <span className={styles.fieldError}>{fieldErrors.fullName}</span>
-                  )}
+                <div className={styles.twoColFields}>
+                  <div className={styles.fieldGroup}>
+                    <label htmlFor="auth-fullName" className={styles.fieldLabel}>
+                      Full Name
+                    </label>
+                    <input
+                      id="auth-fullName"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Full name"
+                      className={`${styles.softInput} ${fieldErrors.fullName ? styles.softInputError : ''}`}
+                      value={fullName}
+                      onFocus={() => setFocusedField('fullName')}
+                      onBlur={() => setFocusedField(null)}
+                      onChange={(e) => setFullName(e.target.value)}
+                    />
+                    {fieldErrors.fullName && (
+                      <span className={styles.fieldError}>{fieldErrors.fullName}</span>
+                    )}
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label htmlFor="auth-phone" className={styles.fieldLabel}>
+                      Phone (Optional)
+                    </label>
+                    <input
+                      id="auth-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="10-digit mobile"
+                      className={`${styles.softInput} ${fieldErrors.phone ? styles.softInputError : ''}`}
+                      value={phone}
+                      onFocus={() => setFocusedField('phone')}
+                      onBlur={() => setFocusedField(null)}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                    {fieldErrors.phone && (
+                      <span className={styles.fieldError}>{fieldErrors.phone}</span>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -324,7 +351,7 @@ export function LoginPage() {
                   id="auth-email"
                   name="email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete={mode === 'login' ? 'email' : 'off'}
                   placeholder="Enter your email"
                   className={`${styles.softInput} ${fieldErrors.email ? styles.softInputError : ''}`}
                   value={email}
@@ -336,29 +363,6 @@ export function LoginPage() {
                   <span className={styles.fieldError}>{fieldErrors.email}</span>
                 )}
               </div>
-
-              {mode !== 'login' && (
-                <div className={styles.fieldGroup}>
-                  <label htmlFor="auth-phone" className={styles.fieldLabel}>
-                    Phone Number (Optional)
-                  </label>
-                  <input
-                    id="auth-phone"
-                    name="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="Enter 10-digit mobile number"
-                    className={`${styles.softInput} ${fieldErrors.phone ? styles.softInputError : ''}`}
-                    value={phone}
-                    onFocus={() => setFocusedField('phone')}
-                    onBlur={() => setFocusedField(null)}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                  {fieldErrors.phone && (
-                    <span className={styles.fieldError}>{fieldErrors.phone}</span>
-                  )}
-                </div>
-              )}
 
               <div className={styles.fieldGroup}>
                 <label htmlFor="auth-password" className={styles.fieldLabel}>

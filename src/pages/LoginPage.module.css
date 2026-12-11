@@ -55,7 +55,7 @@
 @media (min-width: 820px) {
   .splitCard {
     grid-template-columns: 1fr 1fr;
-    min-height: 590px;
+    min-height: 600px;
   }
 }
 
@@ -92,7 +92,19 @@
 
 @media (min-width: 820px) {
   .formPanel {
-    padding: var(--space-10) var(--space-10);
+    padding: var(--space-8) var(--space-8);
+  }
+}
+
+.twoColFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 520px) {
+  .twoColFields {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
