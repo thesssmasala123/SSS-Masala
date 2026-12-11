@@ -27,11 +27,30 @@
   outline: none;
 }
 
+.logoIcon {
+  animation: waLogoRotate 6s linear infinite;
+}
+
+@keyframes waLogoRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (min-width: 640px) {
   .floatBtn {
     right: 24px;
     bottom: 24px;
     width: 56px;
     height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoIcon {
+    animation: none;
   }
 }
