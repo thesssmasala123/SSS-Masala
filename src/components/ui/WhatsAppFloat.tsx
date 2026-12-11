@@ -28,11 +28,14 @@ export function WhatsAppFloat() {
       title="Chat on WhatsApp"
       onClick={() => trackEvent('whatsapp_click', { location: 'floating_button', path: pathname })}
     >
-      <span className={styles.pulseRing} aria-hidden="true" />
-      <span className={styles.badgeInner} aria-hidden="true">
-        <WhatsAppIcon size={25} />
+      <span className={styles.orbitRing} aria-hidden="true">
+        <span className={styles.orbitDot} />
       </span>
-      <span className={styles.liveDot} aria-hidden="true" />
+      <span className={styles.badgeSurface} aria-hidden="true">
+        <span className={styles.iconSpinner}>
+          <WhatsAppIcon size={25} />
+        </span>
+      </span>
     </a>
   );
 }
