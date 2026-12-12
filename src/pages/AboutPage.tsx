@@ -14,9 +14,9 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './AboutPage.module.css';
 
-const STORE_COORDINATES = '14.4670402,78.8385918';
-const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_COORDINATES}&hl=en&z=16&output=embed`;
-const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_COORDINATES)}`;
+const STORE_MAP_QUERY = 'Kagithalapenta, Chemmumiyyah Pet, YSR Kadapa, Andhra Pradesh 516003';
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(STORE_MAP_QUERY)}&hl=en&z=16&output=embed`;
+const GOOGLE_MAPS_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(STORE_MAP_QUERY)}`;
 
 export function AboutPage() {
   const { settings } = useSiteSettings();
@@ -128,7 +128,7 @@ export function AboutPage() {
               Registered Place of Business
             </h2>
             <a
-              href={GOOGLE_MAPS_OPEN_URL}
+              href={GOOGLE_MAPS_DIRECTIONS_URL}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.openMapPill}
@@ -149,6 +149,22 @@ export function AboutPage() {
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
+              <div className={styles.mapAddressBadge}>
+                <p className={styles.mapBadgeTitle}>THE SSS MASALA AND KIRANA</p>
+                <p className={styles.mapBadgeAddress}>
+                  D.No. 54/108-7-1, Kagithalapenta, Chemmumiyyah Pet (Near 44th Division
+                  Sachivalayam), YSR Kadapa, AP – 516003
+                </p>
+                <a
+                  href={GOOGLE_MAPS_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.mapBadgeLink}
+                >
+                  <span>Get Directions</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className={styles.locationFooter}>

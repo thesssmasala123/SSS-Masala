@@ -144,13 +144,13 @@ export function ContactPage() {
               </span>
               <br />
               <a
-                href="https://www.google.com/maps/search/?api=1&query=14.4670402%2C78.8385918"
+                href="https://www.google.com/maps/dir/?api=1&destination=Kagithalapenta%2C%20Chemmumiyyah%20Pet%2C%20YSR%20Kadapa%2C%20Andhra%20Pradesh%20516003"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.muted}
                 style={{ fontWeight: 700, color: 'var(--color-primary)', display: 'inline-block', marginTop: 4 }}
               >
-                Open in Google Maps →
+                Get Directions in Google Maps →
               </a>
             </div>
           </div>
