@@ -14,11 +14,9 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './AboutPage.module.css';
 
-const STORE_MAP_QUERY = encodeURIComponent(
-  'Kagithalapenta, Chemmumiyyah Pet, YSR Kadapa, Andhra Pradesh 516003',
-);
-const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_MAP_QUERY}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_MAP_QUERY}`;
+const STORE_COORDINATES = '14.4670402,78.8385918';
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_COORDINATES}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_COORDINATES)}`;
 
 export function AboutPage() {
   const { settings } = useSiteSettings();
