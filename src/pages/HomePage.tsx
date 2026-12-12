@@ -89,13 +89,13 @@ export function HomePage() {
                   {currentSlide.secondaryLabel}
                 </Button>
               </div>
-            </div>
 
-            <div className={styles.heroBottomBar}>
-              <a href="#all-products-section" className={styles.scrollCueBtn}>
-                <span>Browse All {allProducts.length} Products</span>
-                <ArrowDown size={16} aria-hidden="true" />
-              </a>
+              <div className={styles.heroBrowseRow}>
+                <a href="#all-products-section" className={styles.scrollCueBtn}>
+                  <span>Browse All {allProducts.length} Products</span>
+                  <ArrowDown size={16} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
