@@ -116,6 +116,10 @@ function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteS
     contact: {
       ...DEFAULT_STORE_SETTINGS.contact,
       ...(raw.contact ?? {}),
+      whatsapp:
+        !raw.contact?.whatsapp || raw.contact.whatsapp === '+91 93928 88757'
+          ? DEFAULT_STORE_SETTINGS.contact.whatsapp
+          : raw.contact.whatsapp,
     },
     heroCopy: {
       ...DEFAULT_STORE_SETTINGS.heroCopy,

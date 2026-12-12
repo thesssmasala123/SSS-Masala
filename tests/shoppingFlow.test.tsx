@@ -238,7 +238,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(floatingWa).toHaveTextContent('');
     expect(floatingWa).toHaveAttribute(
       'href',
-      expect.stringContaining('https://wa.me/919392888757?text='),
+      expect.stringContaining('https://wa.me/917075327173?text='),
     );
 
     const productWa = screen.getByRole('link', { name: /Order on WhatsApp/i });

@@ -81,9 +81,9 @@ describe('validators', () => {
 
 describe('whatsapp utilities', () => {
   it('normalizes domestic and +91 Indian numbers and builds wa.me URLs', () => {
-    expect(normalizeWhatsAppNumber('+91 93928 88757')).toBe('919392888757');
-    expect(normalizeWhatsAppNumber('9392888757')).toBe('919392888757');
-    expect(normalizeWhatsAppNumber('09392888757')).toBe('919392888757');
+    expect(normalizeWhatsAppNumber('+91 70753 27173')).toBe('917075327173');
+    expect(normalizeWhatsAppNumber('7075327173')).toBe('917075327173');
+    expect(normalizeWhatsAppNumber('07075327173')).toBe('917075327173');
 
     const productMsg = buildProductOrderMessage({
       brandName: 'SSS Masala & Pickles',
@@ -93,8 +93,8 @@ describe('whatsapp utilities', () => {
       unitPrice: 150,
       totalPrice: 300,
     });
-    const url = buildWhatsAppUrl('+91 93928 88757', productMsg);
-    expect(url.startsWith('https://wa.me/919392888757?text=')).toBe(true);
+    const url = buildWhatsAppUrl('+91 70753 27173', productMsg);
+    expect(url.startsWith('https://wa.me/917075327173?text=')).toBe(true);
     expect(decodeURIComponent(url)).toContain('Chilli Powder');
     expect(decodeURIComponent(url)).toContain('₹300');
 

@@ -224,6 +224,7 @@
 }
 
 .actionBtnPrimary,
+.actionBtnWhatsapp,
 .actionBtnSecondary {
   display: inline-flex;
   align-items: center;
@@ -247,6 +248,17 @@
 .actionBtnPrimary:hover {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
+}
+
+.actionBtnWhatsapp {
+  background: #15803d;
+  border: 1px solid #15803d;
+  color: #ffffff;
+}
+
+.actionBtnWhatsapp:hover {
+  background: #166534;
+  border-color: #166534;
 }
 
 .actionBtnSecondary {

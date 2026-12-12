@@ -102,12 +102,22 @@ export function ContactPage() {
             <Phone size={18} className={styles.infoIcon} aria-hidden="true" />
             <div>
               <span className={styles.label}>Phone</span>
-              <a
-                href={`tel:${settings.contact.phone.replace(/\s+/g, '')}`}
-                className={styles.muted}
-              >
-                {settings.contact.phone}
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <a
+                  href={`tel:${settings.contact.phone.replace(/\s+/g, '')}`}
+                  className={styles.muted}
+                >
+                  {settings.contact.phone}
+                </a>
+                {settings.contact.whatsapp !== settings.contact.phone && (
+                  <a
+                    href={`tel:${settings.contact.whatsapp.replace(/\s+/g, '')}`}
+                    className={styles.muted}
+                  >
+                    {settings.contact.whatsapp}
+                  </a>
+                )}
+              </div>
             </div>
           </div>
 

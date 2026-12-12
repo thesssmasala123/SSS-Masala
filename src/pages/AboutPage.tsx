@@ -9,8 +9,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../config/site';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './AboutPage.module.css';
 
 const STORE_MAP_QUERY = encodeURIComponent(
@@ -20,6 +23,7 @@ const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_MAP_QUERY}
 const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_MAP_QUERY}`;
 
 export function AboutPage() {
+  const { settings } = useSiteSettings();
   usePageMeta({
     title: 'About Us',
     description:
@@ -161,16 +165,38 @@ export function AboutPage() {
               </div>
 
               <div className={styles.locationActions}>
-                <a href="tel:+916304412656" className={styles.actionBtnPrimary}>
+                <a
+                  href={`tel:${settings.contact.phone.replace(/\s+/g, '')}`}
+                  className={styles.actionBtnPrimary}
+                >
                   <Phone size={15} aria-hidden="true" />
-                  <span>+91 63044 12656</span>
+                  <span>{settings.contact.phone}</span>
                 </a>
                 <a
-                  href="mailto:mahaboobtajshaik@gmail.com"
+                  href={`tel:${settings.contact.whatsapp.replace(/\s+/g, '')}`}
+                  className={styles.actionBtnPrimary}
+                >
+                  <Phone size={15} aria-hidden="true" />
+                  <span>{settings.contact.whatsapp}</span>
+                </a>
+                <a
+                  href={buildWhatsAppUrl(
+                    settings.contact.whatsapp,
+                    buildGeneralEnquiryMessage(settings.brandName),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.actionBtnWhatsapp}
+                >
+                  <WhatsAppIcon size={15} />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={`mailto:${settings.contact.email}`}
                   className={styles.actionBtnSecondary}
                 >
                   <Mail size={15} aria-hidden="true" />
-                  <span>mahaboobtajshaik@gmail.com</span>
+                  <span>{settings.contact.email}</span>
                 </a>
               </div>
             </div>
