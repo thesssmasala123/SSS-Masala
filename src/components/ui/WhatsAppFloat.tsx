@@ -14,7 +14,7 @@ export function WhatsAppFloat() {
   }
 
   const href = buildWhatsAppUrl(
-    settings.contact.phone,
+    settings.contact.whatsapp,
     buildGeneralEnquiryMessage(settings.brandName),
   );
 

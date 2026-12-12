@@ -2334,7 +2334,7 @@ export function ShopAdminPage() {
 
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel} htmlFor="site-phone">
-                    Phone / WhatsApp
+                    Support Phone
                   </label>
                   <input
                     id="site-phone"
@@ -2344,6 +2344,23 @@ export function ShopAdminPage() {
                       setSettingsDraft((prev) => ({
                         ...prev,
                         contact: { ...prev.contact, phone: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="site-whatsapp">
+                    WhatsApp Number
+                  </label>
+                  <input
+                    id="site-whatsapp"
+                    className={styles.input}
+                    value={settingsDraft.contact.whatsapp}
+                    onChange={(e) =>
+                      setSettingsDraft((prev) => ({
+                        ...prev,
+                        contact: { ...prev.contact, whatsapp: e.target.value },
                       }))
                     }
                   />

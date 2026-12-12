@@ -102,7 +102,7 @@ export function CartDrawer() {
               variant="whatsapp"
               fullWidth
               href={buildWhatsAppUrl(
-                settings.contact.phone,
+                settings.contact.whatsapp,
                 buildCartOrderMessage({
                   brandName: settings.brandName,
                   items,

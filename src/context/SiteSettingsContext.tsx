@@ -34,6 +34,7 @@ export interface SiteSettings {
   contact: {
     email: string;
     phone: string;
+    whatsapp: string;
     addressLine1: string;
     addressLine2: string;
     hours: string;

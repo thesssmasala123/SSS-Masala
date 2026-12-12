@@ -416,7 +416,7 @@ export function ProductDetailPage() {
             variant="whatsapp"
             size="lg"
             href={buildWhatsAppUrl(
-              settings.contact.phone,
+              settings.contact.whatsapp,
               buildProductOrderMessage({
                 brandName: settings.brandName,
                 productName: product.name,

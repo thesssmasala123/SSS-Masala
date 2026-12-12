@@ -72,7 +72,7 @@ export function CartSummary({
               size="md"
               fullWidth
               href={buildWhatsAppUrl(
-                settings.contact.phone,
+                settings.contact.whatsapp,
                 buildCartOrderMessage({
                   brandName: settings.brandName,
                   items,

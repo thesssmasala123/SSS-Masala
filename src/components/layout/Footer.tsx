@@ -57,7 +57,7 @@ export function Footer() {
               <li>
                 <a
                   href={buildWhatsAppUrl(
-                    settings.contact.phone,
+                    settings.contact.whatsapp,
                     buildGeneralEnquiryMessage(settings.brandName),
                   )}
                   target="_blank"

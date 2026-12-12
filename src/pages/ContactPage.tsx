@@ -119,7 +119,7 @@ export function ContactPage() {
               <span className={styles.label}>WhatsApp Instant Support</span>
               <a
                 href={buildWhatsAppUrl(
-                  settings.contact.phone,
+                  settings.contact.whatsapp,
                   buildGeneralEnquiryMessage(settings.brandName),
                 )}
                 target="_blank"
@@ -128,7 +128,7 @@ export function ContactPage() {
                 style={{ fontWeight: 700, color: '#15803d' }}
                 onClick={() => trackEvent('whatsapp_click', { location: 'contact_page' })}
               >
-                Chat on WhatsApp ({settings.contact.phone})
+                Chat on WhatsApp ({settings.contact.whatsapp})
               </a>
             </div>
           </div>

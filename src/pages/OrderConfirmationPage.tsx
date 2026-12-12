@@ -139,7 +139,7 @@ export function OrderConfirmationPage() {
               variant="whatsapp"
               size="lg"
               href={buildWhatsAppUrl(
-                settings.contact.phone,
+                settings.contact.whatsapp,
                 buildOrderConfirmationMessage({
                   brandName: settings.brandName,
                   order,

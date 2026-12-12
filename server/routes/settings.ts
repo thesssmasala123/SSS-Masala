@@ -27,6 +27,7 @@ export interface ServerSiteSettings {
   contact: {
     email: string;
     phone: string;
+    whatsapp: string;
     addressLine1: string;
     addressLine2: string;
     hours: string;
@@ -56,6 +57,7 @@ export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
   contact: {
     email: 'mahaboobtajshaik@gmail.com',
     phone: '+91 63044 12656',
+    whatsapp: '+91 93928 88757',
     addressLine1: 'D.No. 54/108-7-1, Kagithalapenta, Chemmumiyyah Pet',
     addressLine2: 'YSR Kadapa, Andhra Pradesh 516003, India',
     hours: 'Mon – Sat, 9:30 AM – 6:30 PM IST',
@@ -163,6 +165,7 @@ function mergeSettings(raw: Partial<ServerSiteSettings> | null | undefined): Ser
     contact: {
       email: cleanStr(raw.contact?.email, DEFAULT_SITE_SETTINGS.contact.email, 120),
       phone: cleanStr(raw.contact?.phone, DEFAULT_SITE_SETTINGS.contact.phone, 40),
+      whatsapp: cleanStr(raw.contact?.whatsapp, DEFAULT_SITE_SETTINGS.contact.whatsapp, 40),
       addressLine1: cleanStr(raw.contact?.addressLine1, DEFAULT_SITE_SETTINGS.contact.addressLine1, 200),
       addressLine2: cleanStr(raw.contact?.addressLine2, DEFAULT_SITE_SETTINGS.contact.addressLine2, 200),
       hours: cleanStr(raw.contact?.hours, DEFAULT_SITE_SETTINGS.contact.hours, 120),
