@@ -15,7 +15,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './AboutPage.module.css';
 
 const STORE_COORDINATES = '14.4670402,78.8385918';
-const GOOGLE_MAPS_EMBED_URL = `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${STORE_COORDINATES}!6i16`;
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_COORDINATES}&hl=en&z=16&output=embed`;
 const GOOGLE_MAPS_OPEN_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_COORDINATES)}`;
 
 export function AboutPage() {
@@ -146,7 +146,7 @@ export function AboutPage() {
                 src={GOOGLE_MAPS_EMBED_URL}
                 className={styles.mapFrame}
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
             </div>
