@@ -2,7 +2,7 @@ import type { CartItem, OrderRecord } from '../types/store';
 import { formatINR } from './formatCurrency';
 
 /**
- * Normalize a store phone number (e.g. "+91 63044 12656") into digits suitable for wa.me links.
+ * Normalize a store phone number (e.g. "+91 70753 27173") into digits suitable for wa.me links.
  * Defaults 10-digit domestic numbers to India (+91).
  */
 export function normalizeWhatsAppNumber(phone: string): string {

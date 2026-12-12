@@ -108,6 +108,17 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
 
 const SETTINGS_STORAGE_KEY = 'sss_masala_site_settings_v1';
 
+function isLegacyDefaultPhone(value?: string): boolean {
+  const digits = (value ?? '').replace(/\D/g, '');
+  return (
+    !digits ||
+    digits === '6304412656' ||
+    digits === '916304412656' ||
+    digits === '9392888757' ||
+    digits === '919392888757'
+  );
+}
+
 function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
   if (!raw || typeof raw !== 'object') return DEFAULT_STORE_SETTINGS;
   return {
@@ -116,16 +127,12 @@ function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteS
     contact: {
       ...DEFAULT_STORE_SETTINGS.contact,
       ...(raw.contact ?? {}),
-      phone:
-        !raw.contact?.phone || raw.contact.phone === '+91 63044 12656'
-          ? DEFAULT_STORE_SETTINGS.contact.phone
-          : raw.contact.phone,
-      whatsapp:
-        !raw.contact?.whatsapp ||
-        raw.contact.whatsapp === '+91 93928 88757' ||
-        raw.contact.whatsapp === '+91 63044 12656'
-          ? DEFAULT_STORE_SETTINGS.contact.whatsapp
-          : raw.contact.whatsapp,
+      phone: isLegacyDefaultPhone(raw.contact?.phone)
+        ? DEFAULT_STORE_SETTINGS.contact.phone
+        : raw.contact?.phone ?? DEFAULT_STORE_SETTINGS.contact.phone,
+      whatsapp: isLegacyDefaultPhone(raw.contact?.whatsapp)
+        ? DEFAULT_STORE_SETTINGS.contact.whatsapp
+        : raw.contact?.whatsapp ?? DEFAULT_STORE_SETTINGS.contact.whatsapp,
     },
     heroCopy: {
       ...DEFAULT_STORE_SETTINGS.heroCopy,
