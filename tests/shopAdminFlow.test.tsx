@@ -214,6 +214,13 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByLabelText(/Password/i));
     expect(scene).toHaveAttribute('data-mood', 'privacy');
 
+    const pwInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
+    expect(pwInput).toHaveAttribute('type', 'password');
+    await user.click(screen.getByRole('button', { name: /Show entered characters/i }));
+    expect(pwInput).toHaveAttribute('type', 'text');
+    await user.click(screen.getByRole('button', { name: /Hide entered characters/i }));
+    expect(pwInput).toHaveAttribute('type', 'password');
+
     const signUpSwitch = screen.getByRole('button', { name: /^Sign up$/i });
     await user.click(signUpSwitch);
 

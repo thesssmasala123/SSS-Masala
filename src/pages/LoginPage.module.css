@@ -218,6 +218,39 @@
   background: #fef2f2;
 }
 
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput {
+  padding-right: 2.75rem;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.eyeBtn:hover,
+.eyeBtn:focus-visible {
+  color: var(--color-primary);
+  background: rgba(178, 46, 34, 0.08);
+  outline: none;
+}
+
 .fieldError {
   font-size: 0.72rem;
   color: #dc2626;

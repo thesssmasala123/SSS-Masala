@@ -1,4 +1,4 @@
-import { ShieldCheck, ShoppingBag } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { useState, type FormEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Masala3DScene, type MascotMood } from '../components/auth/Masala3DScene';
@@ -26,6 +26,8 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldsUnlocked, setFieldsUnlocked] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [showHelpNote, setShowHelpNote] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -98,10 +100,10 @@ export function LoginPage() {
     setFieldErrors({});
     setShowHelpNote(false);
     setFocusedField(null);
-    if (nextMode !== 'login') {
-      setEmail('');
-      setPassword('');
-    }
+    setShowPassword(false);
+    setFieldsUnlocked(false);
+    setEmail('');
+    setPassword('');
   };
 
   const handleStageMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -137,9 +139,9 @@ export function LoginPage() {
 
     const formData = new FormData(e.currentTarget);
     const submittedFullName = String(formData.get('fullName') ?? fullName);
-    const submittedEmail = String(formData.get('email') ?? email);
+    const submittedEmail = String(formData.get('auth_identifier') ?? email);
     const submittedPhone = String(formData.get('phone') ?? phone);
-    const submittedPassword = String(formData.get('password') ?? password);
+    const submittedPassword = String(formData.get('auth_passkey') ?? password);
 
     const res =
       mode === 'login'
@@ -296,7 +298,7 @@ export function LoginPage() {
               </InlineMessage>
             )}
 
-            <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <form className={styles.form} onSubmit={handleSubmit} autoComplete="off" noValidate>
               {mode !== 'login' && (
                 <div className={styles.twoColFields}>
                   <div className={styles.fieldGroup}>
@@ -349,13 +351,18 @@ export function LoginPage() {
                 </label>
                 <input
                   id="auth-email"
-                  name="email"
+                  name="auth_identifier"
                   type="email"
-                  autoComplete={mode === 'login' ? 'email' : 'off'}
+                  autoComplete="off"
+                  readOnly={!fieldsUnlocked}
                   placeholder="Enter your email"
                   className={`${styles.softInput} ${fieldErrors.email ? styles.softInputError : ''}`}
                   value={email}
-                  onFocus={() => setFocusedField('email')}
+                  onMouseDown={() => setFieldsUnlocked(true)}
+                  onFocus={() => {
+                    setFieldsUnlocked(true);
+                    setFocusedField('email');
+                  }}
                   onBlur={() => setFocusedField(null)}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -368,18 +375,40 @@ export function LoginPage() {
                 <label htmlFor="auth-password" className={styles.fieldLabel}>
                   Password
                 </label>
-                <input
-                  id="auth-password"
-                  name="password"
-                  type="password"
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  placeholder="Enter your password"
-                  className={`${styles.softInput} ${fieldErrors.password ? styles.softInputError : ''}`}
-                  value={password}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField(null)}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <div className={styles.passwordWrap}>
+                  <input
+                    id="auth-password"
+                    name="auth_passkey"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    readOnly={!fieldsUnlocked}
+                    placeholder="Enter your password"
+                    className={`${styles.softInput} ${styles.passwordInput} ${fieldErrors.password ? styles.softInputError : ''}`}
+                    value={password}
+                    onMouseDown={() => setFieldsUnlocked(true)}
+                    onFocus={() => {
+                      setFieldsUnlocked(true);
+                      setFocusedField('password');
+                    }}
+                    onBlur={() => setFocusedField(null)}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className={styles.eyeBtn}
+                    aria-label={showPassword ? 'Hide entered characters' : 'Show entered characters'}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={17} aria-hidden="true" />
+                    ) : (
+                      <Eye size={17} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
                 {fieldErrors.password && (
                   <span className={styles.fieldError}>{fieldErrors.password}</span>
                 )}
