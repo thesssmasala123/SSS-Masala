@@ -142,6 +142,16 @@ export function ContactPage() {
                 <br />
                 {settings.contact.addressLine2}
               </span>
+              <br />
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=14.4670402%2C78.8385918"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.muted}
+                style={{ fontWeight: 700, color: 'var(--color-primary)', display: 'inline-block', marginTop: 4 }}
+              >
+                Open in Google Maps →
+              </a>
             </div>
           </div>
 
