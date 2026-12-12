@@ -116,8 +116,14 @@ function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteS
     contact: {
       ...DEFAULT_STORE_SETTINGS.contact,
       ...(raw.contact ?? {}),
+      phone:
+        !raw.contact?.phone || raw.contact.phone === '+91 63044 12656'
+          ? DEFAULT_STORE_SETTINGS.contact.phone
+          : raw.contact.phone,
       whatsapp:
-        !raw.contact?.whatsapp || raw.contact.whatsapp === '+91 93928 88757'
+        !raw.contact?.whatsapp ||
+        raw.contact.whatsapp === '+91 93928 88757' ||
+        raw.contact.whatsapp === '+91 63044 12656'
           ? DEFAULT_STORE_SETTINGS.contact.whatsapp
           : raw.contact.whatsapp,
     },

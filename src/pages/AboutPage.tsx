@@ -9,11 +9,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../config/site';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './AboutPage.module.css';
 
 const STORE_MAP_QUERY = encodeURIComponent(
@@ -166,30 +164,11 @@ export function AboutPage() {
 
               <div className={styles.locationActions}>
                 <a
-                  href={`tel:${settings.contact.phone.replace(/\s+/g, '')}`}
-                  className={styles.actionBtnPrimary}
-                >
-                  <Phone size={15} aria-hidden="true" />
-                  <span>{settings.contact.phone}</span>
-                </a>
-                <a
                   href={`tel:${settings.contact.whatsapp.replace(/\s+/g, '')}`}
                   className={styles.actionBtnPrimary}
                 >
                   <Phone size={15} aria-hidden="true" />
                   <span>{settings.contact.whatsapp}</span>
-                </a>
-                <a
-                  href={buildWhatsAppUrl(
-                    settings.contact.whatsapp,
-                    buildGeneralEnquiryMessage(settings.brandName),
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.actionBtnWhatsapp}
-                >
-                  <WhatsAppIcon size={15} />
-                  <span>WhatsApp</span>
                 </a>
                 <a
                   href={`mailto:${settings.contact.email}`}

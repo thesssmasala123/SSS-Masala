@@ -12,7 +12,7 @@ export const SITE_CONFIG = {
     'Orders are saved for Cash on Delivery or Enquiry confirmation — no online card/UPI payment is processed on this site.',
   contact: {
     email: 'mahaboobtajshaik@gmail.com',
-    phone: '+91 63044 12656',
+    phone: '+91 70753 27173',
     whatsapp: '+91 70753 27173',
     addressLine1: 'D.No. 54/108-7-1, Kagithalapenta, Chemmumiyyah Pet',
     addressLine2: 'YSR Kadapa, Andhra Pradesh 516003, India',
