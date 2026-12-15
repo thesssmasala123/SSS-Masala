@@ -159,7 +159,7 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="container section">
+    <div className={`container ${styles.checkoutPage}`}>
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },
@@ -495,6 +495,13 @@ export function CheckoutPage() {
                   Websites • Mobile Apps • MS Billing &amp; E-Commerce Solutions
                 </p>
               </div>
+            </div>
+
+            <div className={styles.partnerHighlights} aria-hidden="true">
+              <span className={styles.partnerChip}>Custom E-Commerce Websites</span>
+              <span className={styles.partnerChip}>Android &amp; iOS Apps</span>
+              <span className={styles.partnerChip}>MS Billing &amp; POS Systems</span>
+              <span className={styles.partnerChip}>WhatsApp &amp; Cloud Setup</span>
             </div>
 
             <div className={styles.partnerFooterRow}>
