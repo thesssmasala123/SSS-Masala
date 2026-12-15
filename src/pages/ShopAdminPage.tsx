@@ -1,5 +1,4 @@
 import {
-  Activity,
   ArrowRight,
   Bell,
   CheckSquare,
@@ -12,6 +11,7 @@ import {
   MapPin,
   Phone,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   Search,
@@ -2161,7 +2161,7 @@ export function ShopAdminPage() {
               className={styles.iconBtn}
               onClick={() => void loadOrdersDesk()}
             >
-              <Activity size={14} aria-hidden="true" /> Refresh
+              <RefreshCw size={14} aria-hidden="true" /> Refresh
             </button>
           </div>
 
@@ -2390,7 +2390,7 @@ export function ShopAdminPage() {
                 className={styles.iconBtn}
                 onClick={() => void loadOrdersDesk()}
               >
-                <Activity size={14} aria-hidden="true" />
+                <RefreshCw size={14} aria-hidden="true" />
                 Check Now
               </button>
 
