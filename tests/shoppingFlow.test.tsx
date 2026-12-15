@@ -116,6 +116,8 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(
       screen.getByText(/Cash on Delivery & Order Enquiry — No Online Payment Gateway/i),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full Name/i)).toHaveValue('');
+    expect(screen.getByLabelText(/Email Address/i)).toHaveValue('');
     expect(screen.getByRole('link', { name: /MS Cure Chain/i })).toHaveAttribute(
       'href',
       'https://www.mscurechain.com',

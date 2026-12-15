@@ -1,5 +1,5 @@
 import { ExternalLink, ShoppingBag } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
@@ -59,24 +59,6 @@ export function CheckoutPage() {
   const { user } = useAuth();
   const { items, subtotal, shippingEstimate, totalEstimate, clearCart } = useCart();
   const [formData, setFormData] = useState<CheckoutFormData>(INITIAL_FORM);
-
-  useEffect(() => {
-    if (!user) return;
-    setFormData((prev) => ({
-      ...prev,
-      fullName: prev.fullName || user.fullName,
-      email: prev.email || user.email,
-      phone: prev.phone || user.phone || '',
-      ...(user.savedAddresses[0] && !prev.address
-        ? {
-            address: user.savedAddresses[0].address,
-            city: user.savedAddresses[0].city,
-            state: user.savedAddresses[0].state,
-            postalCode: user.savedAddresses[0].postalCode,
-          }
-        : {}),
-    }));
-  }, [user]);
 
   const applySavedAddress = (addr: SavedAddress) => {
     setFormData((prev) => ({
@@ -179,7 +161,7 @@ export function CheckoutPage() {
       </InlineMessage>
 
       <div className={styles.layout}>
-        <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
+        <form className={styles.formCard} onSubmit={handleSubmit} autoComplete="off" noValidate>
           <h2>Contact &amp; Delivery Details</h2>
 
           {!user ? (
@@ -188,7 +170,7 @@ export function CheckoutPage() {
               <Link to="/login?redirect=/checkout" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
                 Sign in
               </Link>{' '}
-              to autofill saved addresses and track orders in your account.
+              to track your orders in your account.
             </p>
           ) : (
             user.savedAddresses.length > 0 && (
@@ -229,8 +211,9 @@ export function CheckoutPage() {
             >
               <input
                 id="checkout-fullName"
+                name="checkout_fullName"
                 type="text"
-                autoComplete="name"
+                autoComplete="off"
                 placeholder="e.g. Aarav Sharma"
                 value={formData.fullName}
                 onChange={(e) => handleFieldChange('fullName', e.target.value)}
@@ -247,8 +230,9 @@ export function CheckoutPage() {
             >
               <input
                 id="checkout-email"
+                name="checkout_email"
                 type="email"
-                autoComplete="email"
+                autoComplete="off"
                 placeholder="e.g. name@example.com"
                 value={formData.email}
                 onChange={(e) => handleFieldChange('email', e.target.value)}
@@ -266,8 +250,9 @@ export function CheckoutPage() {
           >
             <input
               id="checkout-phone"
+              name="checkout_phone"
               type="tel"
-              autoComplete="tel"
+              autoComplete="off"
               placeholder="e.g. 9876543210"
               value={formData.phone}
               onChange={(e) => handleFieldChange('phone', e.target.value)}
@@ -286,8 +271,9 @@ export function CheckoutPage() {
           >
             <input
               id="checkout-address"
+              name="checkout_address"
               type="text"
-              autoComplete="street-address"
+              autoComplete="off"
               placeholder="House / Flat No., Street, Locality"
               value={formData.address}
               onChange={(e) => handleFieldChange('address', e.target.value)}
@@ -305,8 +291,9 @@ export function CheckoutPage() {
             >
               <input
                 id="checkout-city"
+                name="checkout_city"
                 type="text"
-                autoComplete="address-level2"
+                autoComplete="off"
                 placeholder="e.g. Hyderabad"
                 value={formData.city}
                 onChange={(e) => handleFieldChange('city', e.target.value)}
@@ -347,7 +334,9 @@ export function CheckoutPage() {
           >
             <input
               id="checkout-postalCode"
+              name="checkout_postalCode"
               type="text"
+              autoComplete="off"
               inputMode="numeric"
               maxLength={6}
               placeholder="e.g. 500001"
