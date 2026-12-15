@@ -260,8 +260,8 @@ export function CheckoutPage() {
 
           <FormField
             id="checkout-phone"
-            label="Phone Number (Optional)"
-            helperText="Recommended 10-digit mobile number for order confirmation"
+            label="Phone / Mobile Number"
+            helperText="10-digit mobile number for order confirmation & delivery updates"
             error={errors.phone}
           >
             <input

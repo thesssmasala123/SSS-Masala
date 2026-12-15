@@ -1,7 +1,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as notificationSound from '../src/utils/notificationSound';
 import App from '../src/App';
 
 function renderAt(initialRoute: string) {
@@ -279,5 +280,78 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(
       await screen.findByRole('heading', { name: /Store Admin/i }),
     ).toBeInTheDocument();
+  });
+
+  it('plays sound alert and separates customer phone & delivery address in Order Notifications', async () => {
+    const user = userEvent.setup();
+    const soundSpy = vi.spyOn(notificationSound, 'playOrderReceivedSound');
+
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    renderAt('/admin');
+    expect(
+      await screen.findByRole('heading', { name: /Store Admin/i }),
+    ).toBeInTheDocument();
+
+    const notifTab = screen.getByRole('tab', { name: /Notifications/i });
+    await user.click(notifTab);
+    expect(
+      await screen.findByRole('heading', { name: /Order Received Notifications/i }),
+    ).toBeInTheDocument();
+
+    // Place a customer order while Admin dashboard is open
+    await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer: {
+          fullName: 'Suresh Kumar',
+          email: 'suresh@example.com',
+          phone: '9876543210',
+          address: '42 Kagithalapenta Road',
+          city: 'Kadapa',
+          state: 'Andhra Pradesh',
+          postalCode: '516003',
+        },
+        paymentMethod: 'cod',
+        items: [{ productId: 'PWD-001', variantLabel: '250 g', quantity: 1 }],
+      }),
+    });
+
+    await user.click(screen.getByRole('button', { name: /Check Now/i }));
+
+    expect(
+      await screen.findByRole('status', { name: /New order received alert/i }),
+    ).toBeInTheDocument();
+    expect(soundSpy).toHaveBeenCalled();
+
+    const alertBanner = screen.getByRole('status', { name: /New order received alert/i });
+    expect(within(alertBanner).getByText('9876543210')).toBeInTheDocument();
+    expect(within(alertBanner).getByText(/42 Kagithalapenta Road/i)).toBeInTheDocument();
+
+    // Check separate Customer, Phone Number, and Delivery Address cards in Notifications list
+    const notifSection = screen.getByRole('region', { name: /Order received notifications/i });
+    expect(within(notifSection).getByText('Suresh Kumar')).toBeInTheDocument();
+    expect(within(notifSection).getByRole('link', { name: /Call Customer/i })).toHaveAttribute(
+      'href',
+      'tel:9876543210',
+    );
+    expect(within(notifSection).getByText('42 Kagithalapenta Road')).toBeInTheDocument();
+    expect(within(notifSection).getByText(/Kadapa, Andhra Pradesh - 516003/i)).toBeInTheDocument();
+
+    // Also verify Orders table has dedicated Phone Number and Delivery Address columns
+    await user.click(screen.getByRole('tab', { name: /Orders/i }));
+    expect(screen.getByRole('columnheader', { name: /Phone Number/i })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Delivery Address/i })).toBeInTheDocument();
+
+    soundSpy.mockRestore();
   });
 });

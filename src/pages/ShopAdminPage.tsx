@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowRight,
+  Bell,
   CheckSquare,
   Copy,
   Download,
@@ -8,6 +9,8 @@ import {
   ExternalLink,
   Layers,
   LogOut,
+  MapPin,
+  Phone,
   Plus,
   RotateCcw,
   Save,
@@ -15,12 +18,15 @@ import {
   Trash2,
   Upload,
   UserPlus,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -52,9 +58,13 @@ import {
   type CreateProductInput,
 } from '../utils/catalogueBulk';
 import { formatINR } from '../utils/formatCurrency';
+import { playOrderReceivedSound, unlockNotificationAudio } from '../utils/notificationSound';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './ShopAdminPage.module.css';
 
-type MainTab = 'overview' | 'products' | 'orders' | 'settings';
+type MainTab = 'overview' | 'products' | 'orders' | 'notifications' | 'settings';
+const ADMIN_SOUND_STORAGE_KEY = 'sss_admin_sound_enabled';
+const ADMIN_SEEN_ORDERS_KEY = 'sss_admin_seen_order_ids';
 type ProductsSubTab = 'catalog' | 'add' | 'csv';
 type OrdersSubTab = 'orders' | 'enquiries';
 type SettingsSubTab = 'general' | 'contact' | 'banners' | 'categories' | 'team';
@@ -248,6 +258,31 @@ export function ShopAdminPage() {
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
   const [orderSearch, setOrderSearch] = useState('');
 
+  // Order Received Sound & Notification Alert state
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(ADMIN_SOUND_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [seenOrderIds, setSeenOrderIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(ADMIN_SEEN_ORDERS_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [liveOrderAlert, setLiveOrderAlert] = useState<OrderRecord | null>(null);
+  const knownOrderIdsRef = useRef<Set<string> | null>(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
+
   // Website & Category drafts
   const [settingsDraft, setSettingsDraft] = useState<SiteSettings>(settings);
   const [editingCatSlug, setEditingCatSlug] = useState<CategorySlug | null>(null);
@@ -264,6 +299,56 @@ export function ShopAdminPage() {
   const [newStaffPassword, setNewStaffPassword] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<'shop_staff' | 'admin'>('shop_staff');
 
+  const markOrderSeen = useCallback((referenceId: string) => {
+    setSeenOrderIds((prev) => {
+      if (prev.includes(referenceId)) return prev;
+      const next = [...prev, referenceId].slice(-250);
+      try {
+        window.localStorage.setItem(ADMIN_SEEN_ORDERS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    setLiveOrderAlert((prev) => (prev?.referenceId === referenceId ? null : prev));
+  }, []);
+
+  const markAllOrdersSeen = useCallback(() => {
+    const next = adminOrders.map((o) => o.referenceId).slice(0, 250);
+    setSeenOrderIds(next);
+    setLiveOrderAlert(null);
+    try {
+      window.localStorage.setItem(ADMIN_SEEN_ORDERS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [adminOrders]);
+
+  const handleToggleSound = () => {
+    unlockNotificationAudio();
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(ADMIN_SOUND_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      if (next) {
+        playOrderReceivedSound();
+        showToast('Order alert sound enabled');
+      } else {
+        showToast('Order alert sound muted');
+      }
+      return next;
+    });
+  };
+
+  const handleTestSound = () => {
+    unlockNotificationAudio();
+    playOrderReceivedSound();
+    showToast('Played order received chime');
+  };
+
   const loadOrdersDesk = useCallback(async () => {
     try {
       const [ordersRes, enqRes, healthRes] = await Promise.all([
@@ -273,7 +358,26 @@ export function ShopAdminPage() {
       ]);
       if (ordersRes.ok) {
         const j = (await ordersRes.json()) as { orders?: OrderRecord[] };
-        setAdminOrders(Array.isArray(j.orders) ? j.orders : []);
+        const nextOrders = Array.isArray(j.orders) ? j.orders : [];
+        if (knownOrderIdsRef.current === null) {
+          knownOrderIdsRef.current = new Set(nextOrders.map((o) => o.referenceId));
+        } else {
+          const newlyArrived = nextOrders.filter(
+            (o) => !knownOrderIdsRef.current?.has(o.referenceId),
+          );
+          for (const order of nextOrders) {
+            knownOrderIdsRef.current.add(order.referenceId);
+          }
+          if (newlyArrived.length > 0) {
+            const latest = newlyArrived[0];
+            setLiveOrderAlert(latest);
+            if (soundEnabledRef.current) {
+              playOrderReceivedSound();
+            }
+            showToast(`New order received: ${latest.referenceId}`);
+          }
+        }
+        setAdminOrders(nextOrders);
       }
       if (enqRes.ok) {
         const j = (await enqRes.json()) as { enquiries?: EnquiryRecord[] };
@@ -285,7 +389,7 @@ export function ShopAdminPage() {
     } catch {
       // Ignore offline errors gracefully
     }
-  }, []);
+  }, [showToast]);
 
   const loadTeamUsers = useCallback(async () => {
     if (!isAdmin) return;
@@ -301,13 +405,33 @@ export function ShopAdminPage() {
   }, [isAdmin]);
 
   useEffect(() => {
-    if (mainTab === 'overview' || mainTab === 'orders') {
+    void loadOrdersDesk();
+    const pollTimer = window.setInterval(() => {
       void loadOrdersDesk();
-    }
+    }, 10000);
+    return () => window.clearInterval(pollTimer);
+  }, [loadOrdersDesk]);
+
+  useEffect(() => {
+    const unlock = () => unlockNotificationAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  useEffect(() => {
     if (mainTab === 'settings' && settingsSubTab === 'team' && isAdmin) {
       void loadTeamUsers();
     }
-  }, [mainTab, settingsSubTab, isAdmin, loadOrdersDesk, loadTeamUsers]);
+  }, [mainTab, settingsSubTab, isAdmin, loadTeamUsers]);
+
+  const unreadNotificationOrders = useMemo(
+    () => adminOrders.filter((o) => !seenOrderIds.includes(o.referenceId)),
+    [adminOrders, seenOrderIds],
+  );
 
   const handleSignOut = async () => {
     await logout();
@@ -969,6 +1093,17 @@ export function ShopAdminPage() {
             </button>
           )}
 
+          <button
+            type="button"
+            className={`${styles.soundToggleBtn} ${soundEnabled ? styles.soundToggleBtnActive : ''}`}
+            aria-pressed={soundEnabled}
+            onClick={handleToggleSound}
+            title={soundEnabled ? 'Mute order sound alerts' : 'Unmute order sound alerts'}
+          >
+            {soundEnabled ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
+            {soundEnabled ? 'Sound On' : 'Sound Off'}
+          </button>
+
           <Link to="/" className={styles.ghostBtn}>
             <ExternalLink size={14} aria-hidden="true" />
             View Live Storefront
@@ -1029,6 +1164,20 @@ export function ShopAdminPage() {
           )}
         </button>
 
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mainTab === 'notifications'}
+          className={`${styles.tabItem} ${mainTab === 'notifications' ? styles.tabItemActive : ''}`}
+          onClick={() => setMainTab('notifications')}
+        >
+          <Bell size={14} aria-hidden="true" />
+          Notifications
+          {unreadNotificationOrders.length > 0 && (
+            <span className={styles.unreadBadge}>{unreadNotificationOrders.length}</span>
+          )}
+        </button>
+
         {isAdmin && (
           <button
             type="button"
@@ -1041,6 +1190,79 @@ export function ShopAdminPage() {
           </button>
         )}
       </nav>
+
+      {liveOrderAlert && (
+        <section
+          className={styles.liveOrderAlert}
+          role="status"
+          aria-live="polite"
+          aria-label="New order received alert"
+        >
+          <div className={styles.liveOrderAlertTop}>
+            <div className={styles.notificationTitleGroup}>
+              <span className={styles.liveOrderAlertBadge}>
+                <Bell size={12} aria-hidden="true" />
+                Order Received
+              </span>
+              <strong className="tabular-nums">{liveOrderAlert.referenceId}</strong>
+              <span className={styles.mutedText}>
+                {formatINR(liveOrderAlert.totalEstimate)} •{' '}
+                {liveOrderAlert.paymentMethod === 'enquiry' ? 'Enquiry' : 'Cash on Delivery'}
+              </span>
+            </div>
+
+            <div className={styles.toolbarGroup}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={() => {
+                  setMainTab('notifications');
+                  setLiveOrderAlert(null);
+                }}
+              >
+                Open Notifications
+              </button>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={() => markOrderSeen(liveOrderAlert.referenceId)}
+              >
+                <X size={13} aria-hidden="true" />
+                Dismiss
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.notificationDetailsGrid}>
+            <div className={styles.notificationFieldBox}>
+              <span className={styles.notificationFieldLabel}>Customer</span>
+              <span className={styles.notificationFieldValue}>
+                {liveOrderAlert.customer.fullName}
+              </span>
+              <span className={styles.mutedText}>{liveOrderAlert.customer.email}</span>
+            </div>
+
+            <div className={styles.notificationFieldBox}>
+              <span className={styles.notificationFieldLabel}>
+                <Phone size={11} aria-hidden="true" /> Phone Number
+              </span>
+              <span className={styles.notificationFieldValue}>
+                {liveOrderAlert.customer.phone || 'Not provided'}
+              </span>
+            </div>
+
+            <div className={styles.notificationFieldBox}>
+              <span className={styles.notificationFieldLabel}>
+                <MapPin size={11} aria-hidden="true" /> Delivery Address
+              </span>
+              <span className={styles.notificationFieldValue}>
+                {liveOrderAlert.customer.address}, {liveOrderAlert.customer.city},{' '}
+                {liveOrderAlert.customer.state} - {liveOrderAlert.customer.postalCode}
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
 
       {statusMessage && (
         <InlineMessage
@@ -1161,7 +1383,8 @@ export function ShopAdminPage() {
                     <thead>
                       <tr>
                         <th>Order</th>
-                        <th>Customer</th>
+                        <th>Customer &amp; Phone</th>
+                        <th>Delivery Address</th>
                         <th>Total</th>
                         <th>Status</th>
                       </tr>
@@ -1177,7 +1400,15 @@ export function ShopAdminPage() {
                           </td>
                           <td>
                             <div>{order.customer.fullName}</div>
-                            <div className={styles.mutedText}>{order.customer.city}</div>
+                            <div className={styles.mutedText}>
+                              {order.customer.phone || 'No phone'}
+                            </div>
+                          </td>
+                          <td>
+                            <div className={styles.mutedText}>
+                              {order.customer.address}, {order.customer.city} -{' '}
+                              {order.customer.postalCode}
+                            </div>
                           </td>
                           <td className="tabular-nums">
                             <strong>{formatINR(order.totalEstimate)}</strong>
@@ -1986,7 +2217,9 @@ export function ShopAdminPage() {
                     <thead>
                       <tr>
                         <th>Order</th>
-                        <th>Customer &amp; Delivery Address</th>
+                        <th>Customer</th>
+                        <th>Phone Number</th>
+                        <th>Delivery Address</th>
                         <th>Items</th>
                         <th>Total</th>
                         <th>Status</th>
@@ -2004,13 +2237,16 @@ export function ShopAdminPage() {
                           </td>
                           <td>
                             <strong>{order.customer.fullName}</strong>
+                            <div className={styles.mutedText}>{order.customer.email}</div>
+                          </td>
+                          <td>
+                            <strong>{order.customer.phone || 'Not provided'}</strong>
+                          </td>
+                          <td>
+                            <div>{order.customer.address}</div>
                             <div className={styles.mutedText}>
-                              {order.customer.phone ? `${order.customer.phone} • ` : ''}
-                              {order.customer.email}
-                            </div>
-                            <div className={styles.mutedText}>
-                              {order.customer.address}, {order.customer.city},{' '}
-                              {order.customer.state} - {order.customer.postalCode}
+                              {order.customer.city}, {order.customer.state} -{' '}
+                              {order.customer.postalCode}
                             </div>
                           </td>
                           <td>
@@ -2117,7 +2353,185 @@ export function ShopAdminPage() {
       )}
 
       {/* =====================================================
-          TAB 4: WEBSITE SETTINGS, BANNERS, CATEGORIES & TEAM
+          TAB 4: SEPARATE ORDER RECEIVED NOTIFICATIONS & ALERTS
+         ===================================================== */}
+      {mainTab === 'notifications' && (
+        <section className={styles.card} aria-label="Order received notifications">
+          <div className={styles.toolbar}>
+            <div>
+              <h2 className={styles.cardTitle}>Order Received Notifications</h2>
+              <p className={styles.cardSubtitle}>
+                Live sound alerts with each customer&apos;s exact phone number and delivery address
+              </p>
+            </div>
+
+            <div className={styles.toolbarGroup}>
+              <button
+                type="button"
+                className={`${styles.soundToggleBtn} ${soundEnabled ? styles.soundToggleBtnActive : ''}`}
+                aria-pressed={soundEnabled}
+                onClick={handleToggleSound}
+              >
+                {soundEnabled ? (
+                  <Volume2 size={14} aria-hidden="true" />
+                ) : (
+                  <VolumeX size={14} aria-hidden="true" />
+                )}
+                {soundEnabled ? 'Sound Alerts On' : 'Sound Alerts Muted'}
+              </button>
+
+              <button type="button" className={styles.iconBtn} onClick={handleTestSound}>
+                <Bell size={14} aria-hidden="true" />
+                Test Sound
+              </button>
+
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={() => void loadOrdersDesk()}
+              >
+                <Activity size={14} aria-hidden="true" />
+                Check Now
+              </button>
+
+              {unreadNotificationOrders.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={markAllOrdersSeen}
+                >
+                  Mark All Seen
+                </button>
+              )}
+            </div>
+          </div>
+
+          {adminOrders.length === 0 ? (
+            <p className={styles.mutedText}>
+              No orders received yet. When a customer places an order at Checkout, a sound chime
+              will play and their exact phone number and delivery address will appear here.
+            </p>
+          ) : (
+            <div className={styles.notificationList}>
+              {adminOrders.map((order) => {
+                const isUnread = !seenOrderIds.includes(order.referenceId);
+                return (
+                  <article
+                    key={order.referenceId}
+                    className={`${styles.notificationCard} ${
+                      isUnread ? styles.notificationCardUnread : ''
+                    }`}
+                  >
+                    <div className={styles.notificationHeaderRow}>
+                      <div className={styles.notificationTitleGroup}>
+                        {isUnread && <span className={styles.newPill}>New</span>}
+                        <strong className="tabular-nums">{order.referenceId}</strong>
+                        <span className={styles.mutedText}>
+                          {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'} •{' '}
+                          {new Date(order.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className={styles.toolbarGroup}>
+                        <strong className="tabular-nums">{formatINR(order.totalEstimate)}</strong>
+                        <select
+                          aria-label={`Notification status for ${order.referenceId}`}
+                          className={`${styles.select} ${styles.tableSelect}`}
+                          value={order.status ?? 'received'}
+                          onChange={(e) =>
+                            handleOrderStatusChange(
+                              order.referenceId,
+                              e.target.value as OrderStatus,
+                            )
+                          }
+                        >
+                          <option value="received">Received</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="packed">Packed</option>
+                          <option value="dispatched">Dispatched</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        {isUnread && (
+                          <button
+                            type="button"
+                            className={styles.iconBtn}
+                            onClick={() => markOrderSeen(order.referenceId)}
+                          >
+                            Mark Seen
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={styles.notificationDetailsGrid}>
+                      <div className={styles.notificationFieldBox}>
+                        <span className={styles.notificationFieldLabel}>Customer</span>
+                        <span className={styles.notificationFieldValue}>
+                          {order.customer.fullName}
+                        </span>
+                        <span className={styles.mutedText}>{order.customer.email}</span>
+                      </div>
+
+                      <div className={styles.notificationFieldBox}>
+                        <span className={styles.notificationFieldLabel}>
+                          <Phone size={11} aria-hidden="true" /> Phone Number
+                        </span>
+                        <span className={styles.notificationFieldValue}>
+                          {order.customer.phone || 'Not provided'}
+                        </span>
+                        {order.customer.phone && (
+                          <div className={styles.notificationInlineLinks}>
+                            <a
+                              href={`tel:${order.customer.phone.replace(/[^\d+]/g, '')}`}
+                              className={styles.notificationQuickLink}
+                            >
+                              Call Customer
+                            </a>
+                            <a
+                              href={buildWhatsAppUrl(
+                                order.customer.phone,
+                                `Hello ${order.customer.fullName}, we received your order ${order.referenceId} (${formatINR(order.totalEstimate)}) at ${settings.brandName}.`,
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.notificationQuickLink}
+                            >
+                              WhatsApp
+                            </a>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className={styles.notificationFieldBox}>
+                        <span className={styles.notificationFieldLabel}>
+                          <MapPin size={11} aria-hidden="true" /> Delivery Address
+                        </span>
+                        <span className={styles.notificationFieldValue}>
+                          {order.customer.address}
+                        </span>
+                        <span className={styles.mutedText}>
+                          {order.customer.city}, {order.customer.state} - {order.customer.postalCode}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.notificationItemsLine}>
+                      <strong>Items:</strong>{' '}
+                      {order.items
+                        .map((i) => `${i.name} (${i.variantLabel}) ×${i.quantity}`)
+                        .join(', ')}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* =====================================================
+          TAB 5: WEBSITE SETTINGS, BANNERS, CATEGORIES & TEAM
          ===================================================== */}
       {mainTab === 'settings' && isAdmin && (
         <section className={styles.card} aria-label="Website settings and team">

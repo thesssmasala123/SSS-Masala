@@ -151,6 +151,19 @@ beforeEach(() => {
       });
     }
 
+    if (url.endsWith('/api/orders/all') && method === 'GET') {
+      if (currentMockUser?.role !== 'admin' && currentMockUser?.role !== 'shop_staff') {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ orders: [...mockOrders].reverse() }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     if (url.endsWith('/api/orders') && method === 'POST') {
       const body = JSON.parse(String(init?.body ?? '{}')) as {
         customer: {
