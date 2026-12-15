@@ -1,4 +1,4 @@
-import { ShoppingBag } from 'lucide-react';
+import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -414,48 +414,95 @@ export function CheckoutPage() {
           </Button>
         </form>
 
-        <aside className={styles.summaryCard} aria-label="Order summary">
-          <h2>Order Summary ({items.length})</h2>
-          <ul className={styles.summaryList}>
-            {items.map((item) => (
-              <li
-                key={`${item.productId}-${item.variantLabel}`}
-                className={styles.summaryItem}
-              >
-                <div>
-                  <p>{item.name}</p>
-                  <p className={styles.summaryItemMeta}>
-                    {item.variantLabel} × {item.quantity}
-                  </p>
-                </div>
-                <span className="tabular-nums">
-                  {formatINR(item.unitPrice * item.quantity)}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div className={styles.rightColumn}>
+          <aside className={styles.summaryCard} aria-label="Order summary">
+            <h2>Order Summary ({items.length})</h2>
+            <ul className={styles.summaryList}>
+              {items.map((item) => (
+                <li
+                  key={`${item.productId}-${item.variantLabel}`}
+                  className={styles.summaryItem}
+                >
+                  <div>
+                    <p>{item.name}</p>
+                    <p className={styles.summaryItemMeta}>
+                      {item.variantLabel} × {item.quantity}
+                    </p>
+                  </div>
+                  <span className="tabular-nums">
+                    {formatINR(item.unitPrice * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
 
-          <div className={styles.totals}>
-            <div className={styles.totalRow}>
-              <span>Subtotal</span>
-              <span className="tabular-nums">{formatINR(subtotal)}</span>
+            <div className={styles.totals}>
+              <div className={styles.totalRow}>
+                <span>Subtotal</span>
+                <span className="tabular-nums">{formatINR(subtotal)}</span>
+              </div>
+              <div className={styles.totalRow}>
+                <span>Shipping estimate</span>
+                <span className="tabular-nums">
+                  {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
+                </span>
+              </div>
+              <div className={`${styles.totalRow} ${styles.grandTotal}`}>
+                <span>Estimated Total</span>
+                <span className="tabular-nums">{formatINR(totalEstimate)}</span>
+              </div>
             </div>
-            <div className={styles.totalRow}>
-              <span>Shipping estimate</span>
-              <span className="tabular-nums">
-                {shippingEstimate === 0 ? 'Free' : formatINR(shippingEstimate)}
+
+            <Button to="/cart" variant="ghost" size="sm">
+              Edit Cart
+            </Button>
+          </aside>
+
+          <a
+            href="https://www.mstechhive.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.partnerBanner}
+            aria-label="MS Tech Hive — Software, Websites and Business Technology Partner"
+          >
+            <div className={styles.partnerGlow} aria-hidden="true" />
+            <div className={styles.partnerTopRow}>
+              <span className={styles.partnerEyebrow}>Technology Partner</span>
+              <span className={styles.partnerSitePill}>
+                <span>mstechhive.com</span>
+                <ExternalLink size={12} aria-hidden="true" />
               </span>
             </div>
-            <div className={`${styles.totalRow} ${styles.grandTotal}`}>
-              <span>Estimated Total</span>
-              <span className="tabular-nums">{formatINR(totalEstimate)}</span>
-            </div>
-          </div>
 
-          <Button to="/cart" variant="ghost" size="sm">
-            Edit Cart
-          </Button>
-        </aside>
+            <div className={styles.partnerBrandRow}>
+              <div className={styles.partnerHiveBadge} aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+                  <path
+                    d="M18 3L30.99 10.5V25.5L18 33L5.01 25.5V10.5L18 3Z"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    fill="rgba(245, 194, 92, 0.16)"
+                  />
+                  <path
+                    d="M18 9.5L25.36 13.75V22.25L18 26.5L10.64 22.25V13.75L18 9.5Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p className={styles.partnerName}>MS Tech Hive</p>
+                <p className={styles.partnerTagline}>
+                  Websites • Mobile Apps • MS Billing &amp; E-Commerce Solutions
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.partnerFooterRow}>
+              <span>Custom Storefronts &amp; IT Services • Kadapa, AP</span>
+              <span className={styles.partnerCta}>Visit MS Tech Hive →</span>
+            </div>
+          </a>
+        </div>
       </div>
     </div>
   );
