@@ -219,7 +219,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     const pickleCardVariants = within(main).getByRole('group', {
       name: /Pack sizes for Mango Pickle/i,
     });
-    await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g Glass Jar' }));
+    await user.click(within(pickleCardVariants).getByRole('button', { name: '500 g' }));
     expect(within(mangoCard as HTMLElement).getByText('₹360')).toBeInTheDocument();
 
     // Adding from ProductCard switches to inline stepper without rendering a bottom cart dock bar

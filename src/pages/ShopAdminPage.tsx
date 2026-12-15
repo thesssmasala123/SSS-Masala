@@ -787,9 +787,9 @@ export function ShopAdminPage() {
         image: '/images/products/mango-pickle.jpg',
         featured: true,
         variants: [
-          createEmptyVariant('250 g Glass Jar', '195', '220'),
-          createEmptyVariant('500 g Glass Jar', '365', '410'),
-          createEmptyVariant('1 kg Tub', '690', '760'),
+          createEmptyVariant('250 g', '195', '220'),
+          createEmptyVariant('500 g', '365', '410'),
+          createEmptyVariant('1 kg', '690', '760'),
         ],
       },
     ]);
@@ -1982,12 +1982,12 @@ export function ShopAdminPage() {
                         className={styles.iconBtn}
                         onClick={() =>
                           applyPackPresetToDraftRow(row.rowId, [
-                            '250 g Glass Jar',
-                            '500 g Glass Jar',
+                            '250 g',
+                            '500 g',
                           ])
                         }
                       >
-                        Pickle Jars
+                        250g / 500g
                       </button>
                       <button
                         type="button"

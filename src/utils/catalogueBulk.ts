@@ -458,7 +458,7 @@ export function generateSampleBulkCsv(): string {
   return [
     'name,categorySlug,packSize,price,mrp,variants,description,ingredients,image',
     '"Garam Masala Powder",masalas,"100 g",145,165,"100 g:145:165 | 250 g:320:360 | 500 g:610:690","Aromatic slow-roasted blend of cardamom, cinnamon, cloves, and shahi jeera.","Green Cardamom; Cinnamon; Cloves; Shahi Jeera; Black Pepper","/images/products/biryani-masala.jpg"',
-    '"Gongura Pickle",pickles,"250 g Glass Jar",195,220,"250 g Glass Jar:195:220 | 500 g Glass Jar:365:410 | 1 kg Tub:690:760","Tangy Andhra-style red sorrel leaf pickle tempered with garlic and mustard seeds.","Gongura Leaves; Red Chillies; Garlic; Sesame Oil; Mustard","/images/products/mango-pickle.jpg"',
+    '"Gongura Pickle",pickles,"250 g",195,220,"250 g:195:220 | 500 g:365:410 | 1 kg:690:760","Tangy Andhra-style red sorrel leaf pickle tempered with garlic and mustard seeds.","Gongura Leaves; Red Chillies; Garlic; Sesame Oil; Mustard","/images/products/mango-pickle.jpg"',
     '"Kandi Podi (Lentil Spice)",masalas,"200 g",135,155,"200 g:135:155 | 400 g:255:290 | 1 kg Bulk:590:660","Classic hot steamed rice & ghee lentil powder made with roasted toor dal and red chillies.","Toor Dal; Chana Dal; Urad Dal; Red Chillies; Garlic; Cumin","/images/products/pappula-talimpu-powder.jpg"',
   ].join('\n');
 }

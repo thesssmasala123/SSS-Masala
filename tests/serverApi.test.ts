@@ -343,7 +343,7 @@ describe('Express + MongoDB Backend API & RBAC', () => {
         postalCode: '500033',
       },
       paymentMethod: 'cod',
-      items: [{ productId: 'PCK-004', variantLabel: '250 g Glass Jar', quantity: 2 }],
+      items: [{ productId: 'PCK-004', variantLabel: '250 g', quantity: 2 }],
     });
 
     expect(goodRes.status).toBe(201);
@@ -486,7 +486,7 @@ describe('Express + MongoDB Backend API & RBAC', () => {
           {
             name: 'Gongura Pickle',
             categorySlug: 'pickles',
-            packSize: '250 g Glass Jar',
+            packSize: '250 g',
             price: 195,
           },
         ],

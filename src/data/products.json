@@ -625,15 +625,15 @@
     "allergenNote": "Contains mustard and sesame oil (sample allergen notice).",
     "price": 225,
     "mrp": 250,
-    "packSize": "300 g Glass Jar",
+    "packSize": "300 g",
     "variants": [
       {
-        "label": "300 g Glass Jar",
+        "label": "300 g",
         "price": 225,
         "mrp": 250
       },
       {
-        "label": "500 g Glass Jar",
+        "label": "500 g",
         "price": 360,
         "mrp": 395
       }
@@ -676,14 +676,14 @@
     ],
     "allergenNote": "Contains mustard and sesame/groundnut oil depending on final recipe.",
     "price": 210,
-    "packSize": "300 g Glass Jar",
+    "packSize": "300 g",
     "variants": [
       {
-        "label": "300 g Glass Jar",
+        "label": "300 g",
         "price": 210
       },
       {
-        "label": "500 g Glass Jar",
+        "label": "500 g",
         "price": 340
       }
     ],
@@ -724,14 +724,14 @@
     ],
     "allergenNote": "Verify asafoetida carrier and oil base against final production recipe.",
     "price": 195,
-    "packSize": "300 g Glass Jar",
+    "packSize": "300 g",
     "variants": [
       {
-        "label": "300 g Glass Jar",
+        "label": "300 g",
         "price": 195
       },
       {
-        "label": "500 g Glass Jar",
+        "label": "500 g",
         "price": 310
       }
     ],
@@ -775,15 +775,15 @@
     "allergenNote": "Non-Vegetarian item. Contains poultry; verify oil base (sesame/groundnut) and storage window before launch.",
     "price": 325,
     "mrp": 360,
-    "packSize": "250 g Glass Jar",
+    "packSize": "250 g",
     "variants": [
       {
-        "label": "250 g Glass Jar",
+        "label": "250 g",
         "price": 325,
         "mrp": 360
       },
       {
-        "label": "500 g Glass Jar",
+        "label": "500 g",
         "price": 620,
         "mrp": 685
       }
