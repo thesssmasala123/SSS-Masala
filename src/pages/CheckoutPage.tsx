@@ -1,4 +1,17 @@
-import { ExternalLink, ShoppingBag } from 'lucide-react';
+import {
+  BedDouble,
+  ExternalLink,
+  FlaskConical,
+  Globe,
+  Headphones,
+  Pill,
+  Receipt,
+  ShieldCheck,
+  ShoppingBag,
+  Stethoscope,
+  Users,
+  Zap,
+} from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -459,54 +472,95 @@ export function CheckoutPage() {
           </aside>
 
           <a
-            href="https://www.mstechhive.com"
+            href="https://www.mscurechain.com"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.partnerBanner}
-            aria-label="MS Tech Hive — Software, Websites and Business Technology Partner"
+            aria-label="MS Cure Chain — One Smart Platform. Complete Healthcare Solution. Visit www.mscurechain.com"
           >
             <div className={styles.partnerGlow} aria-hidden="true" />
             <div className={styles.partnerTopRow}>
-              <span className={styles.partnerEyebrow}>Technology Partner</span>
+              <div className={styles.partnerBrandRow}>
+                <div className={styles.partnerHiveBadge} aria-hidden="true">
+                  <svg viewBox="0 0 36 36" width="26" height="26" fill="none">
+                    <path
+                      d="M18 3L30 8.5V17.5C30 25.1 24.8 31.3 18 33C11.2 31.3 6 25.1 6 17.5V8.5L18 3Z"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      fill="rgba(245, 194, 92, 0.16)"
+                    />
+                    <path
+                      d="M18 11V23M12 17H24"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <p className={styles.partnerName}>MS Cure Chain™</p>
+                  <p className={styles.partnerSubTag}>Your Health, Our Care</p>
+                </div>
+              </div>
+
               <span className={styles.partnerSitePill}>
-                <span>mstechhive.com</span>
-                <ExternalLink size={12} aria-hidden="true" />
+                <Globe size={12} aria-hidden="true" />
+                <span>www.mscurechain.com</span>
+                <ExternalLink size={11} aria-hidden="true" />
               </span>
             </div>
 
-            <div className={styles.partnerBrandRow}>
-              <div className={styles.partnerHiveBadge} aria-hidden="true">
-                <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-                  <path
-                    d="M18 3L30.99 10.5V25.5L18 33L5.01 25.5V10.5L18 3Z"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    fill="rgba(245, 194, 92, 0.16)"
-                  />
-                  <path
-                    d="M18 9.5L25.36 13.75V22.25L18 26.5L10.64 22.25V13.75L18 9.5Z"
-                    fill="currentColor"
-                  />
-                </svg>
+            <div className={styles.cureHeroText}>
+              <h3 className={styles.cureHeadline}>
+                One Smart Platform. <span>Complete Healthcare Solution.</span>
+              </h3>
+              <p className={styles.partnerTagline}>AI-Powered Hospital Management System</p>
+            </div>
+
+            <div className={styles.cureModulesGrid} aria-hidden="true">
+              <div className={styles.cureModuleItem}>
+                <Users size={15} className={styles.cureModuleIcon} />
+                <span>Patient Management</span>
               </div>
-              <div>
-                <p className={styles.partnerName}>MS Tech Hive</p>
-                <p className={styles.partnerTagline}>
-                  Websites • Mobile Apps • MS Billing &amp; E-Commerce Solutions
-                </p>
+              <div className={styles.cureModuleItem}>
+                <Stethoscope size={15} className={styles.cureModuleIcon} />
+                <span>Doctor Portal</span>
+              </div>
+              <div className={styles.cureModuleItem}>
+                <FlaskConical size={15} className={styles.cureModuleIcon} />
+                <span>Laboratory Management</span>
+              </div>
+              <div className={styles.cureModuleItem}>
+                <Pill size={15} className={styles.cureModuleIcon} />
+                <span>Pharmacy Management</span>
+              </div>
+              <div className={styles.cureModuleItem}>
+                <BedDouble size={15} className={styles.cureModuleIcon} />
+                <span>Bed Management</span>
+              </div>
+              <div className={styles.cureModuleItem}>
+                <Receipt size={15} className={styles.cureModuleIcon} />
+                <span>Billing Solutions</span>
               </div>
             </div>
 
-            <div className={styles.partnerHighlights} aria-hidden="true">
-              <span className={styles.partnerChip}>Custom E-Commerce Websites</span>
-              <span className={styles.partnerChip}>Android &amp; iOS Apps</span>
-              <span className={styles.partnerChip}>MS Billing &amp; POS Systems</span>
-              <span className={styles.partnerChip}>WhatsApp &amp; Cloud Setup</span>
+            <div className={styles.cureBottomBar}>
+              <span className={styles.partnerCtaBtn}>Book a Free Demo →</span>
+              <span className={styles.cureInnovationNote}>
+                Transform Healthcare with Innovation
+              </span>
             </div>
 
             <div className={styles.partnerFooterRow}>
-              <span>Custom Storefronts &amp; IT Services • Kadapa, AP</span>
-              <span className={styles.partnerCta}>Visit MS Tech Hive →</span>
+              <span className={styles.cureTrustItem}>
+                <ShieldCheck size={12} aria-hidden="true" /> Secure &amp; Reliable
+              </span>
+              <span className={styles.cureTrustItem}>
+                <Zap size={12} aria-hidden="true" /> Scalable Solution
+              </span>
+              <span className={styles.cureTrustItem}>
+                <Headphones size={12} aria-hidden="true" /> 24/7 Support
+              </span>
             </div>
           </a>
         </div>

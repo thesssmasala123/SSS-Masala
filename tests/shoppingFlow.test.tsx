@@ -116,9 +116,9 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(
       screen.getByText(/Cash on Delivery & Order Enquiry — No Online Payment Gateway/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /MS Tech Hive/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /MS Cure Chain/i })).toHaveAttribute(
       'href',
-      'https://www.mstechhive.com',
+      'https://www.mscurechain.com',
     );
     expect(screen.queryByLabelText(/card|cvv|upi/i)).not.toBeInTheDocument();
 
