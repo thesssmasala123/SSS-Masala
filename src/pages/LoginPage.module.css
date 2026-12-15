@@ -382,18 +382,6 @@
   text-decoration: underline;
 }
 
-.portalHint {
-  text-align: center;
-  font-size: 0.74rem;
-  color: var(--color-text-muted);
-}
-
-.portalHintLink {
-  color: var(--color-espresso);
-  font-weight: 600;
-  text-decoration: underline;
-}
-
 .ownerSetupCard {
   background: var(--color-accent-gold-bg);
   border: 1px solid #e4ba6a;

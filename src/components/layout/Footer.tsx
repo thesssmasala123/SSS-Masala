@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useCatalogue } from '../../context/CatalogueContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 import styles from './Footer.module.css';
 
 export function Footer() {
+  const { user } = useAuth();
   const { categories } = useCatalogue();
   const { settings } = useSiteSettings();
+  const isStaffOrAdmin = user?.role === 'shop_staff' || user?.role === 'admin';
 
   return (
     <footer className={styles.footer}>
@@ -82,11 +85,13 @@ export function Footer() {
                   My Orders &amp; Account
                 </Link>
               </li>
-              <li>
-                <Link to="/admin" className={styles.link}>
-                  Staff &amp; Owner Portal
-                </Link>
-              </li>
+              {isStaffOrAdmin && (
+                <li>
+                  <Link to="/admin" className={styles.link}>
+                    Staff &amp; Owner Portal
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

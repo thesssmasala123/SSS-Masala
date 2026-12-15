@@ -236,4 +236,48 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       '/account',
     );
   });
+
+  it('hides public admin login links and opens Store Admin only when valid admin credentials sign in', async () => {
+    const user = userEvent.setup();
+
+    // Seed an existing store owner directly via setup-owner endpoint, then log out
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+    await fetch('/api/auth/logout', { method: 'POST' });
+
+    renderAt('/login');
+    expect(
+      await screen.findByRole('heading', { name: /Welcome Back/i }),
+    ).toBeInTheDocument();
+
+    // No public Admin Portal or Staff & Owner Portal links visible
+    expect(screen.queryByRole('link', { name: /Admin Portal/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Store Owner or Staff/i)).not.toBeInTheDocument();
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).queryByRole('link', { name: /Staff & Owner Portal/i })).not.toBeInTheDocument();
+
+    // Wrong password cannot open Store Admin
+    await user.type(screen.getByLabelText(/^Email$/i), 'owner@sssmasala.in');
+    await user.type(screen.getByLabelText(/Password/i), 'WrongPassword');
+    await user.click(screen.getByRole('button', { name: /^Sign In$/i }));
+    expect(await screen.findByText(/Invalid email or password/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Store Admin/i })).not.toBeInTheDocument();
+
+    // Correct admin password validates and opens Admin Dashboard automatically
+    const pwField = screen.getByLabelText(/Password/i);
+    await user.clear(pwField);
+    await user.type(pwField, 'OwnerPass123!');
+    await user.click(screen.getByRole('button', { name: /^Sign In$/i }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Store Admin/i }),
+    ).toBeInTheDocument();
+  });
 });

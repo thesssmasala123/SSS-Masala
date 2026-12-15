@@ -311,7 +311,7 @@ export function ShopAdminPage() {
 
   const handleSignOut = async () => {
     await logout();
-    navigate('/login?redirect=%2Fadmin', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   const handleOrderStatusChange = async (referenceId: string, nextStatus: OrderStatus) => {

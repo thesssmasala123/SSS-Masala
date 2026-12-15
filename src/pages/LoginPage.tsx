@@ -45,14 +45,11 @@ export function LoginPage() {
     title:
       mode === 'setup-owner'
         ? 'Initialize Superadmin Account'
-        : isAdminLoginTarget
-          ? 'Superadmin Sign In — SSS Masala & Pickles'
-          : mode === 'register'
-            ? 'Create Account — SSS Masala & Pickles'
-            : 'Welcome Back — Sign In or Register',
-    description: isAdminLoginTarget
-      ? 'Sign in as Superadmin or Shop Staff to manage products, pricing, and customer orders.'
-      : 'Sign in or create an SSS Masala & Pickles account to track your orders and save delivery addresses.',
+        : mode === 'register'
+          ? 'Create Account — SSS Masala & Pickles'
+          : 'Welcome Back — Sign In or Register',
+    description:
+      'Sign in or create an SSS Masala & Pickles account to track your orders and save delivery addresses.',
   });
 
   const navigateAfterAuth = (role: string) => {
@@ -176,9 +173,8 @@ export function LoginPage() {
     navigateAfterAuth(res.user.role);
   };
 
-  const mediaLines = isAdminLoginTarget
-    ? ['SSS MASALA.', 'PURE TRADITION.']
-    : mode === 'register'
+  const mediaLines =
+    mode === 'register'
       ? ['HOMEMADE PICKLES.', 'FRESHLY CRAFTED.']
       : ['PURE SPICES.', 'MASALAS & PODIS.'];
 
@@ -198,9 +194,7 @@ export function LoginPage() {
                   ? 'Superadmin Setup'
                   : mode === 'register'
                     ? 'Sign Up'
-                    : isAdminLoginTarget
-                      ? 'Admin Sign In'
-                      : 'Sign In',
+                    : 'Sign In',
             },
           ]}
         />
@@ -242,13 +236,11 @@ export function LoginPage() {
                     : 'Owner Setup'}
               </h1>
               <p className={styles.subtitle}>
-                {isAdminLoginTarget
-                  ? 'Enter your Superadmin or Shop Staff email and password to manage the store'
-                  : mode === 'register'
-                    ? 'Enter your details below to register and track your spice & pickle orders'
-                    : mode === 'setup-owner'
-                      ? 'Initialize the primary Store Owner account for full admin control'
-                      : 'Enter your email and password to access your account'}
+                {mode === 'register'
+                  ? 'Enter your details below to register and track your spice & pickle orders'
+                  : mode === 'setup-owner'
+                    ? 'Initialize the primary Store Owner account for full admin control'
+                    : 'Enter your email and password to access your account'}
               </p>
             </div>
 
@@ -460,16 +452,10 @@ export function LoginPage() {
                       : 'Create Superadmin Account'}
               </button>
 
-              {!isAdminLoginTarget ? (
-                <Link to="/shop" className={styles.secondaryCta}>
-                  <ShoppingBag size={15} aria-hidden="true" />
-                  <span>Browse Store as Guest</span>
-                </Link>
-              ) : (
-                <Link to="/login" className={styles.secondaryCta}>
-                  <span>Switch to Customer Sign In</span>
-                </Link>
-              )}
+              <Link to="/shop" className={styles.secondaryCta}>
+                <ShoppingBag size={15} aria-hidden="true" />
+                <span>Browse Store as Guest</span>
+              </Link>
             </form>
 
             {!isAdminLoginTarget && mode !== 'setup-owner' && (
@@ -498,15 +484,6 @@ export function LoginPage() {
                   </>
                 )}
               </div>
-            )}
-
-            {!isAdminLoginTarget && !needsOwnerSetup && (
-              <p className={styles.portalHint}>
-                Store Owner or Staff?{' '}
-                <Link to="/admin" className={styles.portalHintLink}>
-                  Admin Portal →
-                </Link>
-              </p>
             )}
           </div>
         </div>
