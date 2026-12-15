@@ -241,7 +241,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     renderRoute('/about');
 
     const main = screen.getByRole('main');
-    expect(within(main).getByRole('heading', { name: /Why SSS Masala/i })).toBeInTheDocument();
+    expect(within(main).getByRole('heading', { name: /Why Families Trust SSS Masala/i })).toBeInTheDocument();
     expect(within(main).getByText('20126232000378')).toBeInTheDocument();
     expect(within(main).getByText('37CGCPS2234Q1ZV')).toBeInTheDocument();
     expect(within(main).getByText('UDYAM-AP-05-0021336')).toBeInTheDocument();

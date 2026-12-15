@@ -1,7 +1,6 @@
 import {
   Award,
   Building2,
-  CheckCircle2,
   ExternalLink,
   FileCheck2,
   Flame,
@@ -11,6 +10,7 @@ import {
   PackageCheck,
   Phone,
   ShieldCheck,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { SITE_CONFIG } from '../config/site';
@@ -73,64 +73,87 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="why-sss-heading">
-          <div className={styles.sectionHeaderBlock}>
-            <h2 id="why-sss-heading" className={styles.sectionHeading}>
-              Why SSS Masala
-            </h2>
-            <p className={styles.sectionSubtext}>
-              Every pack from our Kadapa food processing unit is built on transparent ingredients,
-              honest weighing, and direct small-batch preparation—so what reaches your kitchen is
-              as genuine as homemade.
-            </p>
+        <section aria-labelledby="why-sss-heading" className={styles.whyShowcase}>
+          <div className={styles.whyLeadPanel}>
+            <div className={styles.whyLeadGlow} aria-hidden="true" />
+            <div>
+              <span className={styles.whyEyebrow}>The SSS Promise • Since 2019</span>
+              <h2 id="why-sss-heading" className={styles.whyMainHeading}>
+                Why Families Trust <span>SSS Masala</span>
+              </h2>
+              <p className={styles.whyLeadCopy}>
+                Good home cooking starts with honest ingredients. From sun-dried chillies and golden
+                turmeric to stone-roasted podis and homestyle pickles, every pouch and glass jar
+                from our Kadapa kitchen is freshly crafted in small batches—just like homemade.
+              </p>
+            </div>
+
+            <div className={styles.whyStatsRow}>
+              <div className={styles.whyStatBox}>
+                <strong>100% Pure</strong>
+                <span>Whole-Spice Milling</span>
+              </div>
+              <div className={styles.whyStatBox}>
+                <strong>Zero Fillers</strong>
+                <span>No Added Colours</span>
+              </div>
+              <div className={styles.whyStatBox}>
+                <strong>Fresh Daily</strong>
+                <span>Small-Batch Packs</span>
+              </div>
+            </div>
           </div>
 
-          <div className={styles.whyGrid}>
+          <div className={styles.whyPillarsGrid}>
             <article className={styles.whyCard}>
-              <div className={styles.whyIconWrap}>
-                <Flame size={18} aria-hidden="true" />
+              <div className={styles.whyCardHead}>
+                <div className={styles.whyIconWrap}>
+                  <Flame size={17} aria-hidden="true" />
+                </div>
+                <h3 className={styles.whyTitle}>Rich Aroma &amp; Fresh Grinding</h3>
               </div>
-              <h3 className={styles.whyTitle}>Milled at Our Own Kadapa Unit</h3>
               <p className={styles.whyBody}>
-                Whole dried chillies, turmeric, and coriander are cleaned, sun-checked, and milled
-                directly at our registered micro-manufacturing enterprise rather than outsourced
-                or repacked from unverified bulk lots.
+                Whole spices are hand-cleaned, gently roasted, and freshly ground in small batches so
+                the natural oils, bright colour, and authentic aroma stay locked in.
               </p>
             </article>
 
             <article className={styles.whyCard}>
-              <div className={styles.whyIconWrap}>
-                <Leaf size={18} aria-hidden="true" />
+              <div className={styles.whyCardHead}>
+                <div className={styles.whyIconWrap}>
+                  <Leaf size={17} aria-hidden="true" />
+                </div>
+                <h3 className={styles.whyTitle}>Pure Ingredients, Nothing Hidden</h3>
               </div>
-              <h3 className={styles.whyTitle}>Pure Spices, Zero Artificial Colours</h3>
               <p className={styles.whyBody}>
-                No added Sudan dyes, starch fillers, or synthetic aroma boosters. Our regional
-                podis, sambar blends, and pickles rely purely on roasted lentils, curry leaves,
-                ground spices, and clean cooking oils.
+                Completely free from artificial dyes, preservatives, or cheap fillers—crafted purely
+                from handpicked spices, roasted lentils, curry leaves, and clean cooking oils.
               </p>
             </article>
 
             <article className={styles.whyCard}>
-              <div className={styles.whyIconWrap}>
-                <CheckCircle2 size={18} aria-hidden="true" />
+              <div className={styles.whyCardHead}>
+                <div className={styles.whyIconWrap}>
+                  <UtensilsCrossed size={17} aria-hidden="true" />
+                </div>
+                <h3 className={styles.whyTitle}>True Andhra &amp; Homestyle Taste</h3>
               </div>
-              <h3 className={styles.whyTitle}>Licensed Hygiene &amp; Genuity</h3>
               <p className={styles.whyBody}>
-                Prepared under active FSSAI registration (20126232000378) and regular GST billing
-                (37CGCPS2234Q1ZV), giving households and local stores complete confidence in
-                every batch.
+                Balanced traditional kitchen recipes in every sambar powder, rasam mix, aromatic
+                podi, and pickle jar—bringing genuine regional taste straight to your meals.
               </p>
             </article>
 
             <article className={styles.whyCard}>
-              <div className={styles.whyIconWrap}>
-                <PackageCheck size={18} aria-hidden="true" />
+              <div className={styles.whyCardHead}>
+                <div className={styles.whyIconWrap}>
+                  <PackageCheck size={17} aria-hidden="true" />
+                </div>
+                <h3 className={styles.whyTitle}>Hygienically Packed &amp; Sealed</h3>
               </div>
-              <h3 className={styles.whyTitle}>Small-Batch Freshness &amp; Sealed Packs</h3>
               <p className={styles.whyBody}>
-                Fresh batters, ginger-garlic paste, spice powders, and traditional pickles are
-                packed in small batches across food-grade pouches and sealed glass jars with exact
-                net weights.
+                Fresh batters, ginger-garlic paste, spice blends, and pickles are packed cleanly in
+                food-grade pouches and sealed glass jars with accurate, honest net weights.
               </p>
             </article>
           </div>
