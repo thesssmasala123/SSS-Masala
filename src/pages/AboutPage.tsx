@@ -1,10 +1,14 @@
 import {
   Award,
   Building2,
+  CheckCircle2,
   ExternalLink,
   FileCheck2,
+  Flame,
+  Leaf,
   Mail,
   MapPin,
+  PackageCheck,
   Phone,
   ShieldCheck,
 } from 'lucide-react';
@@ -66,6 +70,69 @@ export function AboutPage() {
               height={896}
               className={styles.heroImage}
             />
+          </div>
+        </section>
+
+        <section aria-labelledby="why-sss-heading">
+          <div className={styles.sectionHeaderBlock}>
+            <h2 id="why-sss-heading" className={styles.sectionHeading}>
+              Why SSS Masala
+            </h2>
+            <p className={styles.sectionSubtext}>
+              Every pack from our Kadapa food processing unit is built on transparent ingredients,
+              honest weighing, and direct small-batch preparation—so what reaches your kitchen is
+              as genuine as homemade.
+            </p>
+          </div>
+
+          <div className={styles.whyGrid}>
+            <article className={styles.whyCard}>
+              <div className={styles.whyIconWrap}>
+                <Flame size={18} aria-hidden="true" />
+              </div>
+              <h3 className={styles.whyTitle}>Milled at Our Own Kadapa Unit</h3>
+              <p className={styles.whyBody}>
+                Whole dried chillies, turmeric, and coriander are cleaned, sun-checked, and milled
+                directly at our registered micro-manufacturing enterprise rather than outsourced
+                or repacked from unverified bulk lots.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyIconWrap}>
+                <Leaf size={18} aria-hidden="true" />
+              </div>
+              <h3 className={styles.whyTitle}>Pure Spices, Zero Artificial Colours</h3>
+              <p className={styles.whyBody}>
+                No added Sudan dyes, starch fillers, or synthetic aroma boosters. Our regional
+                podis, sambar blends, and pickles rely purely on roasted lentils, curry leaves,
+                ground spices, and clean cooking oils.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyIconWrap}>
+                <CheckCircle2 size={18} aria-hidden="true" />
+              </div>
+              <h3 className={styles.whyTitle}>Licensed Hygiene &amp; Genuity</h3>
+              <p className={styles.whyBody}>
+                Prepared under active FSSAI registration (20126232000378) and regular GST billing
+                (37CGCPS2234Q1ZV), giving households and local stores complete confidence in
+                every batch.
+              </p>
+            </article>
+
+            <article className={styles.whyCard}>
+              <div className={styles.whyIconWrap}>
+                <PackageCheck size={18} aria-hidden="true" />
+              </div>
+              <h3 className={styles.whyTitle}>Small-Batch Freshness &amp; Sealed Packs</h3>
+              <p className={styles.whyBody}>
+                Fresh batters, ginger-garlic paste, spice powders, and traditional pickles are
+                packed in small batches across food-grade pouches and sealed glass jars with exact
+                net weights.
+              </p>
+            </article>
           </div>
         </section>
 
