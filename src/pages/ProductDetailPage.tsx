@@ -28,6 +28,7 @@ import {
   recordRecentlyViewed,
 } from '../services/recentlyViewedStorage';
 import { formatINR } from '../utils/formatCurrency';
+import { getProductUsageGuide } from '../utils/productUsageGuide';
 import { buildProductOrderMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './ProductDetailPage.module.css';
 
@@ -198,6 +199,7 @@ export function ProductDetailPage() {
   const totalMrp = currentMrp ? currentMrp * quantity : undefined;
   const saved = isWishlisted(product.id);
   const related = getRelatedProducts(product, 4);
+  const usageGuide = getProductUsageGuide(product);
 
   const handleAddToCart = () => {
     addItem(product, {
@@ -458,6 +460,17 @@ export function ProductDetailPage() {
             <div>
               <h2 className={styles.detailHeading}>Storage Guidance</h2>
               <p>{product.storage}</p>
+            </div>
+
+            <div>
+              <h2 className={styles.detailHeading}>Product Usage Guide</h2>
+              <ul className={styles.usageGuideList}>
+                {usageGuide.map((tip) => (
+                  <li key={tip} className={styles.usageGuideItem}>
+                    {tip}
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div>

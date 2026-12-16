@@ -58,6 +58,8 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
 
     expect(screen.getByText('₹150')).toBeInTheDocument();
     expect(screen.getByText('₹175')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Product Usage Guide/i })).toBeInTheDocument();
+    expect(screen.getByText(/Ideal for Andhra curries, stir-fries, pickles/i)).toBeInTheDocument();
 
     const track = screen.getByTestId('product-carousel-track');
     expect(track).toHaveStyle({ transform: 'translateX(-0%)' });
