@@ -14,7 +14,6 @@ import { ProductRating } from '../components/store/ProductRating';
 import { RecentlyViewedSection } from '../components/store/RecentlyViewedSection';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
-import { InlineMessage } from '../components/ui/InlineMessage';
 import { QuantityStepper } from '../components/ui/QuantityStepper';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useCart } from '../context/CartContext';
@@ -450,12 +449,6 @@ export function ProductDetailPage() {
                 ))}
               </ul>
             </div>
-
-            {product.allergenNote && (
-              <InlineMessage tone="warning" title="Allergen Note">
-                {product.allergenNote}
-              </InlineMessage>
-            )}
 
             <div>
               <h2 className={styles.detailHeading}>Storage Guidance</h2>

@@ -144,7 +144,6 @@
     "ingredients": [
       "Dried finely grated coconut (sample listing — verify sweetened/unsweetened & spice spec)"
     ],
-    "allergenNote": "Tree nut / coconut ingredient.",
     "price": 135,
     "packSize": "200 g",
     "variants": [
@@ -239,7 +238,6 @@
       "Curry leaves",
       "Asafoetida (sample recipe list — verify before launch)"
     ],
-    "allergenNote": "Contains lentils/pulses and compounded asafoetida (verify wheat-free status).",
     "price": 140,
     "mrp": 160,
     "packSize": "200 g",
@@ -387,7 +385,6 @@
       "Curry leaves",
       "Salt (sample recipe list — verify before launch)"
     ],
-    "allergenNote": "Contains peanuts (groundnuts).",
     "price": 145,
     "packSize": "200 g",
     "variants": [
@@ -435,7 +432,6 @@
       "Dry coconut",
       "Salt (sample recipe list — verify before launch)"
     ],
-    "allergenNote": "Contains pulses and coconut (verify recipe before launch).",
     "price": 135,
     "packSize": "200 g",
     "variants": [
@@ -622,7 +618,6 @@
       "Turmeric",
       "Garlic (sample recipe — verify oil & preservatives before launch)"
     ],
-    "allergenNote": "Contains mustard and sesame oil (sample allergen notice).",
     "price": 225,
     "mrp": 250,
     "packSize": "300 g",
@@ -674,7 +669,6 @@
       "Fenugreek",
       "Salt (sample recipe — verify before launch)"
     ],
-    "allergenNote": "Contains mustard and sesame/groundnut oil depending on final recipe.",
     "price": 210,
     "packSize": "300 g",
     "variants": [
@@ -722,7 +716,6 @@
       "Asafoetida",
       "Edible oil (sample recipe — verify before launch)"
     ],
-    "allergenNote": "Verify asafoetida carrier and oil base against final production recipe.",
     "price": 195,
     "packSize": "300 g",
     "variants": [
@@ -772,7 +765,6 @@
       "Curry leaves",
       "Salt (sample recipe — verify oil & shelf-life testing)"
     ],
-    "allergenNote": "Non-Vegetarian item. Contains poultry; verify oil base (sesame/groundnut) and storage window before launch.",
     "price": 325,
     "mrp": 360,
     "packSize": "250 g",

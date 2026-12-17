@@ -40,6 +40,9 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: headingPattern })).toBeInTheDocument();
+    if (route.startsWith('/product/')) {
+      expect(screen.queryByText(/^Allergen Note$/i)).not.toBeInTheDocument();
+    }
   });
 
   it('filters pickles by veg vs non-veg chip on CategoryPage', async () => {
