@@ -14,6 +14,7 @@ export function ProductCard({ product }: { product: Product }) {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
 
   const saved = isWishlisted(product.id);
+  const isOutOfStock = product.stockStatus === 'out_of_stock';
   const activeVariant = product.variants?.[selectedVariantIdx];
   const currentPrice = activeVariant?.price ?? product.price;
   const currentMrp = activeVariant?.mrp ?? product.mrp;
@@ -29,6 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
       : 0;
 
   const handleAdd = () => {
+    if (isOutOfStock) return;
     addItem(product, {
       variantLabel: currentPack,
       unitPrice: currentPrice,
@@ -63,6 +65,9 @@ export function ProductCard({ product }: { product: Product }) {
           )}
           {product.stockStatus === 'sample_limited' && (
             <span className={styles.limitedBadge}>Small Batch</span>
+          )}
+          {isOutOfStock && (
+            <span className={styles.outOfStockBadge}>Out of Stock</span>
           )}
         </div>
 
@@ -121,7 +126,11 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
 
-          {cartEntry ? (
+          {isOutOfStock ? (
+            <Button size="sm" fullWidth disabled aria-label={`${product.name} is out of stock`}>
+              Out of Stock
+            </Button>
+          ) : cartEntry ? (
             <div className={styles.inCartControls}>
               <div className={styles.cardStepper}>
                 <button

@@ -34,6 +34,17 @@ const DEFAULT_CAT_IMAGE: Record<string, string> = {
 };
 
 /**
+ * Normalizes product stock status into a supported enum value.
+ */
+export function normalizeStockStatus(
+  raw: unknown,
+): 'sample_in_stock' | 'sample_limited' | 'out_of_stock' {
+  if (raw === 'sample_limited') return 'sample_limited';
+  if (raw === 'out_of_stock') return 'out_of_stock';
+  return 'sample_in_stock';
+}
+
+/**
  * Validates and normalizes an incoming array of product variants.
  */
 export function normalizeVariants(raw: unknown): {
@@ -226,7 +237,7 @@ export function buildBulkServerProducts(
       gallery: [resolvedImage],
       featured: Boolean(payload.featured),
       bestSeller: Boolean(payload.bestSeller),
-      stockStatus: payload.stockStatus === 'sample_limited' ? 'sample_limited' : 'sample_in_stock',
+      stockStatus: normalizeStockStatus(payload.stockStatus),
       storage:
         typeof payload.storage === 'string' && payload.storage.trim()
           ? payload.storage.trim()
@@ -395,8 +406,7 @@ export function applyServerProductUpdates(
   }
 
   if (payload.stockStatus !== undefined) {
-    next.stockStatus =
-      payload.stockStatus === 'sample_limited' ? 'sample_limited' : 'sample_in_stock';
+    next.stockStatus = normalizeStockStatus(payload.stockStatus);
   }
 
   if (payload.variants !== undefined) {

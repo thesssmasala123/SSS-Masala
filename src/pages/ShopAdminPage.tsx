@@ -250,6 +250,7 @@ export function ShopAdminPage() {
     text: string;
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [togglingStockId, setTogglingStockId] = useState<string | null>(null);
 
   // Orders & DB state
   const [adminOrders, setAdminOrders] = useState<OrderRecord[]>([]);
@@ -1051,6 +1052,34 @@ export function ShopAdminPage() {
     });
   };
 
+  const handleToggleOutOfStock = async (product: Product) => {
+    const nextOutOfStock = product.stockStatus !== 'out_of_stock';
+    const nextStatus: StockStatus = nextOutOfStock ? 'out_of_stock' : 'sample_in_stock';
+    setTogglingStockId(product.id);
+    const res = await updateProduct(product.id, { stockStatus: nextStatus });
+    setTogglingStockId(null);
+
+    if (!res.ok) {
+      setStatusMessage({
+        tone: 'error',
+        text: res.error ?? `Failed updating stock status for "${product.name}".`,
+      });
+      return;
+    }
+
+    setStatusMessage({
+      tone: nextOutOfStock ? 'info' : 'success',
+      text: nextOutOfStock
+        ? `"${product.name}" marked as Out of Stock.`
+        : `"${product.name}" is now In Stock.`,
+    });
+    showToast(
+      nextOutOfStock
+        ? `${product.name} marked Out of Stock`
+        : `${product.name} marked In Stock`,
+    );
+  };
+
   return (
     <div className={`container ${styles.page}`}>
       {/* =====================================================
@@ -1719,6 +1748,9 @@ export function ShopAdminPage() {
                               {product.bestSeller && (
                                 <span className={styles.pillGreen}>Best Seller</span>
                               )}
+                              {product.stockStatus === 'out_of_stock' && (
+                                <span className={styles.pillRed}>Out of Stock</span>
+                              )}
                             </div>
                             <div className={styles.priceLine}>
                               {productVariants.map((v, i) => (
@@ -1744,6 +1776,9 @@ export function ShopAdminPage() {
                               {product.stockStatus === 'sample_limited' && (
                                 <span className={styles.pillRed}>Limited</span>
                               )}
+                              {product.stockStatus === 'out_of_stock' && (
+                                <span className={styles.pillRed}>Out of Stock</span>
+                              )}
                             </div>
                             <div className={styles.priceLine}>
                               {productVariants.map((v, i) => (
@@ -1758,6 +1793,34 @@ export function ShopAdminPage() {
                       )}
 
                       <div className={styles.toolbarGroup}>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={product.stockStatus === 'out_of_stock'}
+                          aria-label={`Out of stock toggle for ${product.name}`}
+                          disabled={togglingStockId === product.id}
+                          className={`${styles.stockToggleBtn} ${
+                            product.stockStatus === 'out_of_stock'
+                              ? styles.stockToggleBtnActive
+                              : ''
+                          }`}
+                          onClick={() => void handleToggleOutOfStock(product)}
+                        >
+                          <span>Out of Stock</span>
+                          <span
+                            className={`${styles.stockToggleTrack} ${
+                              product.stockStatus === 'out_of_stock'
+                                ? styles.stockToggleTrackActive
+                                : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <span className={styles.stockToggleThumb} />
+                          </span>
+                          <span className={styles.stockToggleState}>
+                            {product.stockStatus === 'out_of_stock' ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
                         <button
                           type="button"
                           className={styles.iconBtn}
@@ -3323,6 +3386,7 @@ export function ShopAdminPage() {
                     >
                       <option value="sample_in_stock">In Stock</option>
                       <option value="sample_limited">Limited Batch</option>
+                      <option value="out_of_stock">Out of Stock</option>
                     </select>
                   </div>
                 </div>

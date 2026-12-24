@@ -76,6 +76,15 @@
   font-weight: 700;
 }
 
+.outOfStockBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-error);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .wishlistBtn {
   position: absolute;
   top: var(--space-3);

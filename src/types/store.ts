@@ -4,7 +4,7 @@ export type CategorySlug =
   | 'batters-pastes'
   | 'pickles';
 
-export type StockStatus = 'sample_in_stock' | 'sample_limited';
+export type StockStatus = 'sample_in_stock' | 'sample_limited' | 'out_of_stock';
 
 export type PaymentMethod = 'cod' | 'enquiry';
 

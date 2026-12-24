@@ -653,6 +653,79 @@
   color: var(--color-primary);
 }
 
+.stockToggleBtn {
+  height: 36px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.stockToggleBtn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.stockToggleBtn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.stockToggleBtnActive {
+  border-color: #df9a94;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.stockToggleTrack {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: #d5cdc2;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.stockToggleTrackActive {
+  background: var(--color-error);
+}
+
+.stockToggleThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: transform var(--transition-fast);
+}
+
+.stockToggleTrackActive .stockToggleThumb {
+  transform: translateX(14px);
+}
+
+.stockToggleState {
+  min-width: 24px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .dangerBtn {
   height: 36px;
   min-width: 36px;

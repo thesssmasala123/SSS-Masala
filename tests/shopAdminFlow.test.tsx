@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -353,5 +353,45 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(screen.getByRole('columnheader', { name: /Delivery Address/i })).toBeInTheDocument();
 
     soundSpy.mockRestore();
+  });
+
+  it('toggles Out of Stock ON/OFF beside Edit button in Admin Catalog and enforces on storefront', async () => {
+    const user = userEvent.setup();
+
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+
+    const toggleBtn = await screen.findByRole('switch', {
+      name: /Out of stock toggle for Chilli Powder/i,
+    });
+    expect(toggleBtn).toHaveAttribute('aria-checked', 'false');
+    expect(toggleBtn).toHaveTextContent(/OFF/i);
+
+    await user.click(toggleBtn);
+    await waitFor(() => {
+      expect(toggleBtn).toHaveAttribute('aria-checked', 'true');
+    });
+    expect(toggleBtn).toHaveTextContent(/ON/i);
+    expect(await screen.findByText(/Chilli Powder" marked as Out of Stock/i)).toBeInTheDocument();
+
+    cleanup();
+
+    // Customer visiting the product page sees Out of Stock and cannot Add to Cart
+    renderAt('/product/mirchi-powder');
+    expect(await screen.findByRole('heading', { name: /Chilli Powder/i })).toBeInTheDocument();
+    const outBtn = screen.getByRole('button', { name: /Out of Stock/i });
+    expect(outBtn).toBeDisabled();
   });
 });

@@ -197,10 +197,12 @@ export function ProductDetailPage() {
   const totalPrice = currentPrice * quantity;
   const totalMrp = currentMrp ? currentMrp * quantity : undefined;
   const saved = isWishlisted(product.id);
+  const isOutOfStock = product.stockStatus === 'out_of_stock';
   const related = getRelatedProducts(product, 4);
   const usageGuide = getProductUsageGuide(product);
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     addItem(product, {
       variantLabel: currentPack,
       unitPrice: currentPrice,
@@ -334,6 +336,7 @@ export function ProductDetailPage() {
             <Link to={`/category/${product.categorySlug}`} className={styles.catLink}>
               {product.category}
             </Link>
+            {isOutOfStock && <span className={styles.outOfStockBadge}>Out of Stock</span>}
           </div>
 
           <h1 className={styles.title}>{product.name}</h1>
@@ -394,9 +397,9 @@ export function ProductDetailPage() {
               itemName={product.name}
               onChange={setQuantity}
             />
-            <Button size="lg" onClick={handleAddToCart}>
+            <Button size="lg" disabled={isOutOfStock} onClick={handleAddToCart}>
               <ShoppingBag size={18} aria-hidden="true" />
-              Add to Cart
+              {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
             </Button>
             <Button
               variant="secondary"

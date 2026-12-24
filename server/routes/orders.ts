@@ -114,6 +114,12 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
           res.status(400).json({ error: `Unknown product ID: ${reqItem.productId}` });
           return;
         }
+        if (product.stockStatus === 'out_of_stock') {
+          res.status(400).json({
+            error: `"${product.name}" is currently out of stock. Please remove it from your cart before placing an order.`,
+          });
+          return;
+        }
         const qty = Math.max(1, Math.min(99, Math.round(Number(reqItem.quantity) || 1)));
         const requestedVariant = clean(reqItem.variantLabel, 60);
         const matchedVariant = product.variants?.find((v) => v.label === requestedVariant);

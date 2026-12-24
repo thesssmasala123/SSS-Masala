@@ -620,6 +620,33 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     );
     expect(ownerDelRes.status).toBe(200);
     expect(getProductsCount()).toBe(18);
+
+    // Out of Stock toggle persists and prevents ordering the out-of-stock product
+    const oosRes = await dispatchRequest(
+      app,
+      'PUT',
+      '/api/products/PWD-001',
+      { stockStatus: 'out_of_stock' },
+      ownerCookie,
+    );
+    expect(oosRes.status).toBe(200);
+    expect((oosRes.body.product as { stockStatus: string }).stockStatus).toBe('out_of_stock');
+
+    const blockedOrderRes = await dispatchRequest(app, 'POST', '/api/orders', {
+      customer: {
+        fullName: 'Ramesh',
+        email: 'ramesh@example.com',
+        phone: '9876543210',
+        address: '12 Main Rd',
+        city: 'Kadapa',
+        state: 'Andhra Pradesh',
+        postalCode: '516003',
+      },
+      paymentMethod: 'cod',
+      items: [{ productId: 'PWD-001', variantLabel: '250 g', quantity: 1 }],
+    });
+    expect(blockedOrderRes.status).toBe(400);
+    expect(blockedOrderRes.body.error).toMatch(/out of stock/i);
   });
 
   it('routes Vercel serverless /api handler cleanly for health and catalogue endpoints', async () => {
