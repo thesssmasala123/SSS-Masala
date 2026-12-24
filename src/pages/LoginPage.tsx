@@ -18,7 +18,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { settings } = useSiteSettings();
-  const { user, needsOwnerSetup, databaseConnected, login, register, setupInitialOwner } =
+  const { user, needsOwnerSetup, databaseConnected, login, register, setupInitialOwner, logout } =
     useAuth();
 
   const [mode, setMode] = useState<AuthMode>('login');
@@ -68,23 +68,37 @@ export function LoginPage() {
   };
 
   if (user) {
+    const roleLabel =
+      user.role === 'admin'
+        ? 'Superadmin'
+        : user.role === 'shop_staff'
+          ? 'Shop Staff'
+          : 'Customer';
     return (
       <div className={styles.pageStage}>
         <div className={styles.breadcrumbsWrap}>
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Account' }]} />
         </div>
         <div className={styles.signedInCard}>
-          <h1 className={styles.title}>Signed in as {user.fullName}</h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-            Email: <strong>{user.email}</strong> • Role: <strong>{user.role}</strong>
+          <span className={styles.signedInBadge}>Already Signed In</span>
+          <h1 className={styles.signedInTitle}>Signed in as {user.fullName}</h1>
+          <p className={styles.signedInMeta}>
+            Email: <strong>{user.email}</strong> &middot; Role: <strong>{roleLabel}</strong>
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <div className={styles.signedInActions}>
             <Button to="/account">My Orders &amp; Profile</Button>
             {(user.role === 'shop_staff' || user.role === 'admin') && (
               <Button to="/admin" variant="secondary">
                 Open Store Admin
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => void logout()}
+            >
+              Sign Out
+            </Button>
           </div>
         </div>
       </div>
