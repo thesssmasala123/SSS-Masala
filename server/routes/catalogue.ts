@@ -37,6 +37,7 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
   const router = Router();
 
   router.get('/categories', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const db = getDbFn();
       if (db) {
@@ -128,6 +129,7 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
   );
 
   router.get('/products', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const db = getDbFn();
       if (db) {
@@ -148,6 +150,7 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
   });
 
   router.get('/products/:slug', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const slug = String(req.params.slug ?? '').trim();
     try {
       const db = getDbFn();

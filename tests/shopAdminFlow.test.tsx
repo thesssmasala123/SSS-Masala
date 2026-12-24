@@ -395,4 +395,56 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     const outBtn = screen.getByRole('button', { name: /Out of Stock/i });
     expect(outBtn).toBeDisabled();
   });
+
+  it('shows in-modal validation error and reflects updated pack prices across Product Detail and Cart', async () => {
+    const user = userEvent.setup();
+
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    // Customer adds Chilli Powder 250 g (default ₹150) to Cart first
+    renderAt('/product/mirchi-powder');
+    expect(await screen.findByRole('heading', { name: /Chilli Powder/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add to Cart/i }));
+    cleanup();
+
+    // Admin opens Edit modal on Chilli Powder
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+    await user.click(await screen.findByRole('button', { name: 'Edit Chilli Powder' }));
+
+    const editDialog = screen.getByRole('dialog');
+    const nameInput = within(editDialog).getByLabelText(/Product Name \*/i);
+    await user.clear(nameInput);
+    await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
+    expect(within(editDialog).getByRole('alert')).toHaveTextContent(/Product name cannot be empty/i);
+
+    await user.type(nameInput, 'Chilli Powder');
+    const firstPriceInput = within(editDialog).getByLabelText(
+      /Chilli Powder variant 1 selling price/i,
+    );
+    await user.clear(firstPriceInput);
+    await user.type(firstPriceInput, '220');
+    await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
+
+    expect(await screen.findByText(/Saved changes to "Chilli Powder"/i)).toBeInTheDocument();
+    cleanup();
+
+    // Product detail page & Cart page both reflect the updated ₹220 price automatically
+    renderAt('/product/mirchi-powder');
+    expect(await screen.findByText('₹220')).toBeInTheDocument();
+    cleanup();
+
+    renderAt('/cart');
+    expect(await screen.findByRole('heading', { name: /Shopping Cart/i })).toBeInTheDocument();
+    expect(screen.getByText(/Unit price: ₹220/i)).toBeInTheDocument();
+  });
 });

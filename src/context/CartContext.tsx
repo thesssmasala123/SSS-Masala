@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { useCatalogue } from './CatalogueContext';
 import { useSiteSettings } from './SiteSettingsContext';
 import { trackEvent } from '../services/analyticsService';
 import {
@@ -112,18 +113,50 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { settings } = useSiteSettings();
+  const { products } = useCatalogue();
   const [state, dispatch] = useReducer(cartReducer, undefined, () => ({
     items: loadCartFromStorage(),
     isDrawerOpen: false,
   }));
 
+  // Keep cart unit prices, names, and images synced with live catalogue updates
+  const syncedItems = useMemo(() => {
+    if (state.items.length === 0) return state.items;
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    return state.items.map((item) => {
+      const liveProduct = productMap.get(item.productId);
+      if (!liveProduct) return item;
+      const matchedVariant = liveProduct.variants?.find((v) => v.label === item.variantLabel);
+      const liveUnitPrice = matchedVariant
+        ? matchedVariant.price
+        : liveProduct.packSize === item.variantLabel
+          ? liveProduct.price
+          : item.unitPrice;
+      if (
+        liveUnitPrice === item.unitPrice &&
+        liveProduct.name === item.name &&
+        liveProduct.image === item.image &&
+        liveProduct.slug === item.slug
+      ) {
+        return item;
+      }
+      return {
+        ...item,
+        name: liveProduct.name,
+        image: liveProduct.image,
+        slug: liveProduct.slug,
+        unitPrice: liveUnitPrice,
+      };
+    });
+  }, [state.items, products]);
+
   useEffect(() => {
-    saveCartToStorage(state.items);
-  }, [state.items]);
+    saveCartToStorage(syncedItems);
+  }, [syncedItems]);
 
   const value = useMemo<CartContextValue>(() => {
-    const totalItems = state.items.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = state.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    const totalItems = syncedItems.reduce((sum, item) => sum + item.quantity, 0);
+    const subtotal = syncedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
     const shippingEstimate =
       subtotal === 0 || subtotal >= settings.freeShippingThreshold
         ? 0
@@ -132,7 +165,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const freeShippingRemaining = Math.max(0, settings.freeShippingThreshold - subtotal);
 
     return {
-      items: state.items,
+      items: syncedItems,
       totalItems,
       subtotal,
       shippingEstimate,
@@ -171,7 +204,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clearCartStorage();
       },
     };
-  }, [state.items, state.isDrawerOpen]);
+  }, [syncedItems, state.isDrawerOpen, settings.freeShippingThreshold, settings.demoShippingFee]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

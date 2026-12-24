@@ -195,9 +195,12 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
     async function hydrateFromApi() {
       try {
         const [catRes, prodRes] = await Promise.all([
-          fetch('/api/categories', { signal: controller.signal }),
-          fetch('/api/products', { signal: controller.signal }),
+          fetch('/api/categories', { signal: controller.signal, cache: 'no-store' }),
+          fetch('/api/products', { signal: controller.signal, cache: 'no-store' }),
         ]);
+
+        let syncedCategoriesFromDb = false;
+        let syncedProductsFromDb = false;
 
         if (catRes.ok) {
           const catJson = (await catRes.json()) as {
@@ -209,6 +212,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             Array.isArray(catJson.categories) &&
             catJson.categories.length > 0
           ) {
+            syncedCategoriesFromDb = true;
             setBaseCategories(catJson.categories);
           }
         }
@@ -223,9 +227,24 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             Array.isArray(prodJson.products) &&
             prodJson.products.length > 0
           ) {
+            syncedProductsFromDb = true;
             setBaseProducts(prodJson.products);
             setDataSource('mongodb');
           }
+        }
+
+        if (syncedCategoriesFromDb || syncedProductsFromDb) {
+          setOverlay((prev) => {
+            const next: CatalogueOverlay = {
+              addedProducts: syncedProductsFromDb ? [] : prev.addedProducts,
+              variantOverrides: syncedProductsFromDb ? {} : prev.variantOverrides,
+              productOverrides: syncedProductsFromDb ? {} : prev.productOverrides,
+              categoryOverrides: syncedCategoriesFromDb ? {} : prev.categoryOverrides,
+              deletedIds: syncedProductsFromDb ? [] : prev.deletedIds,
+            };
+            saveCatalogueOverlay(next);
+            return next;
+          });
         }
       } catch {
         // Keep local JSON fallback seamlessly when API server is offline or running tests
@@ -416,6 +435,20 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             setBaseProducts((prev) =>
               prev.map((p) => (p.id === productId ? finalProduct : p)),
             );
+            persistOverlay((prev) => {
+              if (!prev.productOverrides[productId] && !prev.variantOverrides[productId]) {
+                return prev;
+              }
+              const nextProductOverrides = { ...prev.productOverrides };
+              const nextVariantOverrides = { ...prev.variantOverrides };
+              delete nextProductOverrides[productId];
+              delete nextVariantOverrides[productId];
+              return {
+                ...prev,
+                productOverrides: nextProductOverrides,
+                variantOverrides: nextVariantOverrides,
+              };
+            });
           }
         } else {
           const rejection = await extractServerRejection(res);
@@ -481,6 +514,12 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
                 p.id === productId ? applyVariantsToProduct(p, finalVariants, 'replace') : p,
               ),
             );
+            persistOverlay((prev) => {
+              if (!prev.variantOverrides[productId]) return prev;
+              const nextVariantOverrides = { ...prev.variantOverrides };
+              delete nextVariantOverrides[productId];
+              return { ...prev, variantOverrides: nextVariantOverrides };
+            });
           }
         } else {
           const rejection = await extractServerRejection(res);
@@ -546,6 +585,17 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             persistedToDb = true;
             const serverMap = new Map((json.products ?? []).map((p) => [p.id, p]));
             setBaseProducts((prev) => prev.map((p) => serverMap.get(p.id) ?? p));
+            persistOverlay((prev) => {
+              const nextVariantOverrides = { ...prev.variantOverrides };
+              let changed = false;
+              idSet.forEach((id) => {
+                if (id in nextVariantOverrides) {
+                  delete nextVariantOverrides[id];
+                  changed = true;
+                }
+              });
+              return changed ? { ...prev, variantOverrides: nextVariantOverrides } : prev;
+            });
           }
         } else {
           const rejection = await extractServerRejection(res);
