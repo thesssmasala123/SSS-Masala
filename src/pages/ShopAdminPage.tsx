@@ -1064,20 +1064,7 @@ export function ShopAdminPage() {
         tone: 'error',
         text: res.error ?? `Failed updating stock status for "${product.name}".`,
       });
-      return;
     }
-
-    setStatusMessage({
-      tone: nextOutOfStock ? 'info' : 'success',
-      text: nextOutOfStock
-        ? `"${product.name}" marked as Out of Stock.`
-        : `"${product.name}" is now In Stock.`,
-    });
-    showToast(
-      nextOutOfStock
-        ? `${product.name} marked Out of Stock`
-        : `${product.name} marked In Stock`,
-    );
   };
 
   return (

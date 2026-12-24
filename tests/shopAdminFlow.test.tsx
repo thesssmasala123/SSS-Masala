@@ -384,7 +384,8 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
       expect(toggleBtn).toHaveAttribute('aria-checked', 'true');
     });
     expect(toggleBtn).toHaveTextContent(/ON/i);
-    expect(await screen.findByText(/Chilli Powder" marked as Out of Stock/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Chilli Powder" marked as Out of Stock/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Chilli Powder marked Out of Stock/i)).not.toBeInTheDocument();
 
     cleanup();
 
