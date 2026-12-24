@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Bell,
   CheckSquare,
@@ -620,6 +621,7 @@ export function ShopAdminPage() {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [inlineEditForm, setInlineEditForm] = useState<InlineProductEditForm | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [previewVariantIdx, setPreviewVariantIdx] = useState(0);
 
   const editingProduct = useMemo(
     () => (editingProductId ? products.find((p) => p.id === editingProductId) ?? null : null),
@@ -991,6 +993,10 @@ export function ShopAdminPage() {
   const startInlineProductEdit = (product: Product) => {
     setEditingProductId(product.id);
     setModalError(null);
+    setPreviewVariantIdx(0);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0 });
+    }
     const sourceVariants =
       product.variants && product.variants.length > 0
         ? product.variants
@@ -1598,11 +1604,485 @@ export function ShopAdminPage() {
       )}
 
       {/* =====================================================
-          TAB 2: PRODUCTS (CATALOG / ADD / CSV)
+          TAB 2: PRODUCTS (CATALOG / ADD / CSV OR EDIT PAGE)
          ===================================================== */}
       {mainTab === 'products' && (
         <section className={styles.card} aria-label="Products management">
-          <div className={styles.toolbar}>
+          {editingProduct && inlineEditForm ? (() => {
+            const previewVariants = toProductVariants(inlineEditForm.variants);
+            const safePreviewIdx = Math.min(
+              previewVariantIdx,
+              Math.max(0, previewVariants.length - 1),
+            );
+            const activePreviewVariant = previewVariants[safePreviewIdx] ?? previewVariants[0];
+            const previewPrice = activePreviewVariant?.price ?? 0;
+            const previewMrp = activePreviewVariant?.mrp;
+            const previewDiscount =
+              previewMrp && previewMrp > previewPrice && previewPrice > 0
+                ? Math.round(((previewMrp - previewPrice) / previewMrp) * 100)
+                : 0;
+            const previewCategoryName =
+              categories.find((c) => c.slug === inlineEditForm.categorySlug)?.name ??
+              editingProduct.category;
+
+            const closeEditor = () => {
+              setEditingProductId(null);
+              setInlineEditForm(null);
+              setModalError(null);
+            };
+
+            return (
+              <div
+                className={styles.editPage}
+                role="region"
+                aria-label={`Edit Product ${editingProduct.name}`}
+              >
+                <div className={styles.editTopBar}>
+                  <div className={styles.editTopLeft}>
+                    <button type="button" className={styles.backBtn} onClick={closeEditor}>
+                      <ArrowLeft size={14} aria-hidden="true" />
+                      Back to Catalog
+                    </button>
+                    <h2 className={styles.editPageTitle}>
+                      Edit {inlineEditForm.name || editingProduct.name}
+                    </h2>
+                    <span className={styles.modalSkuChip}>SKU {editingProduct.id}</span>
+                  </div>
+
+                  <div className={styles.toolbarGroup}>
+                    <Button type="button" variant="secondary" size="sm" onClick={closeEditor}>
+                      Cancel
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => saveInlineProductEdit(editingProduct.id)}
+                      disabled={isSaving}
+                    >
+                      <Save size={14} aria-hidden="true" />
+                      {isSaving ? 'Saving...' : 'Save Product Changes'}
+                    </Button>
+                  </div>
+                </div>
+
+                {modalError && (
+                  <div className={styles.modalErrorBanner} role="alert">
+                    <AlertTriangle size={16} aria-hidden="true" />
+                    <span>{modalError}</span>
+                  </div>
+                )}
+
+                <div className={styles.editWorkspaceGrid}>
+                  {/* LEFT COLUMN: Title, Description, Pack Sizes & Details */}
+                  <div className={styles.editMainCol}>
+                    <div className={styles.editSectionCard}>
+                      <h3 className={styles.editCardTitle}>Title &amp; Description</h3>
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-name-${editingProduct.id}`}
+                        >
+                          Product Name *
+                        </label>
+                        <input
+                          id={`edit-name-${editingProduct.id}`}
+                          className={styles.input}
+                          value={inlineEditForm.name}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, name: e.target.value } : prev,
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-desc-${editingProduct.id}`}
+                        >
+                          Product Description *
+                        </label>
+                        <textarea
+                          id={`edit-desc-${editingProduct.id}`}
+                          className={styles.textarea}
+                          rows={3}
+                          value={inlineEditForm.description}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, description: e.target.value } : prev,
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className={styles.editSectionCard}>
+                      <div className={styles.sectionHeadingRow}>
+                        <div>
+                          <h3 className={styles.editCardTitle}>Pack Sizes &amp; Prices</h3>
+                          <p className={styles.editCardHint}>
+                            First row sets the main card price. Shoppers see these exact pack
+                            prices live.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className={styles.iconBtn}
+                          onClick={() =>
+                            setInlineEditForm((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    variants: [
+                                      ...prev.variants,
+                                      createEmptyVariant('1 kg', '', ''),
+                                    ],
+                                  }
+                                : prev,
+                            )
+                          }
+                        >
+                          <Plus size={13} aria-hidden="true" /> Add Pack Size
+                        </button>
+                      </div>
+
+                      <VariantRowsEditor
+                        rows={inlineEditForm.variants}
+                        contextLabel={editingProduct.name}
+                        showDiscountPreview
+                        onChange={(variantId, field, value) =>
+                          setInlineEditForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  variants: prev.variants.map((item) =>
+                                    item.id === variantId ? { ...item, [field]: value } : item,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }
+                        onRemove={(variantId) =>
+                          setInlineEditForm((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  variants: prev.variants.filter(
+                                    (item) => item.id !== variantId,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className={styles.editSectionCard}>
+                      <h3 className={styles.editCardTitle}>Ingredients, Storage &amp; Tags</h3>
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-ing-${editingProduct.id}`}
+                        >
+                          Ingredients (comma-separated)
+                        </label>
+                        <textarea
+                          id={`edit-ing-${editingProduct.id}`}
+                          className={styles.textarea}
+                          rows={2}
+                          value={inlineEditForm.ingredientsText}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, ingredientsText: e.target.value } : prev,
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className={styles.twoCol}>
+                        <div className={styles.fieldGroup}>
+                          <label
+                            className={styles.fieldLabel}
+                            htmlFor={`edit-stor-${editingProduct.id}`}
+                          >
+                            Storage Notes
+                          </label>
+                          <textarea
+                            id={`edit-stor-${editingProduct.id}`}
+                            className={styles.textarea}
+                            rows={2}
+                            value={inlineEditForm.storage}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, storage: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.fieldGroup}>
+                          <label
+                            className={styles.fieldLabel}
+                            htmlFor={`edit-tags-${editingProduct.id}`}
+                          >
+                            Search Tags (comma-separated)
+                          </label>
+                          <textarea
+                            id={`edit-tags-${editingProduct.id}`}
+                            className={styles.textarea}
+                            rows={2}
+                            value={inlineEditForm.tagsText}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, tagsText: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* RIGHT COLUMN: Live Customer Preview, Photo, Category & Status */}
+                  <div className={styles.editSideCol}>
+                    <div className={styles.editSectionCard}>
+                      <h3 className={styles.editCardTitle}>Live Storefront Preview</h3>
+                      <div className={styles.livePreviewCard}>
+                        <div className={styles.livePreviewMedia}>
+                          <img
+                            src={
+                              inlineEditForm.image ||
+                              CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
+                            }
+                            alt=""
+                            className={styles.livePreviewImg}
+                          />
+                          <div className={styles.livePreviewBadges}>
+                            {previewDiscount > 0 && (
+                              <span className={styles.pillGreen}>{previewDiscount}% OFF</span>
+                            )}
+                            {inlineEditForm.bestSeller && (
+                              <span className={styles.pillGold}>Best Seller</span>
+                            )}
+                            {inlineEditForm.stockStatus === 'out_of_stock' && (
+                              <span className={styles.pillRed}>Out of Stock</span>
+                            )}
+                            {inlineEditForm.stockStatus === 'sample_limited' && (
+                              <span className={styles.pillRed}>Small Batch</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className={styles.livePreviewBody}>
+                          <span className={styles.livePreviewCat}>{previewCategoryName}</span>
+                          <p className={styles.livePreviewName}>
+                            {inlineEditForm.name || 'Untitled Product'}
+                          </p>
+                          {previewVariants.length > 0 && (
+                            <div className={styles.livePreviewPacks}>
+                              {previewVariants.map((pv, idx) => (
+                                <button
+                                  key={`${pv.label}-${idx}`}
+                                  type="button"
+                                  className={`${styles.livePreviewPackChip} ${
+                                    idx === safePreviewIdx ? styles.livePreviewPackChipActive : ''
+                                  }`}
+                                  onClick={() => setPreviewVariantIdx(idx)}
+                                >
+                                  {pv.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          <div className={styles.livePreviewPriceRow}>
+                            <span className={`${styles.livePreviewPrice} tabular-nums`}>
+                              {previewPrice > 0 ? formatINR(previewPrice) : '₹—'}
+                            </span>
+                            {previewMrp && previewMrp > previewPrice && (
+                              <span className={`${styles.livePreviewMrp} tabular-nums`}>
+                                {formatINR(previewMrp)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-img-${editingProduct.id}`}
+                        >
+                          Product Image
+                        </label>
+                        <select
+                          id={`edit-img-${editingProduct.id}`}
+                          className={styles.select}
+                          value={
+                            STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image)
+                              ? inlineEditForm.image
+                              : 'custom'
+                          }
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    image: e.target.value === 'custom' ? '' : e.target.value,
+                                  }
+                                : prev,
+                            )
+                          }
+                        >
+                          {STORE_IMAGE_PRESETS.map((preset) => (
+                            <option key={preset.path} value={preset.path}>
+                              {preset.label} Photo
+                            </option>
+                          ))}
+                          <option value="custom">Custom Image URL</option>
+                        </select>
+                        {!STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image) && (
+                          <input
+                            className={styles.input}
+                            aria-label={`Custom image URL for ${editingProduct.name}`}
+                            placeholder="https://... or /images/products/..."
+                            value={inlineEditForm.image}
+                            onChange={(e) =>
+                              setInlineEditForm((prev) =>
+                                prev ? { ...prev, image: e.target.value } : prev,
+                              )
+                            }
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={styles.editSectionCard}>
+                      <h3 className={styles.editCardTitle}>Status &amp; Category</h3>
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-stock-${editingProduct.id}`}
+                        >
+                          Availability Status
+                        </label>
+                        <select
+                          id={`edit-stock-${editingProduct.id}`}
+                          aria-label={`Stock status for ${editingProduct.name}`}
+                          className={styles.select}
+                          value={inlineEditForm.stockStatus}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev
+                                ? { ...prev, stockStatus: e.target.value as StockStatus }
+                                : prev,
+                            )
+                          }
+                        >
+                          <option value="sample_in_stock">In Stock</option>
+                          <option value="sample_limited">Limited Batch</option>
+                          <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                      </div>
+
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-cat-${editingProduct.id}`}
+                        >
+                          Category *
+                        </label>
+                        <select
+                          id={`edit-cat-${editingProduct.id}`}
+                          className={styles.select}
+                          value={inlineEditForm.categorySlug}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev
+                                ? { ...prev, categorySlug: e.target.value as CategorySlug }
+                                : prev,
+                            )
+                          }
+                        >
+                          {categories.map((cat) => (
+                            <option key={cat.slug} value={cat.slug}>
+                              {cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className={styles.fieldGroup}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`edit-sub-${editingProduct.id}`}
+                        >
+                          Subcategory
+                        </label>
+                        <input
+                          id={`edit-sub-${editingProduct.id}`}
+                          className={styles.input}
+                          placeholder="e.g. Pure Powders"
+                          value={inlineEditForm.subcategory}
+                          onChange={(e) =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, subcategory: e.target.value } : prev,
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className={styles.switchRowList}>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={inlineEditForm.featured}
+                          className={styles.switchRowBtn}
+                          onClick={() =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, featured: !prev.featured } : prev,
+                            )
+                          }
+                        >
+                          <span>Featured Product</span>
+                          <span
+                            className={`${styles.switchTrack} ${
+                              inlineEditForm.featured ? styles.switchTrackOn : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <span className={styles.switchThumb} />
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={inlineEditForm.bestSeller}
+                          className={styles.switchRowBtn}
+                          onClick={() =>
+                            setInlineEditForm((prev) =>
+                              prev ? { ...prev, bestSeller: !prev.bestSeller } : prev,
+                            )
+                          }
+                        >
+                          <span>Best Seller</span>
+                          <span
+                            className={`${styles.switchTrack} ${
+                              inlineEditForm.bestSeller ? styles.switchTrackOn : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <span className={styles.switchThumb} />
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })() : (
+            <>
+              <div className={styles.toolbar}>
             <div className={styles.subNav} role="tablist" aria-label="Product tools">
               <button
                 type="button"
@@ -2218,6 +2698,8 @@ export function ShopAdminPage() {
                   {isSaving ? 'Importing...' : `Import ${validCsvInputs.length} Valid Product(s)`}
                 </Button>
               </div>
+            </>
+          )}
             </>
           )}
         </section>
@@ -3279,453 +3761,6 @@ export function ShopAdminPage() {
           )}
         </section>
       )}
-
-      {/* =====================================================
-          CLEAN PRODUCT EDIT MODAL DIALOG
-         ===================================================== */}
-      {editingProduct && inlineEditForm && (() => {
-        const previewVariants = toProductVariants(inlineEditForm.variants);
-        const startingPrice = previewVariants[0]?.price;
-        return (
-          <div
-            className={styles.modalBackdrop}
-            role="presentation"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setEditingProductId(null);
-                setInlineEditForm(null);
-                setModalError(null);
-              }
-            }}
-          >
-            <div
-              className={styles.modalDialog}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="edit-product-modal-title"
-            >
-              <div className={styles.modalHeader}>
-                <div className={styles.modalTitleWrap}>
-                  <img
-                    src={
-                      inlineEditForm.image || CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
-                    }
-                    alt=""
-                    className={styles.modalThumb}
-                  />
-                  <div>
-                    <h2 id="edit-product-modal-title" className={styles.modalTitle}>
-                      Edit {inlineEditForm.name || editingProduct.name}
-                    </h2>
-                    <div className={styles.modalMetaRow}>
-                      <span className={styles.modalSkuChip}>SKU {editingProduct.id}</span>
-                      {startingPrice ? (
-                        <span className={styles.modalPricePreview}>
-                          Starts at {formatINR(startingPrice)} · {previewVariants.length} pack
-                          {previewVariants.length === 1 ? '' : 's'}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.modalCloseBtn}
-                  aria-label="Close product editor"
-                  onClick={() => {
-                    setEditingProductId(null);
-                    setInlineEditForm(null);
-                    setModalError(null);
-                  }}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className={styles.modalBody}>
-                {modalError && (
-                  <div className={styles.modalErrorBanner} role="alert">
-                    <AlertTriangle size={16} aria-hidden="true" />
-                    <span>{modalError}</span>
-                  </div>
-                )}
-
-                {/* 1. Pack Sizes & Prices first for quick price edits */}
-                <div className={styles.editSectionCard}>
-                  <div className={styles.sectionHeadingRow}>
-                    <div>
-                      <h3 className={styles.editCardTitle}>Pack Sizes &amp; Prices</h3>
-                      <p className={styles.editCardHint}>
-                        First pack size appears as the main card price. MRP is optional.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      onClick={() =>
-                        setInlineEditForm((prev) =>
-                          prev
-                            ? {
-                                ...prev,
-                                variants: [
-                                  ...prev.variants,
-                                  createEmptyVariant('1 kg', '', ''),
-                                ],
-                              }
-                            : prev,
-                        )
-                      }
-                    >
-                      <Plus size={13} aria-hidden="true" /> Add Pack Size
-                    </button>
-                  </div>
-
-                  <VariantRowsEditor
-                    rows={inlineEditForm.variants}
-                    contextLabel={editingProduct.name}
-                    showDiscountPreview
-                    onChange={(variantId, field, value) =>
-                      setInlineEditForm((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              variants: prev.variants.map((item) =>
-                                item.id === variantId ? { ...item, [field]: value } : item,
-                              ),
-                            }
-                          : prev,
-                      )
-                    }
-                    onRemove={(variantId) =>
-                      setInlineEditForm((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              variants: prev.variants.filter((item) => item.id !== variantId),
-                            }
-                          : prev,
-                      )
-                    }
-                  />
-                </div>
-
-                {/* 2. Product Basics, Stock Status & Photo */}
-                <div className={styles.editSectionCard}>
-                  <h3 className={styles.editCardTitle}>Basic Info &amp; Image</h3>
-                  <div className={styles.twoCol}>
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-name-${editingProduct.id}`}
-                      >
-                        Product Name *
-                      </label>
-                      <input
-                        id={`edit-name-${editingProduct.id}`}
-                        className={styles.input}
-                        value={inlineEditForm.name}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev ? { ...prev, name: e.target.value } : prev,
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-cat-${editingProduct.id}`}
-                      >
-                        Category *
-                      </label>
-                      <select
-                        id={`edit-cat-${editingProduct.id}`}
-                        className={styles.select}
-                        value={inlineEditForm.categorySlug}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev
-                              ? { ...prev, categorySlug: e.target.value as CategorySlug }
-                              : prev,
-                          )
-                        }
-                      >
-                        {categories.map((cat) => (
-                          <option key={cat.slug} value={cat.slug}>
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-sub-${editingProduct.id}`}
-                      >
-                        Subcategory
-                      </label>
-                      <input
-                        id={`edit-sub-${editingProduct.id}`}
-                        className={styles.input}
-                        placeholder="e.g. Pure Powders"
-                        value={inlineEditForm.subcategory}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev ? { ...prev, subcategory: e.target.value } : prev,
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-stock-${editingProduct.id}`}
-                      >
-                        Availability Status
-                      </label>
-                      <select
-                        id={`edit-stock-${editingProduct.id}`}
-                        aria-label={`Stock status for ${editingProduct.name}`}
-                        className={styles.select}
-                        value={inlineEditForm.stockStatus}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev
-                              ? { ...prev, stockStatus: e.target.value as StockStatus }
-                              : prev,
-                          )
-                        }
-                      >
-                        <option value="sample_in_stock">In Stock</option>
-                        <option value="sample_limited">Limited Batch</option>
-                        <option value="out_of_stock">Out of Stock</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className={styles.twoCol}>
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-img-${editingProduct.id}`}
-                      >
-                        Product Image
-                      </label>
-                      <div className={styles.imageRow}>
-                        <img
-                          src={
-                            inlineEditForm.image ||
-                            CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
-                          }
-                          alt=""
-                          className={styles.thumb}
-                        />
-                        <select
-                          id={`edit-img-${editingProduct.id}`}
-                          className={styles.select}
-                          value={
-                            STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image)
-                              ? inlineEditForm.image
-                              : 'custom'
-                          }
-                          onChange={(e) =>
-                            setInlineEditForm((prev) =>
-                              prev
-                                ? {
-                                    ...prev,
-                                    image: e.target.value === 'custom' ? '' : e.target.value,
-                                  }
-                                : prev,
-                            )
-                          }
-                        >
-                          {STORE_IMAGE_PRESETS.map((preset) => (
-                            <option key={preset.path} value={preset.path}>
-                              {preset.label} Photo
-                            </option>
-                          ))}
-                          <option value="custom">Custom Image URL</option>
-                        </select>
-                      </div>
-                      {!STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image) && (
-                        <input
-                          className={styles.input}
-                          aria-label={`Custom image URL for ${editingProduct.name}`}
-                          placeholder="https://... or /images/products/..."
-                          value={inlineEditForm.image}
-                          onChange={(e) =>
-                            setInlineEditForm((prev) =>
-                              prev ? { ...prev, image: e.target.value } : prev,
-                            )
-                          }
-                        />
-                      )}
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <span className={styles.fieldLabel}>Storefront Badges</span>
-                      <div className={styles.badgeToggleGrid}>
-                        <label
-                          className={`${styles.badgeToggleCard} ${
-                            inlineEditForm.featured ? styles.badgeToggleActive : ''
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={inlineEditForm.featured}
-                            onChange={(e) =>
-                              setInlineEditForm((prev) =>
-                                prev ? { ...prev, featured: e.target.checked } : prev,
-                              )
-                            }
-                          />
-                          <span>Featured</span>
-                        </label>
-                        <label
-                          className={`${styles.badgeToggleCard} ${
-                            inlineEditForm.bestSeller ? styles.badgeToggleActive : ''
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={inlineEditForm.bestSeller}
-                            onChange={(e) =>
-                              setInlineEditForm((prev) =>
-                                prev ? { ...prev, bestSeller: e.target.checked } : prev,
-                              )
-                            }
-                          />
-                          <span>Best Seller</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Full-width Description, Ingredients, Storage & Tags */}
-                <div className={styles.editSectionCard}>
-                  <h3 className={styles.editCardTitle}>Description &amp; Details</h3>
-                  <div className={styles.fieldGroup}>
-                    <label
-                      className={styles.fieldLabel}
-                      htmlFor={`edit-desc-${editingProduct.id}`}
-                    >
-                      Product Description *
-                    </label>
-                    <textarea
-                      id={`edit-desc-${editingProduct.id}`}
-                      className={styles.textarea}
-                      rows={3}
-                      value={inlineEditForm.description}
-                      onChange={(e) =>
-                        setInlineEditForm((prev) =>
-                          prev ? { ...prev, description: e.target.value } : prev,
-                        )
-                      }
-                    />
-                  </div>
-
-                  <div className={styles.fieldGroup}>
-                    <label
-                      className={styles.fieldLabel}
-                      htmlFor={`edit-ing-${editingProduct.id}`}
-                    >
-                      Ingredients (comma-separated)
-                    </label>
-                    <textarea
-                      id={`edit-ing-${editingProduct.id}`}
-                      className={styles.textarea}
-                      rows={2}
-                      value={inlineEditForm.ingredientsText}
-                      onChange={(e) =>
-                        setInlineEditForm((prev) =>
-                          prev ? { ...prev, ingredientsText: e.target.value } : prev,
-                        )
-                      }
-                    />
-                  </div>
-
-                  <div className={styles.twoCol}>
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-stor-${editingProduct.id}`}
-                      >
-                        Storage Notes
-                      </label>
-                      <textarea
-                        id={`edit-stor-${editingProduct.id}`}
-                        className={styles.textarea}
-                        rows={2}
-                        value={inlineEditForm.storage}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev ? { ...prev, storage: e.target.value } : prev,
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label
-                        className={styles.fieldLabel}
-                        htmlFor={`edit-tags-${editingProduct.id}`}
-                      >
-                        Search Tags (comma-separated)
-                      </label>
-                      <textarea
-                        id={`edit-tags-${editingProduct.id}`}
-                        className={styles.textarea}
-                        rows={2}
-                        value={inlineEditForm.tagsText}
-                        onChange={(e) =>
-                          setInlineEditForm((prev) =>
-                            prev ? { ...prev, tagsText: e.target.value } : prev,
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.modalFooter}>
-                <span className={styles.modalFooterSummary}>
-                  {startingPrice
-                    ? `${previewVariants.length} pack${previewVariants.length === 1 ? '' : 's'} · Starts at ${formatINR(startingPrice)}`
-                    : 'Enter at least one pack size & price'}
-                </span>
-                <div className={styles.toolbarGroup}>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setEditingProductId(null);
-                      setInlineEditForm(null);
-                      setModalError(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => saveInlineProductEdit(editingProduct.id)}
-                    disabled={isSaving}
-                  >
-                    <Save size={14} aria-hidden="true" />
-                    {isSaving ? 'Saving...' : 'Save Product Changes'}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
     </div>
   );
 }

@@ -104,7 +104,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
 
     // Edit an existing product via the official Edit Product modal dialog
     await user.click(screen.getByRole('button', { name: 'Edit Chilli Powder' }));
-    const editDialog = screen.getByRole('dialog');
+    const editDialog = screen.getByRole('region', { name: /Edit Product Chilli Powder/i });
 
     const nameInput = within(editDialog).getByLabelText(/Product Name \*/i);
     await user.clear(nameInput);
@@ -421,7 +421,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(screen.getByRole('tab', { name: /Products/i }));
     await user.click(await screen.findByRole('button', { name: 'Edit Chilli Powder' }));
 
-    const editDialog = screen.getByRole('dialog');
+    const editDialog = screen.getByRole('region', { name: /Edit Product Chilli Powder/i });
     const nameInput = within(editDialog).getByLabelText(/Product Name \*/i);
     await user.clear(nameInput);
     await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));

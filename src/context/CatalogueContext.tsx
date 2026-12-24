@@ -94,6 +94,11 @@ interface CatalogueContextValue {
 }
 
 async function extractServerRejection(res: Response): Promise<string | null> {
+  const contentType = res.headers.get('content-type') ?? '';
+  if (contentType.includes('application/json')) {
+    const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+    if (errJson.error) return errJson.error;
+  }
   if (![400, 401, 403, 503].includes(res.status)) return null;
   const errJson = (await res.json().catch(() => ({}))) as { error?: string };
   return errJson.error ?? `Request rejected (${res.status}).`;
