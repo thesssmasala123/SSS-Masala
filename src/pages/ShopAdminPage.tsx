@@ -200,31 +200,46 @@ function VariantRowsEditor({
               showDiscountPreview ? styles.variantRowWide : ''
             }`}
           >
-            <input
-              className={styles.input}
-              aria-label={`${contextLabel} variant ${vIdx + 1} pack size`}
-              placeholder="Pack label (e.g. 250 g)"
-              value={variant.label}
-              onChange={(e) => onChange(variant.id, 'label', e.target.value)}
-            />
-            <input
-              className={styles.input}
-              type="number"
-              min={1}
-              aria-label={`${contextLabel} variant ${vIdx + 1} selling price`}
-              placeholder="Price ₹"
-              value={variant.price}
-              onChange={(e) => onChange(variant.id, 'price', e.target.value)}
-            />
-            <input
-              className={styles.input}
-              type="number"
-              min={0}
-              aria-label={`${contextLabel} variant ${vIdx + 1} MRP`}
-              placeholder="MRP ₹ (optional)"
-              value={variant.mrp}
-              onChange={(e) => onChange(variant.id, 'mrp', e.target.value)}
-            />
+            <div className={styles.variantCell}>
+              <span className={styles.variantMobileLabel} aria-hidden="true">
+                Pack Size
+              </span>
+              <input
+                className={styles.input}
+                aria-label={`${contextLabel} variant ${vIdx + 1} pack size`}
+                placeholder="e.g. 250 g"
+                value={variant.label}
+                onChange={(e) => onChange(variant.id, 'label', e.target.value)}
+              />
+            </div>
+            <div className={styles.variantCell}>
+              <span className={styles.variantMobileLabel} aria-hidden="true">
+                Selling Price (₹)
+              </span>
+              <input
+                className={styles.input}
+                type="number"
+                min={1}
+                aria-label={`${contextLabel} variant ${vIdx + 1} selling price`}
+                placeholder="Price ₹"
+                value={variant.price}
+                onChange={(e) => onChange(variant.id, 'price', e.target.value)}
+              />
+            </div>
+            <div className={styles.variantCell}>
+              <span className={styles.variantMobileLabel} aria-hidden="true">
+                MRP (₹ optional)
+              </span>
+              <input
+                className={styles.input}
+                type="number"
+                min={0}
+                aria-label={`${contextLabel} variant ${vIdx + 1} MRP`}
+                placeholder="Optional ₹"
+                value={variant.mrp}
+                onChange={(e) => onChange(variant.id, 'mrp', e.target.value)}
+              />
+            </div>
             {showDiscountPreview && (
               <span
                 className={
