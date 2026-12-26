@@ -391,18 +391,29 @@
     font-size: 0.66rem;
   }
 
+  .inCartControls {
+    gap: 4px;
+    min-height: 32px;
+  }
+
+  .cardStepper {
+    gap: 2px;
+  }
+
   .stepBtn {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .stepQty {
-    min-width: 18px;
-    font-size: 0.78rem;
+    min-width: 16px;
+    font-size: 0.74rem;
   }
 
   .inCartLink {
-    padding: 0 7px;
-    font-size: 0.68rem;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 0.64rem;
+    white-space: nowrap;
   }
 }
