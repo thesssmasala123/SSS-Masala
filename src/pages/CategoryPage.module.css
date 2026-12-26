@@ -52,6 +52,34 @@
   object-fit: contain;
 }
 
+@media (max-width: 639px) {
+  .banner {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .title {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+  }
+
+  .intro {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .media {
+    aspect-ratio: 1 / 1;
+    padding: 4px;
+  }
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

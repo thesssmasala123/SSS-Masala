@@ -1,10 +1,10 @@
 .floatBtn {
   position: fixed;
-  right: 18px;
-  bottom: 20px;
+  right: 12px;
+  bottom: 14px;
   z-index: 28;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -28,6 +28,8 @@
 }
 
 .logoIcon {
+  width: 24px;
+  height: 24px;
   animation: waLogoRotate 6s linear infinite;
 }
 
@@ -46,6 +48,11 @@
     bottom: 24px;
     width: 56px;
     height: 56px;
+  }
+
+  .logoIcon {
+    width: auto;
+    height: auto;
   }
 }
 

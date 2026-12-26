@@ -323,6 +323,77 @@
   color: #ffffff;
 }
 
+@media (max-width: 639px) {
+  .heroSection {
+    margin: var(--space-2) var(--space-3) 0;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .heroSlide {
+    min-height: 215px;
+  }
+
+  .heroOverlay {
+    background: linear-gradient(
+      180deg,
+      rgba(18, 9, 5, 0.58) 0%,
+      rgba(18, 9, 5, 0.78) 100%
+    );
+  }
+
+  .heroContentWrap {
+    padding-block: var(--space-4);
+    padding-inline: var(--space-4);
+  }
+
+  .heroEyebrow {
+    padding: 0.22rem 0.65rem;
+    font-size: 0.65rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .heroTitle {
+    font-size: 1.38rem;
+    line-height: 1.15;
+    margin-bottom: var(--space-1);
+  }
+
+  .heroSubtitle {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    margin-bottom: var(--space-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .heroActions {
+    gap: var(--space-2);
+  }
+
+  .heroActions > a {
+    min-height: 36px;
+    padding: 0.42rem 0.8rem;
+    font-size: 0.78rem;
+  }
+
+  .heroBrowseRow {
+    margin-top: var(--space-2);
+  }
+
+  .scrollCueBtn {
+    min-height: 32px;
+    padding: 0.3rem 0.72rem;
+    font-size: 0.74rem;
+  }
+
+  .tabsToolbar {
+    margin-bottom: var(--space-3);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .heroBgImg,
   .heroContent {

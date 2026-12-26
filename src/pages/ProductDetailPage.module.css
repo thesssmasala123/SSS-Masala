@@ -59,6 +59,22 @@
   cursor: grabbing;
 }
 
+@media (max-width: 639px) {
+  .layout {
+    gap: var(--space-4);
+  }
+
+  .mainImgWrap {
+    aspect-ratio: 4 / 3;
+    max-height: 245px;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    line-height: 1.18;
+  }
+}
+
 .mainImgWrap:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

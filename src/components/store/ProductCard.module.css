@@ -357,3 +357,52 @@
   background: var(--color-secondary);
   color: #ffffff;
 }
+
+@media (max-width: 639px) {
+  .mediaLink {
+    aspect-ratio: 5 / 4;
+  }
+
+  .body {
+    padding: 0.55rem;
+    gap: 4px;
+  }
+
+  .titleLink {
+    font-size: 0.88rem;
+    line-height: 1.2;
+  }
+
+  .desc {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .footer {
+    padding-top: 6px;
+    gap: 6px;
+  }
+
+  .price {
+    font-size: 0.98rem;
+  }
+
+  .saveText {
+    font-size: 0.66rem;
+  }
+
+  .stepBtn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .stepQty {
+    min-width: 18px;
+    font-size: 0.78rem;
+  }
+
+  .inCartLink {
+    padding: 0 7px;
+    font-size: 0.68rem;
+  }
+}
