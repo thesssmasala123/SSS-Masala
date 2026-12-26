@@ -5,10 +5,17 @@
 }
 
 .label {
+  display: none;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
   white-space: nowrap;
+}
+
+@media (min-width: 440px) {
+  .label {
+    display: inline;
+  }
 }
 
 .dropdown {
@@ -17,12 +24,12 @@
 
 .trigger {
   min-height: 40px;
-  min-width: 175px;
-  padding: 0.45rem 0.85rem;
+  min-width: 148px;
+  padding: 0.45rem 0.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -31,6 +38,14 @@
   color: var(--color-text);
   text-align: left;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (min-width: 480px) {
+  .trigger {
+    min-width: 175px;
+    padding: 0.45rem 0.85rem;
+    gap: var(--space-3);
+  }
 }
 
 .trigger:hover {

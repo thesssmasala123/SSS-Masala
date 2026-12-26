@@ -98,6 +98,10 @@ export function ShopPage() {
           <SlidersHorizontal size={15} aria-hidden="true" />
           Filters
         </Button>
+
+        <span className={styles.mobileCount}>
+          {products.length} {products.length === 1 ? 'product' : 'products'}
+        </span>
       </div>
 
       <div className={styles.layout}>

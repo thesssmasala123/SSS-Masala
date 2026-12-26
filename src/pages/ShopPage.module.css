@@ -14,7 +14,17 @@
 
 .mobileActions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.mobileCount {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 1024px) {

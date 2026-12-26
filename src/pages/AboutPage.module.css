@@ -8,13 +8,20 @@
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-5);
   align-items: center;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: var(--space-6);
+  padding: var(--space-4);
   box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .heroGrid {
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
 }
 
 @media (min-width: 960px) {
@@ -195,11 +202,17 @@
   border: 1px solid var(--color-border);
   border-top: 3px solid var(--color-primary);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .whyCard {
+    padding: var(--space-5);
+  }
 }
 
 .whyCardHead {
@@ -258,11 +271,17 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .credentialCard {
+    padding: var(--space-5);
+  }
 }
 
 .credentialTop {
@@ -401,13 +420,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-4);
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
+@media (min-width: 640px) {
+  .locationFooter {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
 .locationAddressBlock {
-  flex: 1 1 300px;
+  flex: 1 1 240px;
   min-width: 0;
 }
 
