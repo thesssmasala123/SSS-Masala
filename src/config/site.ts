@@ -21,8 +21,7 @@ export const SITE_CONFIG = {
   heroCopy: {
     eyebrow: 'Artisanal Pantry Favourites',
     headline: 'Bring Home the Taste of Tradition',
-    supportingLine:
-      'Explore aromatic spice powders, South Indian podis, fresh batters, ginger-garlic paste, and traditional pickles.',
+    supportingLine: 'Pure spices, masalas, batters & homemade pickles.',
     primaryCtaLabel: 'Shop All Products',
     secondaryCtaLabel: 'Explore Pickles',
   },

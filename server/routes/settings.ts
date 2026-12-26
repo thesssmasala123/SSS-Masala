@@ -65,8 +65,7 @@ export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
   heroCopy: {
     eyebrow: 'Artisanal Pantry Favourites',
     headline: 'Bring Home the Taste of Tradition',
-    supportingLine:
-      'Explore aromatic spice powders, South Indian podis, fresh batters, ginger-garlic paste, and traditional pickles.',
+    supportingLine: 'Pure spices, masalas, batters & homemade pickles.',
     primaryCtaLabel: 'Shop All Products',
     secondaryCtaLabel: 'Explore Pickles',
   },
@@ -75,8 +74,7 @@ export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
       id: 'tradition',
       eyebrow: 'Pure Spices & Pickles',
       headline: 'Bring Home the Taste of Tradition',
-      description:
-        'Fresh spice powders, everyday masalas, dosa batters, and homemade pickles made for your kitchen.',
+      description: 'Pure spices, masalas, batters & homemade pickles.',
       primaryLabel: 'Shop All Products',
       primaryTo: '/shop',
       secondaryLabel: 'Explore Pickles',
@@ -89,8 +87,7 @@ export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
       id: 'batters-pastes',
       eyebrow: 'Fresh Every Day',
       headline: 'Fresh Dosa Batter & Ginger-Garlic Paste',
-      description:
-        'Ready-to-cook Dosa Batter, soft Idli Batter, and smooth Ginger and Garlic Paste for quick daily meals.',
+      description: 'Soft idli-dosa batters & fresh ginger-garlic paste.',
       primaryLabel: 'Shop Pastes & Batters',
       primaryTo: '/category/batters-pastes',
       secondaryLabel: 'Browse Pickles',
@@ -103,8 +100,7 @@ export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
       id: 'craft',
       eyebrow: 'Daily Kitchen Spices',
       headline: 'Fresh Spice Powders & Masala Mixes',
-      description:
-        'Everyday Chilli, Turmeric, and Coriander powders along with Sambar, Rasam, Biryani Masala, and roasted podis.',
+      description: 'Pure spice powders, masala mixes & roasted podis.',
       primaryLabel: 'Shop Masalas & Podis',
       primaryTo: '/category/masalas',
       secondaryLabel: 'Shop Spice Powders',

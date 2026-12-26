@@ -65,8 +65,7 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       id: 'tradition',
       eyebrow: 'Pure Spices & Pickles',
       headline: SITE_CONFIG.heroCopy.headline,
-      description:
-        'Fresh spice powders, everyday masalas, dosa batters, and homemade pickles made for your kitchen.',
+      description: 'Pure spices, masalas, batters & homemade pickles.',
       primaryLabel: SITE_CONFIG.heroCopy.primaryCtaLabel,
       primaryTo: '/shop',
       secondaryLabel: SITE_CONFIG.heroCopy.secondaryCtaLabel,
@@ -79,8 +78,7 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       id: 'batters-pastes',
       eyebrow: 'Fresh Every Day',
       headline: 'Fresh Dosa Batter & Ginger-Garlic Paste',
-      description:
-        'Ready-to-cook Dosa Batter, soft Idli Batter, and smooth Ginger and Garlic Paste for quick daily meals.',
+      description: 'Soft idli-dosa batters & fresh ginger-garlic paste.',
       primaryLabel: 'Shop Pastes & Batters',
       primaryTo: '/category/batters-pastes',
       secondaryLabel: 'Browse Pickles',
@@ -93,8 +91,7 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       id: 'craft',
       eyebrow: 'Daily Kitchen Spices',
       headline: 'Fresh Spice Powders & Masala Mixes',
-      description:
-        'Everyday Chilli, Turmeric, and Coriander powders along with Sambar, Rasam, Biryani Masala, and roasted podis.',
+      description: 'Pure spice powders, masala mixes & roasted podis.',
       primaryLabel: 'Shop Masalas & Podis',
       primaryTo: '/category/masalas',
       secondaryLabel: 'Shop Spice Powders',
