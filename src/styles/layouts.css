@@ -23,7 +23,7 @@
 
 @media (min-width: 768px) {
   .section {
-    padding-block: var(--space-14);
+    padding-block: var(--space-16);
   }
 }
 
