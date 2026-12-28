@@ -100,6 +100,7 @@ export interface OrderRecord {
   userId?: string | null;
   createdAt: string;
   updatedAt?: string;
+  expectedDeliveryDate?: string | null;
   paymentMethod: PaymentMethod;
   status?: OrderStatus;
   persistedToDb?: boolean;

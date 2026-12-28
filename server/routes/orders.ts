@@ -277,22 +277,48 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
     }
 
     const referenceId = clean(req.params.referenceId, 40);
-    const nextStatus = clean((req.body as { status?: unknown })?.status, 30) as OrderStatus;
-    if (!VALID_ORDER_STATUSES.has(nextStatus)) {
-      res.status(400).json({ error: 'Invalid order status.' });
+    const body = (req.body ?? {}) as {
+      status?: unknown;
+      expectedDeliveryDate?: unknown;
+    };
+
+    const updateSet: Record<string, unknown> = {
+      updatedByUserId: req.authUser?.userId ?? null,
+      updatedAt: new Date().toISOString(),
+    };
+    let hasUpdateField = false;
+
+    if (body.status !== undefined) {
+      const nextStatus = clean(body.status, 30) as OrderStatus;
+      if (!VALID_ORDER_STATUSES.has(nextStatus)) {
+        res.status(400).json({ error: 'Invalid order status.' });
+        return;
+      }
+      updateSet.status = nextStatus;
+      hasUpdateField = true;
+    }
+
+    if (body.expectedDeliveryDate !== undefined) {
+      if (body.expectedDeliveryDate === null || body.expectedDeliveryDate === '') {
+        updateSet.expectedDeliveryDate = null;
+        hasUpdateField = true;
+      } else {
+        const dateStr = clean(body.expectedDeliveryDate, 20);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          res.status(400).json({ error: 'Expected delivery date must be in YYYY-MM-DD format.' });
+          return;
+        }
+        updateSet.expectedDeliveryDate = dateStr;
+        hasUpdateField = true;
+      }
+    }
+
+    if (!hasUpdateField) {
+      res.status(400).json({ error: 'Provide status or expectedDeliveryDate to update.' });
       return;
     }
 
-    const result = await db.collection('orders').updateOne(
-      { referenceId },
-      {
-        $set: {
-          status: nextStatus,
-          updatedByUserId: req.authUser?.userId ?? null,
-          updatedAt: new Date().toISOString(),
-        },
-      },
-    );
+    const result = await db.collection('orders').updateOne({ referenceId }, { $set: updateSet });
     if (result.matchedCount === 0) {
       res.status(404).json({ error: 'Order not found.' });
       return;

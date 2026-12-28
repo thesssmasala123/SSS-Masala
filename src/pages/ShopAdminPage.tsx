@@ -827,6 +827,34 @@ export function ShopAdminPage() {
     showToast(`Order ${referenceId} marked ${nextStatus}`);
   };
 
+  const handleExpectedDeliveryChange = async (referenceId: string, nextDate: string) => {
+    const normalized = nextDate.trim() || null;
+    const res = await fetch(`/api/orders/${encodeURIComponent(referenceId)}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ expectedDeliveryDate: normalized }),
+    });
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      setStatusMessage({
+        tone: 'error',
+        text: err.error ?? 'Failed updating expected delivery date.',
+      });
+      return;
+    }
+    setAdminOrders((prev) =>
+      prev.map((o) =>
+        o.referenceId === referenceId ? { ...o, expectedDeliveryDate: normalized } : o,
+      ),
+    );
+    showToast(
+      normalized
+        ? `Expected delivery set for ${referenceId}`
+        : `Cleared expected delivery date for ${referenceId}`,
+    );
+  };
+
   const handleEnquiryStatusChange = async (referenceId: string, nextStatus: string) => {
     const res = await fetch(`/api/contact/${encodeURIComponent(referenceId)}/status`, {
       method: 'PATCH',
@@ -1821,6 +1849,7 @@ export function ShopAdminPage() {
                         <th>Customer &amp; Phone</th>
                         <th>Delivery Address</th>
                         <th>Total</th>
+                        <th>Expected Delivery</th>
                         <th>Status</th>
                       </tr>
                     </thead>
@@ -1847,6 +1876,22 @@ export function ShopAdminPage() {
                           </td>
                           <td className="tabular-nums">
                             <strong>{formatINR(order.totalEstimate)}</strong>
+                          </td>
+                          <td>
+                            <div className={styles.dateCellWrap}>
+                              <input
+                                type="date"
+                                aria-label={`Quick expected delivery date for ${order.referenceId}`}
+                                className={styles.tableDateInput}
+                                value={order.expectedDeliveryDate ?? ''}
+                                onChange={(e) =>
+                                  void handleExpectedDeliveryChange(
+                                    order.referenceId,
+                                    e.target.value,
+                                  )
+                                }
+                              />
+                            </div>
                           </td>
                           <td>
                             <select
@@ -3357,6 +3402,7 @@ export function ShopAdminPage() {
                         <th>Delivery Address</th>
                         <th>Items</th>
                         <th>Total</th>
+                        <th>Expected Delivery</th>
                         <th>Status</th>
                       </tr>
                     </thead>
@@ -3391,6 +3437,33 @@ export function ShopAdminPage() {
                           </td>
                           <td className="tabular-nums">
                             <strong>{formatINR(order.totalEstimate)}</strong>
+                          </td>
+                          <td>
+                            <div className={styles.dateCellWrap}>
+                              <input
+                                type="date"
+                                aria-label={`Expected delivery date for ${order.referenceId}`}
+                                className={styles.tableDateInput}
+                                value={order.expectedDeliveryDate ?? ''}
+                                onChange={(e) =>
+                                  void handleExpectedDeliveryChange(
+                                    order.referenceId,
+                                    e.target.value,
+                                  )
+                                }
+                              />
+                              <span className={styles.mutedText}>
+                                {order.expectedDeliveryDate
+                                  ? new Date(
+                                      `${order.expectedDeliveryDate}T00:00:00`,
+                                    ).toLocaleDateString('en-IN', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      year: 'numeric',
+                                    })
+                                  : 'Not set'}
+                              </span>
+                            </div>
                           </td>
                           <td>
                             <select
@@ -3569,6 +3642,15 @@ export function ShopAdminPage() {
 
                       <div className={styles.toolbarGroup}>
                         <strong className="tabular-nums">{formatINR(order.totalEstimate)}</strong>
+                        <input
+                          type="date"
+                          aria-label={`Notification expected delivery for ${order.referenceId}`}
+                          className={styles.tableDateInput}
+                          value={order.expectedDeliveryDate ?? ''}
+                          onChange={(e) =>
+                            void handleExpectedDeliveryChange(order.referenceId, e.target.value)
+                          }
+                        />
                         <select
                           aria-label={`Notification status for ${order.referenceId}`}
                           className={`${styles.select} ${styles.tableSelect}`}

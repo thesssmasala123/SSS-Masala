@@ -405,6 +405,35 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     const myOrdersRes = await dispatchRequest(app, 'GET', '/api/orders/my', undefined, custCookie);
     expect(myOrdersRes.status).toBe(200);
     expect(myOrdersRes.body.orders as unknown[]).toHaveLength(1);
+
+    // Owner/staff can set expectedDeliveryDate via PATCH /api/orders/:id/status
+    const ownerBootstrap = await dispatchRequest(app, 'POST', '/api/auth/setup-owner', {
+      fullName: 'Owner',
+      email: 'owner@sssmasala.in',
+      password: 'OwnerPassword123',
+    });
+    const ownerCookie = ownerBootstrap.cookieHeader;
+
+    const badDateRes = await dispatchRequest(
+      app,
+      'PATCH',
+      `/api/orders/${savedOrder.referenceId}/status`,
+      { expectedDeliveryDate: 'tomorrow' },
+      ownerCookie,
+    );
+    expect(badDateRes.status).toBe(400);
+
+    const setDateRes = await dispatchRequest(
+      app,
+      'PATCH',
+      `/api/orders/${savedOrder.referenceId}/status`,
+      { status: 'confirmed', expectedDeliveryDate: '2026-12-30' },
+      ownerCookie,
+    );
+    expect(setDateRes.status).toBe(200);
+    expect((setDateRes.body.order as { expectedDeliveryDate?: string }).expectedDeliveryDate).toBe(
+      '2026-12-30',
+    );
   });
 
   it('validates and persists contact enquiries in MongoDB', async () => {

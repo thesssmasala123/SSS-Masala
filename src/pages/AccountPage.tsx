@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   Check,
   LogOut,
   MapPin,
@@ -230,6 +231,26 @@ export function AccountPage() {
                       {currentStatus}
                     </span>
                   </div>
+
+                  {order.expectedDeliveryDate && currentStatus !== 'cancelled' && (
+                    <div className={styles.expectedDeliveryBanner}>
+                      <CalendarClock size={15} aria-hidden="true" />
+                      <span>
+                        Expected Delivery:{' '}
+                        <strong>
+                          {new Date(`${order.expectedDeliveryDate}T00:00:00`).toLocaleDateString(
+                            'en-IN',
+                            {
+                              weekday: 'short',
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            },
+                          )}
+                        </strong>
+                      </span>
+                    </div>
+                  )}
 
                   {currentStatus !== 'cancelled' && (
                     <ol

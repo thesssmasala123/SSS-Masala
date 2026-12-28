@@ -230,6 +230,36 @@ beforeEach(() => {
       });
     }
 
+    const orderStatusMatch = url.match(/\/api\/orders\/([^/]+)\/status$/);
+    if (orderStatusMatch && method === 'PATCH') {
+      if (currentMockUser?.role !== 'admin' && currentMockUser?.role !== 'shop_staff') {
+        return new Response(JSON.stringify({ error: 'Forbidden' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const refId = decodeURIComponent(orderStatusMatch[1]);
+      const body = JSON.parse(String(init?.body ?? '{}')) as {
+        status?: OrderRecord['status'];
+        expectedDeliveryDate?: string | null;
+      };
+      const target = mockOrders.find((o) => o.referenceId === refId);
+      if (!target) {
+        return new Response(JSON.stringify({ error: 'Order not found.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (body.status !== undefined) target.status = body.status;
+      if (body.expectedDeliveryDate !== undefined) {
+        target.expectedDeliveryDate = body.expectedDeliveryDate;
+      }
+      return new Response(JSON.stringify({ order: target }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     if (url.endsWith('/api/contact') && method === 'POST') {
       return new Response(
         JSON.stringify({ referenceId: 'ENQ-SSS-554433', persistedToDb: true }),

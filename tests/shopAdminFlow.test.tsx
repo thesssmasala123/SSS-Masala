@@ -347,10 +347,16 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(within(notifSection).getByText('42 Kagithalapenta Road')).toBeInTheDocument();
     expect(within(notifSection).getByText(/Kadapa, Andhra Pradesh - 516003/i)).toBeInTheDocument();
 
-    // Also verify Orders table has dedicated Phone Number and Delivery Address columns
+    // Also verify Orders table has dedicated Phone Number, Delivery Address, and Expected Delivery columns
     await user.click(screen.getByRole('tab', { name: /Orders/i }));
     expect(screen.getByRole('columnheader', { name: /Phone Number/i })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: /Delivery Address/i })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Expected Delivery/i })).toBeInTheDocument();
+
+    const dateInput = screen.getByLabelText(/Expected delivery date for ORD-SSS-/i);
+    await user.clear(dateInput);
+    await user.type(dateInput, '2026-12-30');
+    expect(await screen.findByText(/Expected delivery set for ORD-SSS-/i)).toBeInTheDocument();
 
     soundSpy.mockRestore();
   });

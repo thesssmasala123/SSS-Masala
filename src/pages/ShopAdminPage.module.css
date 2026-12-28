@@ -821,6 +821,31 @@
   height: 36px;
 }
 
+.dateCellWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 148px;
+}
+
+.tableDateInput {
+  height: 36px;
+  min-width: 145px;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.tableDateInput:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(178, 46, 34, 0.12);
+}
+
 .textarea {
   height: auto;
   min-height: 88px;
