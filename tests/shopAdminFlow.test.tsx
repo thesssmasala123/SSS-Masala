@@ -479,4 +479,34 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
     expect(await screen.findByText(/Saved changes to "Chilli Powder"/i)).toBeInTheDocument();
   });
+
+  it('allows creating a custom category name inside Add New Products and shows it across navigation', async () => {
+    const user = userEvent.setup();
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+    await user.click(screen.getByRole('tab', { name: /Add Products/i }));
+
+    await user.selectOptions(screen.getByLabelText(/Category \*/i), '__new_category__');
+    await user.type(screen.getByLabelText(/New category name/i), 'Dry Fruits & Nuts');
+    await user.click(screen.getByRole('button', { name: /^Create$/i }));
+
+    expect(await screen.findByRole('option', { name: 'Dry Fruits & Nuts' })).toBeInTheDocument();
+    const catSelect = screen.getByLabelText(/Category \*/i) as HTMLSelectElement;
+    expect(catSelect.value).toBe('dry-fruits-nuts');
+
+    cleanup();
+    renderAt('/');
+    expect(await screen.findByRole('tab', { name: 'Dry Fruits & Nuts' })).toBeInTheDocument();
+  });
 });

@@ -57,6 +57,91 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
     }
   });
 
+  router.post(
+    '/categories',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const body = (req.body ?? {}) as {
+        name?: unknown;
+        shortDescription?: unknown;
+        intro?: unknown;
+        filterLabel?: unknown;
+        image?: unknown;
+      };
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name) {
+        res.status(400).json({ error: 'Category name is required.' });
+        return;
+      }
+
+      const existingCategories = await db
+        .collection<ServerCategory>('categories')
+        .find({}, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } })
+        .toArray();
+      const baseCategories =
+        existingCategories.length > 0 ? existingCategories : loadLocalCategories();
+
+      const existingMatch = baseCategories.find(
+        (c) => c.name.trim().toLowerCase() === name.toLowerCase(),
+      );
+      if (existingMatch) {
+        res.json({ ok: true, source: 'mongodb', category: existingMatch });
+        return;
+      }
+
+      const baseSlug =
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'custom-category';
+      const taken = new Set(baseCategories.map((c) => c.slug));
+      let slug = baseSlug;
+      let counter = 2;
+      while (taken.has(slug)) {
+        slug = `${baseSlug}-${counter}`;
+        counter += 1;
+      }
+
+      const newCategory: ServerCategory = {
+        slug,
+        name,
+        shortDescription:
+          typeof body.shortDescription === 'string' && body.shortDescription.trim()
+            ? body.shortDescription.trim()
+            : `Explore ${name} carefully sourced and packed for your kitchen.`,
+        intro:
+          typeof body.intro === 'string' && body.intro.trim()
+            ? body.intro.trim()
+            : `Browse our curated ${name} range prepared with quality ingredients.`,
+        image:
+          typeof body.image === 'string' && body.image.trim()
+            ? body.image.trim()
+            : '/images/products/mirchi-powder.jpg',
+        filterLabel:
+          typeof body.filterLabel === 'string' && body.filterLabel.trim()
+            ? body.filterLabel.trim()
+            : 'Type',
+        subcategories: ['Standard'],
+      };
+
+      await db.collection('categories').insertOne({
+        ...newCategory,
+        sortOrder: baseCategories.length,
+        updatedAt: new Date(),
+      });
+
+      res.status(201).json({ ok: true, source: 'mongodb', category: newCategory });
+    },
+  );
+
   router.put(
     '/categories/:slug',
     requireRole('admin'),
@@ -238,6 +323,91 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
     },
   );
 
+  router.post(
+    '/categories',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const body = (req.body ?? {}) as {
+        name?: unknown;
+        shortDescription?: unknown;
+        intro?: unknown;
+        filterLabel?: unknown;
+        image?: unknown;
+      };
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name) {
+        res.status(400).json({ error: 'Category name is required.' });
+        return;
+      }
+
+      const existingCategories = await db
+        .collection<ServerCategory>('categories')
+        .find({}, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } })
+        .toArray();
+      const baseCategories =
+        existingCategories.length > 0 ? existingCategories : loadLocalCategories();
+
+      const existingMatch = baseCategories.find(
+        (c) => c.name.trim().toLowerCase() === name.toLowerCase(),
+      );
+      if (existingMatch) {
+        res.json({ ok: true, source: 'mongodb', category: existingMatch });
+        return;
+      }
+
+      const baseSlug =
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'custom-category';
+      const taken = new Set(baseCategories.map((c) => c.slug));
+      let slug = baseSlug;
+      let counter = 2;
+      while (taken.has(slug)) {
+        slug = `${baseSlug}-${counter}`;
+        counter += 1;
+      }
+
+      const newCategory: ServerCategory = {
+        slug,
+        name,
+        shortDescription:
+          typeof body.shortDescription === 'string' && body.shortDescription.trim()
+            ? body.shortDescription.trim()
+            : `Explore ${name} carefully sourced and packed for your kitchen.`,
+        intro:
+          typeof body.intro === 'string' && body.intro.trim()
+            ? body.intro.trim()
+            : `Browse our curated ${name} range prepared with quality ingredients.`,
+        image:
+          typeof body.image === 'string' && body.image.trim()
+            ? body.image.trim()
+            : '/images/products/mirchi-powder.jpg',
+        filterLabel:
+          typeof body.filterLabel === 'string' && body.filterLabel.trim()
+            ? body.filterLabel.trim()
+            : 'Type',
+        subcategories: ['Standard'],
+      };
+
+      await db.collection('categories').insertOne({
+        ...newCategory,
+        sortOrder: baseCategories.length,
+        updatedAt: new Date(),
+      });
+
+      res.status(201).json({ ok: true, source: 'mongodb', category: newCategory });
+    },
+  );
+
   router.put(
     '/products/:productId',
     requireRole('shop_staff', 'admin'),
@@ -292,6 +462,91 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
 
       await db.collection('products').updateOne({ id: productId }, updateOp);
       res.json({ ok: true, source: 'mongodb', product: updated });
+    },
+  );
+
+  router.post(
+    '/categories',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const body = (req.body ?? {}) as {
+        name?: unknown;
+        shortDescription?: unknown;
+        intro?: unknown;
+        filterLabel?: unknown;
+        image?: unknown;
+      };
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name) {
+        res.status(400).json({ error: 'Category name is required.' });
+        return;
+      }
+
+      const existingCategories = await db
+        .collection<ServerCategory>('categories')
+        .find({}, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } })
+        .toArray();
+      const baseCategories =
+        existingCategories.length > 0 ? existingCategories : loadLocalCategories();
+
+      const existingMatch = baseCategories.find(
+        (c) => c.name.trim().toLowerCase() === name.toLowerCase(),
+      );
+      if (existingMatch) {
+        res.json({ ok: true, source: 'mongodb', category: existingMatch });
+        return;
+      }
+
+      const baseSlug =
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'custom-category';
+      const taken = new Set(baseCategories.map((c) => c.slug));
+      let slug = baseSlug;
+      let counter = 2;
+      while (taken.has(slug)) {
+        slug = `${baseSlug}-${counter}`;
+        counter += 1;
+      }
+
+      const newCategory: ServerCategory = {
+        slug,
+        name,
+        shortDescription:
+          typeof body.shortDescription === 'string' && body.shortDescription.trim()
+            ? body.shortDescription.trim()
+            : `Explore ${name} carefully sourced and packed for your kitchen.`,
+        intro:
+          typeof body.intro === 'string' && body.intro.trim()
+            ? body.intro.trim()
+            : `Browse our curated ${name} range prepared with quality ingredients.`,
+        image:
+          typeof body.image === 'string' && body.image.trim()
+            ? body.image.trim()
+            : '/images/products/mirchi-powder.jpg',
+        filterLabel:
+          typeof body.filterLabel === 'string' && body.filterLabel.trim()
+            ? body.filterLabel.trim()
+            : 'Type',
+        subcategories: ['Standard'],
+      };
+
+      await db.collection('categories').insertOne({
+        ...newCategory,
+        sortOrder: baseCategories.length,
+        updatedAt: new Date(),
+      });
+
+      res.status(201).json({ ok: true, source: 'mongodb', category: newCategory });
     },
   );
 

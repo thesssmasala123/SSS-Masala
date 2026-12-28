@@ -31,6 +31,7 @@ const CATALOGUE_OVERLAY_STORAGE_KEY = 'sss_masala_custom_catalogue_v1';
 
 interface CatalogueOverlay {
   addedProducts: Product[];
+  addedCategories: CategoryInfo[];
   variantOverrides: Record<string, ProductVariant[]>;
   productOverrides: Record<string, Partial<Product>>;
   categoryOverrides: Record<string, Partial<CategoryInfo>>;
@@ -73,6 +74,10 @@ interface CatalogueContextValue {
   queryProducts: (options?: Omit<ProductQueryOptions, 'productsSource'>) => Product[];
   addBulkProducts: (inputs: CreateProductInput[]) => Promise<BulkAddResult>;
   updateProduct: (productId: string, updates: Partial<Product>) => Promise<UpdateProductResult>;
+  createCategory: (
+    name: string,
+    options?: { shortDescription?: string; intro?: string; image?: string },
+  ) => Promise<{ ok: boolean; category?: CategoryInfo; persistedToDb: boolean; error?: string }>;
   updateCategory: (
     slug: CategorySlug,
     updates: Partial<CategoryInfo>,
@@ -109,6 +114,7 @@ const initialProducts = productsData as Product[];
 
 const EMPTY_OVERLAY: CatalogueOverlay = {
   addedProducts: [],
+  addedCategories: [],
   variantOverrides: {},
   productOverrides: {},
   categoryOverrides: {},
@@ -123,6 +129,7 @@ function loadCatalogueOverlay(): CatalogueOverlay {
     const parsed = JSON.parse(raw) as Partial<CatalogueOverlay>;
     return {
       addedProducts: Array.isArray(parsed.addedProducts) ? parsed.addedProducts : [],
+      addedCategories: Array.isArray(parsed.addedCategories) ? parsed.addedCategories : [],
       variantOverrides:
         parsed.variantOverrides && typeof parsed.variantOverrides === 'object'
           ? parsed.variantOverrides
@@ -185,14 +192,21 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
   const [overlay, setOverlay] = useState<CatalogueOverlay>(() => loadCatalogueOverlay());
   const [dataSource, setDataSource] = useState<'local' | 'mongodb'>('local');
 
-  const categories = useMemo(
-    () =>
-      baseCategories.map((cat) => {
-        const catOverride = overlay.categoryOverrides[cat.slug];
-        return catOverride ? { ...cat, ...catOverride } : cat;
-      }),
-    [baseCategories, overlay.categoryOverrides],
-  );
+  const categories = useMemo(() => {
+    const mergedMap = new Map<string, CategoryInfo>();
+    for (const cat of baseCategories) {
+      mergedMap.set(cat.slug, cat);
+    }
+    for (const cat of overlay.addedCategories) {
+      if (!mergedMap.has(cat.slug)) {
+        mergedMap.set(cat.slug, cat);
+      }
+    }
+    return Array.from(mergedMap.values()).map((cat) => {
+      const catOverride = overlay.categoryOverrides[cat.slug];
+      return catOverride ? { ...cat, ...catOverride } : cat;
+    });
+  }, [baseCategories, overlay.addedCategories, overlay.categoryOverrides]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -242,6 +256,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           setOverlay((prev) => {
             const next: CatalogueOverlay = {
               addedProducts: syncedProductsFromDb ? [] : prev.addedProducts,
+              addedCategories: syncedCategoriesFromDb ? [] : prev.addedCategories,
               variantOverrides: syncedProductsFromDb ? {} : prev.variantOverrides,
               productOverrides: syncedProductsFromDb ? {} : prev.productOverrides,
               categoryOverrides: syncedCategoriesFromDb ? {} : prev.categoryOverrides,
@@ -669,6 +684,96 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
     saveCatalogueOverlay(EMPTY_OVERLAY);
   }, []);
 
+  const createCategory = useCallback(
+    async (
+      name: string,
+      options?: { shortDescription?: string; intro?: string; image?: string },
+    ): Promise<{ ok: boolean; category?: CategoryInfo; persistedToDb: boolean; error?: string }> => {
+      const trimmedName = name.trim();
+      if (!trimmedName) {
+        return { ok: false, persistedToDb: false, error: 'Category name cannot be empty.' };
+      }
+
+      const existingMatch = categories.find(
+        (c) => c.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+      );
+      if (existingMatch) {
+        return {
+          ok: true,
+          category: existingMatch,
+          persistedToDb: dataSource === 'mongodb',
+        };
+      }
+
+      const baseSlug =
+        trimmedName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'custom-category';
+      const taken = new Set(categories.map((c) => c.slug));
+      let slug = baseSlug;
+      let counter = 2;
+      while (taken.has(slug)) {
+        slug = `${baseSlug}-${counter}`;
+        counter += 1;
+      }
+
+      const newCategory: CategoryInfo = {
+        slug,
+        name: trimmedName,
+        shortDescription:
+          options?.shortDescription?.trim() ||
+          `Explore ${trimmedName} carefully sourced and packed for your kitchen.`,
+        intro:
+          options?.intro?.trim() ||
+          `Browse our curated ${trimmedName} range prepared with quality ingredients.`,
+        image: options?.image?.trim() || '/images/products/mirchi-powder.jpg',
+        filterLabel: 'Type',
+        subcategories: ['Standard'],
+      };
+
+      let finalCategory = newCategory;
+      let persistedToDb = false;
+
+      try {
+        const res = await fetch('/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(newCategory),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { source?: string; category?: CategoryInfo };
+          if (json.category) {
+            finalCategory = json.category;
+          }
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseCategories((prev) =>
+              prev.some((c) => c.slug === finalCategory.slug) ? prev : [...prev, finalCategory],
+            );
+            return { ok: true, category: finalCategory, persistedToDb: true };
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, persistedToDb: false, error: rejection };
+          }
+        }
+      } catch {
+        // Local storage fallback handled below
+      }
+
+      persistOverlay((prev) => ({
+        ...prev,
+        addedCategories: [...prev.addedCategories, finalCategory],
+      }));
+
+      return { ok: true, category: finalCategory, persistedToDb };
+    },
+    [categories, dataSource, persistOverlay],
+  );
+
   const updateCategory = useCallback(
     async (
       slug: CategorySlug,
@@ -753,7 +858,9 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       products,
       dataSource,
       customProductCount:
-        overlay.addedProducts.length + Object.keys(overlay.productOverrides).length,
+        overlay.addedProducts.length +
+        overlay.addedCategories.length +
+        Object.keys(overlay.productOverrides).length,
       getCategoryBySlug: (slug) => getCategoryBySlug(slug, categories),
       getProductBySlug: (slug) => getProductBySlug(slug, products),
       getProductsByIds: (ids) => getProductsByIds(ids, products),
@@ -764,6 +871,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       queryProducts: (options) => queryProducts({ ...options, productsSource: products }),
       addBulkProducts,
       updateProduct,
+      createCategory,
       updateCategory,
       updateProductVariants,
       applyBulkVariants,
@@ -775,9 +883,11 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       products,
       dataSource,
       overlay.addedProducts.length,
+      overlay.addedCategories.length,
       overlay.productOverrides,
       addBulkProducts,
       updateProduct,
+      createCategory,
       updateCategory,
       updateProductVariants,
       applyBulkVariants,

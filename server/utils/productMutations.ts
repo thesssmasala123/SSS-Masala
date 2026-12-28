@@ -167,7 +167,7 @@ export function buildBulkServerProducts(
       errors.push(`${rowLabel}: Product name is required.`);
       return;
     }
-    if (!VALID_CATEGORY_SLUGS.has(categorySlug)) {
+    if (!categoryMap.has(categorySlug) && !VALID_CATEGORY_SLUGS.has(categorySlug)) {
       errors.push(`${rowLabel} ("${name}"): Invalid categorySlug "${categorySlug}".`);
       return;
     }
@@ -318,7 +318,7 @@ export function applyServerProductUpdates(
   if (payload.categorySlug !== undefined) {
     const categorySlug =
       typeof payload.categorySlug === 'string' ? payload.categorySlug.trim().toLowerCase() : '';
-    if (!VALID_CATEGORY_SLUGS.has(categorySlug)) {
+    if (!categoryMap.has(categorySlug) && !VALID_CATEGORY_SLUGS.has(categorySlug)) {
       return { unsetFields: [], error: `Invalid categorySlug "${categorySlug}".` };
     }
     next.categorySlug = categorySlug;

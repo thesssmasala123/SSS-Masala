@@ -132,6 +132,10 @@ function createEmptyVariant(label = '250 g', price = '', mrp = ''): DraftVariant
   return { id: createUid('var'), label, price, mrp };
 }
 
+function getCategoryDefaultImage(slug: string): string {
+  return CATEGORY_DEFAULT_IMAGE[slug] ?? '/images/products/mirchi-powder.jpg';
+}
+
 function createEmptyDraftRow(categorySlug: CategorySlug = 'spice-powders'): DraftProductRow {
   return {
     rowId: createUid('row'),
@@ -139,7 +143,7 @@ function createEmptyDraftRow(categorySlug: CategorySlug = 'spice-powders'): Draf
     categorySlug,
     description: '',
     ingredientsText: '',
-    image: CATEGORY_DEFAULT_IMAGE[categorySlug],
+    image: getCategoryDefaultImage(categorySlug),
     featured: false,
     variants: [
       createEmptyVariant('250 g', '', ''),
@@ -236,12 +240,13 @@ function ProductImageField({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [urlMode, setUrlMode] = useState(false);
 
-  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === value);
-  const isGalleryData = value.startsWith('data:image/');
+  const safeValue = typeof value === 'string' ? value : '';
+  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === safeValue);
+  const isGalleryData = safeValue.startsWith('data:image/');
   const selectValue = isGalleryData
     ? '__gallery__'
     : isPreset && !urlMode
-      ? value
+      ? safeValue
       : '__custom__';
 
   const handleGalleryFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -261,7 +266,7 @@ function ProductImageField({
     <div className={styles.imagePickerWrap}>
       <div className={styles.imageRow}>
         {showThumb && (
-          <img src={value || fallbackImage} alt="" className={styles.thumb} />
+          <img src={safeValue || fallbackImage} alt="" className={styles.thumb} />
         )}
         <select
           id={selectId}
@@ -332,9 +337,126 @@ function ProductImageField({
           className={styles.input}
           aria-label={customAriaLabel}
           placeholder="https://... or /images/products/..."
-          value={value}
+          value={safeValue}
           onChange={(e) => onChange(e.target.value)}
         />
+      )}
+    </div>
+  );
+}
+
+function CategorySelectField({
+  selectId,
+  value,
+  categories,
+  onSelectCategory,
+  onCreateCategory,
+  onError,
+}: {
+  selectId: string;
+  value: CategorySlug;
+  categories: CategoryInfo[];
+  onSelectCategory: (slug: CategorySlug) => void;
+  onCreateCategory: (
+    name: string,
+  ) => Promise<{ ok: boolean; category?: CategoryInfo; error?: string }>;
+  onError?: (msg: string) => void;
+}) {
+  const [isCreating, setIsCreating] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleCreate = async () => {
+    const trimmed = newName.trim();
+    if (!trimmed) {
+      onError?.('Enter a category name first.');
+      return;
+    }
+    setIsSubmitting(true);
+    const res = await onCreateCategory(trimmed);
+    setIsSubmitting(false);
+    if (!res.ok || !res.category) {
+      onError?.(res.error ?? 'Unable to create category.');
+      return;
+    }
+    onSelectCategory(res.category.slug);
+    setNewName('');
+    setIsCreating(false);
+  };
+
+  return (
+    <div className={styles.imagePickerWrap}>
+      <div className={styles.imageRow}>
+        <select
+          id={selectId}
+          className={styles.select}
+          value={value}
+          onChange={(e) => {
+            if (e.target.value === '__new_category__') {
+              setIsCreating(true);
+            } else {
+              onSelectCategory(e.target.value as CategorySlug);
+            }
+          }}
+        >
+          {categories.map((cat) => (
+            <option key={cat.slug} value={cat.slug}>
+              {cat.name}
+            </option>
+          ))}
+          <option value="__new_category__">+ Create New Category...</option>
+        </select>
+
+        <button
+          type="button"
+          className={styles.galleryPickerBtn}
+          aria-expanded={isCreating}
+          onClick={() => setIsCreating((prev) => !prev)}
+        >
+          <Plus size={14} aria-hidden="true" />
+          <span>New</span>
+        </button>
+      </div>
+
+      {isCreating && (
+        <div className={styles.newCategoryBar}>
+          <input
+            className={styles.input}
+            aria-label="New category name"
+            placeholder="New category name (e.g. Dry Fruits)"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleCreate();
+              } else if (e.key === 'Escape') {
+                setIsCreating(false);
+                setNewName('');
+              }
+            }}
+          />
+          <div className={styles.newCategoryActions}>
+            <button
+              type="button"
+              className={styles.newCategoryCreateBtn}
+              disabled={isSubmitting}
+              onClick={() => void handleCreate()}
+            >
+              {isSubmitting ? 'Adding...' : 'Create'}
+            </button>
+            <button
+              type="button"
+              className={styles.galleryClearBtn}
+              onClick={() => {
+                setIsCreating(false);
+                setNewName('');
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -475,6 +597,7 @@ export function ShopAdminPage() {
     customProductCount,
     addBulkProducts,
     updateProduct,
+    createCategory,
     updateCategory,
     applyBulkVariants,
     deleteProduct,
@@ -893,7 +1016,7 @@ export function ShopAdminPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        image: row.image.trim() || CATEGORY_DEFAULT_IMAGE[row.categorySlug],
+        image: (row.image ?? '').trim() || getCategoryDefaultImage(row.categorySlug),
         featured: row.featured,
         packSize: variants[0].label,
         price: variants[0].price,
@@ -942,7 +1065,7 @@ export function ShopAdminPage() {
           return {
             ...row,
             categorySlug: nextCat,
-            image: isUsingDefaultImg ? CATEGORY_DEFAULT_IMAGE[nextCat] : row.image,
+            image: isUsingDefaultImg ? getCategoryDefaultImage(nextCat) : row.image,
           };
         }
         return { ...row, [key]: value };
@@ -1267,7 +1390,7 @@ export function ShopAdminPage() {
         inlineEditForm.storage.trim() ||
         'Store in a cool, airtight container away from moisture.',
       tags,
-      image: inlineEditForm.image.trim() || CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug],
+      image: inlineEditForm.image.trim() || getCategoryDefaultImage(inlineEditForm.categorySlug),
       featured: inlineEditForm.featured,
       bestSeller: inlineEditForm.bestSeller,
       stockStatus: inlineEditForm.stockStatus,
@@ -2077,7 +2200,7 @@ export function ShopAdminPage() {
                           <img
                             src={
                               inlineEditForm.image ||
-                              CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]
+                              getCategoryDefaultImage(inlineEditForm.categorySlug)
                             }
                             alt=""
                             className={styles.livePreviewImg}
@@ -2141,7 +2264,7 @@ export function ShopAdminPage() {
                         <ProductImageField
                           selectId={`edit-img-${editingProduct.id}`}
                           value={inlineEditForm.image}
-                          fallbackImage={CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]}
+                          fallbackImage={getCategoryDefaultImage(inlineEditForm.categorySlug)}
                           customAriaLabel={`Custom image URL for ${editingProduct.name}`}
                           onChange={(nextImage) =>
                             setInlineEditForm((prev) =>
@@ -2188,24 +2311,24 @@ export function ShopAdminPage() {
                         >
                           Category *
                         </label>
-                        <select
-                          id={`edit-cat-${editingProduct.id}`}
-                          className={styles.select}
+                        <CategorySelectField
+                          selectId={`edit-cat-${editingProduct.id}`}
                           value={inlineEditForm.categorySlug}
-                          onChange={(e) =>
+                          categories={categories}
+                          onSelectCategory={(slug) =>
                             setInlineEditForm((prev) =>
-                              prev
-                                ? { ...prev, categorySlug: e.target.value as CategorySlug }
-                                : prev,
+                              prev ? { ...prev, categorySlug: slug } : prev,
                             )
                           }
-                        >
-                          {categories.map((cat) => (
-                            <option key={cat.slug} value={cat.slug}>
-                              {cat.name}
-                            </option>
-                          ))}
-                        </select>
+                          onCreateCategory={async (catName) => {
+                            const res = await createCategory(catName);
+                            if (res.ok && res.category) {
+                              showToast(`Created category "${res.category.name}"`);
+                            }
+                            return res;
+                          }}
+                          onError={(msg) => setModalError(msg)}
+                        />
                       </div>
 
                       <div className={styles.fieldGroup}>
@@ -2645,24 +2768,22 @@ export function ShopAdminPage() {
                       <label className={styles.fieldLabel} htmlFor={`cat-${row.rowId}`}>
                         Category *
                       </label>
-                      <select
-                        id={`cat-${row.rowId}`}
-                        className={styles.select}
+                      <CategorySelectField
+                        selectId={`cat-${row.rowId}`}
                         value={row.categorySlug}
-                        onChange={(e) =>
-                          updateDraftField(
-                            row.rowId,
-                            'categorySlug',
-                            e.target.value as CategorySlug,
-                          )
+                        categories={categories}
+                        onSelectCategory={(slug) =>
+                          updateDraftField(row.rowId, 'categorySlug', slug)
                         }
-                      >
-                        {categories.map((cat) => (
-                          <option key={cat.slug} value={cat.slug}>
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
+                        onCreateCategory={async (catName) => {
+                          const res = await createCategory(catName);
+                          if (res.ok && res.category) {
+                            showToast(`Created category "${res.category.name}"`);
+                          }
+                          return res;
+                        }}
+                        onError={(msg) => setStatusMessage({ tone: 'error', text: msg })}
+                      />
                     </div>
                   </div>
 
@@ -2674,7 +2795,7 @@ export function ShopAdminPage() {
                       <ProductImageField
                         selectId={`img-${row.rowId}`}
                         value={row.image}
-                        fallbackImage={CATEGORY_DEFAULT_IMAGE[row.categorySlug]}
+                        fallbackImage={getCategoryDefaultImage(row.categorySlug)}
                         customAriaLabel={`Row ${idx + 1} custom image URL`}
                         showThumb
                         onChange={(nextImage) => updateDraftField(row.rowId, 'image', nextImage)}
