@@ -26,7 +26,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     );
     expect(screen.getByRole('link', { name: 'Chicken Pickle' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: /Shop All Products/i }));
+    await user.click(screen.getByRole('link', { name: /Filter & Browse Shop/i }));
     expect(screen.getByRole('heading', { name: /Shop All Products/i })).toBeInTheDocument();
   });
 

@@ -70,22 +70,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(18, 9, 5, 0.72) 0%,
-    rgba(18, 9, 5, 0.56) 50%,
-    rgba(18, 9, 5, 0.86) 100%
+    rgba(18, 9, 5, 0) 64%,
+    rgba(18, 9, 5, 0.34) 100%
   );
-}
-
-@media (min-width: 960px) {
-  .heroOverlay {
-    background: linear-gradient(
-      90deg,
-      rgba(18, 9, 5, 0.86) 0%,
-      rgba(18, 9, 5, 0.56) 36%,
-      rgba(18, 9, 5, 0.08) 72%,
-      rgba(18, 9, 5, 0) 100%
-    );
-  }
 }
 
 .heroContentWrap {
@@ -93,23 +80,13 @@
   z-index: 2;
   width: 100%;
   flex: 1;
-  padding-block: var(--space-6);
   padding-inline: var(--space-4);
+  padding-top: var(--space-6);
+  padding-bottom: clamp(1.25rem, 3.8vw, 2.5rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-}
-
-@media (min-width: 640px) {
-  .heroContentWrap {
-    padding-inline: clamp(1rem, 2.2vw, 2rem);
-  }
-}
-
-@media (min-width: 960px) {
-  .heroContentWrap {
-    padding-block: var(--space-8);
-  }
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .heroContent {
@@ -220,21 +197,25 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
-  padding: 0.45rem 1rem;
+  min-height: 44px;
+  padding: 0.6rem 1.35rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  background: rgba(18, 9, 5, 0.55);
+  border: 1.5px solid rgba(244, 183, 64, 0.72);
+  background: rgba(24, 13, 9, 0.78);
   color: #ffffff;
   font-size: var(--text-sm);
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .scrollCueBtn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: #ffffff;
+  background: var(--color-primary);
+  border-color: var(--color-accent-gold-bright);
+  transform: translateY(-1px);
 }
 
 .heroProgressTrack {
@@ -340,81 +321,37 @@
   }
 
   .heroSlide {
-    min-height: 0;
+    min-height: 220px;
   }
 
   .heroBgImg {
-    position: relative;
-    inset: auto;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 155px;
+    height: 100%;
     object-fit: cover;
     object-position: center;
   }
 
   .heroOverlay {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: auto;
-    height: 155px;
+    inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(18, 9, 5, 0) 0%,
-      rgba(18, 9, 5, 0.12) 65%,
-      rgba(26, 14, 9, 0.96) 100%
+      rgba(18, 9, 5, 0) 58%,
+      rgba(18, 9, 5, 0.36) 100%
     );
   }
 
   .heroContentWrap {
-    flex: none;
-    padding-top: var(--space-2);
-    padding-bottom: var(--space-3);
-    padding-inline: var(--space-4);
-    background: linear-gradient(180deg, #1a0e09 0%, #26150e 100%);
-  }
-
-  .heroEyebrow {
-    padding: 0.18rem 0.6rem;
-    font-size: 0.62rem;
-    margin-bottom: var(--space-1);
-  }
-
-  .heroTitle {
-    font-size: 1.24rem;
-    line-height: 1.15;
-    margin-bottom: 4px;
-  }
-
-  .heroSubtitle {
-    font-size: 0.78rem;
-    line-height: 1.38;
-    margin-bottom: var(--space-2);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .heroActions {
-    gap: 6px;
-  }
-
-  .heroActions > a {
-    min-height: 32px;
-    padding: 0.32rem 0.68rem;
-    font-size: 0.73rem;
-    white-space: nowrap;
-  }
-
-  .heroBrowseRow {
-    margin-top: 6px;
+    flex: 1;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    background: transparent;
   }
 
   .scrollCueBtn {
-    min-height: 28px;
-    padding: 0.24rem 0.68rem;
-    font-size: 0.7rem;
+    min-height: 36px;
+    padding: 0.38rem 0.95rem;
+    font-size: 0.78rem;
   }
 
   .tabsToolbar {

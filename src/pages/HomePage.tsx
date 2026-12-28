@@ -69,34 +69,13 @@ export function HomePage() {
           <div className={styles.heroOverlay} aria-hidden="true" />
 
           <div className={styles.heroContentWrap}>
-            <div key={currentSlide.id} className={styles.heroContent}>
-              <span className={styles.heroEyebrow}>{currentSlide.eyebrow}</span>
-              <h1 id="hero-heading" className={styles.heroTitle}>
-                {currentSlide.headline}
-              </h1>
-              <p className={styles.heroSubtitle}>{currentSlide.description}</p>
-              <div className={styles.heroActions}>
-                <Button to={currentSlide.primaryTo} size="lg">
-                  {currentSlide.primaryLabel}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Button>
-                <Button
-                  to={currentSlide.secondaryTo}
-                  variant="secondary"
-                  size="lg"
-                  className={styles.heroSecondaryBtn}
-                >
-                  {currentSlide.secondaryLabel}
-                </Button>
-              </div>
-
-              <div className={styles.heroBrowseRow}>
-                <a href="#all-products-section" className={styles.scrollCueBtn}>
-                  <span>Browse All {allProducts.length} Products</span>
-                  <ArrowDown size={16} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+            <h1 id="hero-heading" className="sr-only">
+              {currentSlide.headline}
+            </h1>
+            <a href="#all-products-section" className={styles.scrollCueBtn}>
+              <span>Browse All {allProducts.length} Products</span>
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
