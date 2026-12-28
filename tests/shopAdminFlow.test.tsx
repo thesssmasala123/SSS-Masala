@@ -447,4 +447,36 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(await screen.findByRole('heading', { name: /Shopping Cart/i })).toBeInTheDocument();
     expect(screen.getByText(/Unit price: ₹220/i)).toBeInTheDocument();
   });
+
+  it('allows uploading a product photo from device gallery in Edit Product', async () => {
+    const user = userEvent.setup();
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+    await user.click(await screen.findByRole('button', { name: 'Edit Chilli Powder' }));
+
+    const editDialog = screen.getByRole('region', { name: /Edit Product Chilli Powder/i });
+    const galleryInput = within(editDialog).getByLabelText(
+      /Upload gallery image for Custom image URL for Chilli Powder/i,
+    ) as HTMLInputElement;
+
+    const svgFile = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'], 'gallery-spice.svg', {
+      type: 'image/svg+xml',
+    });
+    await user.upload(galleryInput, svgFile);
+
+    expect(await within(editDialog).findByText(/Gallery photo selected/i)).toBeInTheDocument();
+    await user.click(within(editDialog).getByRole('button', { name: /Save Product Changes/i }));
+    expect(await screen.findByText(/Saved changes to "Chilli Powder"/i)).toBeInTheDocument();
+  });
 });

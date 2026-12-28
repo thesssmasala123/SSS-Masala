@@ -160,6 +160,186 @@ function toProductVariants(rows: DraftVariantRow[]): ProductVariant[] {
     });
 }
 
+function readGalleryImageAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Please select a valid image file (JPG, PNG, or WebP).'));
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      reject(new Error('Please choose an image smaller than 15 MB.'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Unable to read the selected gallery photo.'));
+    reader.onload = () => {
+      const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!rawDataUrl) {
+        reject(new Error('Selected file was empty.'));
+        return;
+      }
+
+      // Skip canvas resize for SVGs or environments without full 2D canvas (e.g. unit tests)
+      if (file.type === 'image/svg+xml' || typeof Image === 'undefined') {
+        resolve(rawDataUrl);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 900;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const targetW = Math.max(1, Math.round(img.width * scale));
+          const targetH = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(rawDataUrl);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          resolve(canvas.toDataURL('image/jpeg', 0.84));
+        } catch {
+          resolve(rawDataUrl);
+        }
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function ProductImageField({
+  selectId,
+  value,
+  fallbackImage,
+  customAriaLabel,
+  onChange,
+  onError,
+  showThumb = false,
+}: {
+  selectId: string;
+  value: string;
+  fallbackImage: string;
+  customAriaLabel: string;
+  onChange: (nextImage: string) => void;
+  onError?: (msg: string) => void;
+  showThumb?: boolean;
+}) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [urlMode, setUrlMode] = useState(false);
+
+  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === value);
+  const isGalleryData = value.startsWith('data:image/');
+  const selectValue = isGalleryData
+    ? '__gallery__'
+    : isPreset && !urlMode
+      ? value
+      : '__custom__';
+
+  const handleGalleryFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await readGalleryImageAsDataUrl(file);
+      setUrlMode(false);
+      onChange(dataUrl);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : 'Unable to upload image from gallery.');
+    }
+  };
+
+  return (
+    <div className={styles.imagePickerWrap}>
+      <div className={styles.imageRow}>
+        {showThumb && (
+          <img src={value || fallbackImage} alt="" className={styles.thumb} />
+        )}
+        <select
+          id={selectId}
+          className={styles.select}
+          value={selectValue}
+          onChange={(e) => {
+            const picked = e.target.value;
+            if (picked === '__gallery__') {
+              setUrlMode(false);
+              fileInputRef.current?.click();
+            } else if (picked === '__custom__') {
+              setUrlMode(true);
+              if (isPreset || isGalleryData) {
+                onChange('');
+              }
+            } else {
+              setUrlMode(false);
+              onChange(picked);
+            }
+          }}
+        >
+          {STORE_IMAGE_PRESETS.map((preset) => (
+            <option key={preset.path} value={preset.path}>
+              {preset.label} Photo
+            </option>
+          ))}
+          <option value="__gallery__">Choose from Gallery / Device...</option>
+          <option value="__custom__">Custom Image URL</option>
+        </select>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className={styles.hiddenFileInput}
+          aria-label={`Upload gallery image for ${customAriaLabel}`}
+          onChange={handleGalleryFileChange}
+        />
+
+        <button
+          type="button"
+          className={styles.galleryPickerBtn}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Upload size={14} aria-hidden="true" />
+          <span>{isGalleryData ? 'Change Photo' : 'Gallery'}</span>
+        </button>
+      </div>
+
+      {isGalleryData && (
+        <div className={styles.galleryReadyRow}>
+          <span className={styles.galleryReadyPill}>Gallery photo selected</span>
+          <button
+            type="button"
+            className={styles.galleryClearBtn}
+            onClick={() => {
+              setUrlMode(false);
+              onChange(fallbackImage);
+            }}
+          >
+            Reset Photo
+          </button>
+        </div>
+      )}
+
+      {!isPreset && !isGalleryData && (
+        <input
+          className={styles.input}
+          aria-label={customAriaLabel}
+          placeholder="https://... or /images/products/..."
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
 function VariantRowsEditor({
   rows,
   contextLabel,
@@ -1958,45 +2138,18 @@ export function ShopAdminPage() {
                         >
                           Product Image
                         </label>
-                        <select
-                          id={`edit-img-${editingProduct.id}`}
-                          className={styles.select}
-                          value={
-                            STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image)
-                              ? inlineEditForm.image
-                              : 'custom'
-                          }
-                          onChange={(e) =>
+                        <ProductImageField
+                          selectId={`edit-img-${editingProduct.id}`}
+                          value={inlineEditForm.image}
+                          fallbackImage={CATEGORY_DEFAULT_IMAGE[inlineEditForm.categorySlug]}
+                          customAriaLabel={`Custom image URL for ${editingProduct.name}`}
+                          onChange={(nextImage) =>
                             setInlineEditForm((prev) =>
-                              prev
-                                ? {
-                                    ...prev,
-                                    image: e.target.value === 'custom' ? '' : e.target.value,
-                                  }
-                                : prev,
+                              prev ? { ...prev, image: nextImage } : prev,
                             )
                           }
-                        >
-                          {STORE_IMAGE_PRESETS.map((preset) => (
-                            <option key={preset.path} value={preset.path}>
-                              {preset.label} Photo
-                            </option>
-                          ))}
-                          <option value="custom">Custom Image URL</option>
-                        </select>
-                        {!STORE_IMAGE_PRESETS.some((p) => p.path === inlineEditForm.image) && (
-                          <input
-                            className={styles.input}
-                            aria-label={`Custom image URL for ${editingProduct.name}`}
-                            placeholder="https://... or /images/products/..."
-                            value={inlineEditForm.image}
-                            onChange={(e) =>
-                              setInlineEditForm((prev) =>
-                                prev ? { ...prev, image: e.target.value } : prev,
-                              )
-                            }
-                          />
-                        )}
+                          onError={(msg) => setModalError(msg)}
+                        />
                       </div>
                     </div>
 
@@ -2518,45 +2671,15 @@ export function ShopAdminPage() {
                       <label className={styles.fieldLabel} htmlFor={`img-${row.rowId}`}>
                         Product Image
                       </label>
-                      <div className={styles.imageRow}>
-                        <img
-                          src={row.image || CATEGORY_DEFAULT_IMAGE[row.categorySlug]}
-                          alt=""
-                          className={styles.thumb}
-                        />
-                        <select
-                          id={`img-${row.rowId}`}
-                          className={styles.select}
-                          value={
-                            STORE_IMAGE_PRESETS.some((p) => p.path === row.image)
-                              ? row.image
-                              : 'custom'
-                          }
-                          onChange={(e) => {
-                            if (e.target.value === 'custom') {
-                              updateDraftField(row.rowId, 'image', '');
-                            } else {
-                              updateDraftField(row.rowId, 'image', e.target.value);
-                            }
-                          }}
-                        >
-                          {STORE_IMAGE_PRESETS.map((preset) => (
-                            <option key={preset.path} value={preset.path}>
-                              {preset.label} Photo
-                            </option>
-                          ))}
-                          <option value="custom">Custom Image URL</option>
-                        </select>
-                      </div>
-                      {!STORE_IMAGE_PRESETS.some((p) => p.path === row.image) && (
-                        <input
-                          className={styles.input}
-                          aria-label={`Row ${idx + 1} custom image URL`}
-                          placeholder="https://... or /images/products/..."
-                          value={row.image}
-                          onChange={(e) => updateDraftField(row.rowId, 'image', e.target.value)}
-                        />
-                      )}
+                      <ProductImageField
+                        selectId={`img-${row.rowId}`}
+                        value={row.image}
+                        fallbackImage={CATEGORY_DEFAULT_IMAGE[row.categorySlug]}
+                        customAriaLabel={`Row ${idx + 1} custom image URL`}
+                        showThumb
+                        onChange={(nextImage) => updateDraftField(row.rowId, 'image', nextImage)}
+                        onError={(msg) => setStatusMessage({ tone: 'error', text: msg })}
+                      />
                     </div>
 
                     <div className={styles.fieldGroup}>

@@ -16,7 +16,7 @@ export function createApp(getDbFn: () => Db | null = getDb) {
   const app = express();
 
   app.use(cors({ origin: true, credentials: true }));
-  app.use(express.json({ limit: '512kb' }));
+  app.use(express.json({ limit: '4mb' }));
   app.use(attachSessionUser(getDbFn));
 
   app.use('/api/health', createHealthRouter(getDbFn));
