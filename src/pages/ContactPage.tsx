@@ -144,7 +144,7 @@ export function ContactPage() {
               </span>
               <br />
               <a
-                href="https://www.google.com/maps/dir/?api=1&destination=Kagithalapenta%2C%20Chemmumiyyah%20Pet%2C%20YSR%20Kadapa%2C%20Andhra%20Pradesh%20516003"
+                href="https://maps.app.goo.gl/Z64mUqM5Mpq8kBmR7"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.muted}

@@ -18,9 +18,9 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './AboutPage.module.css';
 
-const STORE_MAP_QUERY = 'Kagithalapenta, Chemmumiyyah Pet, YSR Kadapa, Andhra Pradesh 516003';
-const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(STORE_MAP_QUERY)}&hl=en&z=16&output=embed`;
-const GOOGLE_MAPS_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(STORE_MAP_QUERY)}`;
+const STORE_MAP_COORDS = '14.468451,78.816841';
+const GOOGLE_MAPS_SHARE_URL = 'https://maps.app.goo.gl/Z64mUqM5Mpq8kBmR7';
+const GOOGLE_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${STORE_MAP_COORDS}&hl=en&z=17&output=embed`;
 
 export function AboutPage() {
   const { settings } = useSiteSettings();
@@ -218,7 +218,7 @@ export function AboutPage() {
               Registered Place of Business
             </h2>
             <a
-              href={GOOGLE_MAPS_DIRECTIONS_URL}
+              href={GOOGLE_MAPS_SHARE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.openMapPill}
@@ -246,7 +246,7 @@ export function AboutPage() {
                   Sachivalayam), YSR Kadapa, AP – 516003
                 </p>
                 <a
-                  href={GOOGLE_MAPS_DIRECTIONS_URL}
+                  href={GOOGLE_MAPS_SHARE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.mapBadgeLink}

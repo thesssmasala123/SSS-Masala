@@ -258,19 +258,13 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(within(main).queryByRole('link', { name: /Browse Spice Powders/i })).not.toBeInTheDocument();
     expect(
       within(main).getByTitle(/THE SSS MASALA AND KIRANA location on Google Maps/i),
-    ).toHaveAttribute('src', expect.stringContaining('Kagithalapenta'));
+    ).toHaveAttribute('src', expect.stringContaining('14.468451,78.816841'));
     expect(
       within(main).getByRole('link', { name: /Open in Google Maps/i }),
-    ).toHaveAttribute(
-      'href',
-      expect.stringContaining('maps/dir/?api=1&destination='),
-    );
+    ).toHaveAttribute('href', 'https://maps.app.goo.gl/Z64mUqM5Mpq8kBmR7');
     expect(
       within(main).getByRole('link', { name: /Get Directions/i }),
-    ).toHaveAttribute(
-      'href',
-      expect.stringContaining('Kagithalapenta'),
-    );
+    ).toHaveAttribute('href', 'https://maps.app.goo.gl/Z64mUqM5Mpq8kBmR7');
   });
 
   it('removes the top announcement bar and moves utility links into the Customer Care dropdown menu', async () => {
