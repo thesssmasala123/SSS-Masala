@@ -321,21 +321,15 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     expect(missingRes.status).toBe(404);
   });
 
-  it('validates and persists orders in MongoDB with server-verified pricing', async () => {
+  it('requires authentication to place orders and persists orders in MongoDB with server-verified pricing', async () => {
     const { mockDb, insertedOrders } = createMockDb();
     const app = createApp(() => mockDb);
 
-    const badRes = await dispatchRequest(app, 'POST', '/api/orders', {
-      customer: { fullName: 'A', email: 'bad', address: 'x', city: '', state: '', postalCode: '00' },
-      items: [],
-    });
-    expect(badRes.status).toBe(400);
-    expect(badRes.body.fieldErrors).toBeDefined();
-
-    const goodRes = await dispatchRequest(app, 'POST', '/api/orders', {
+    // Unauthenticated guests cannot place or list orders
+    const guestOrderRes = await dispatchRequest(app, 'POST', '/api/orders', {
       customer: {
-        fullName: 'Suresh Babu',
-        email: 'suresh@example.com',
+        fullName: 'Guest User',
+        email: 'guest@example.com',
         phone: '9876543210',
         address: '100 Jubilee Road',
         city: 'Hyderabad',
@@ -343,23 +337,74 @@ describe('Express + MongoDB Backend API & RBAC', () => {
         postalCode: '500033',
       },
       paymentMethod: 'cod',
-      items: [{ productId: 'PCK-004', variantLabel: '250 g', quantity: 2 }],
+      items: [{ productId: 'PCK-004', variantLabel: '250 g', quantity: 1 }],
     });
+    expect(guestOrderRes.status).toBe(401);
+
+    const guestTrackRes = await dispatchRequest(app, 'GET', '/api/orders/my');
+    expect(guestTrackRes.status).toBe(401);
+
+    const custReg = await dispatchRequest(app, 'POST', '/api/auth/register', {
+      fullName: 'Suresh Babu',
+      email: 'suresh@example.com',
+      password: 'CustomerPassword123',
+    });
+    expect(custReg.status).toBe(201);
+    const custCookie = custReg.cookieHeader;
+
+    const badRes = await dispatchRequest(
+      app,
+      'POST',
+      '/api/orders',
+      {
+        customer: { fullName: 'A', email: 'bad', address: 'x', city: '', state: '', postalCode: '00' },
+        items: [],
+      },
+      custCookie,
+    );
+    expect(badRes.status).toBe(400);
+    expect(badRes.body.fieldErrors).toBeDefined();
+
+    const goodRes = await dispatchRequest(
+      app,
+      'POST',
+      '/api/orders',
+      {
+        customer: {
+          fullName: 'Suresh Babu',
+          email: 'suresh@example.com',
+          phone: '9876543210',
+          address: '100 Jubilee Road',
+          city: 'Hyderabad',
+          state: 'Telangana',
+          postalCode: '500033',
+        },
+        paymentMethod: 'cod',
+        items: [{ productId: 'PCK-004', variantLabel: '250 g', quantity: 2 }],
+      },
+      custCookie,
+    );
 
     expect(goodRes.status).toBe(201);
     const savedOrder = goodRes.body.order as {
       persistedToDb: boolean;
+      userId: string;
       referenceId: string;
       subtotal: number;
       shippingEstimate: number;
       totalEstimate: number;
     };
     expect(savedOrder.persistedToDb).toBe(true);
+    expect(savedOrder.userId).toBeTruthy();
     expect(savedOrder.referenceId).toMatch(/^ORD-SSS-/);
     expect(savedOrder.subtotal).toBe(650);
     expect(savedOrder.shippingEstimate).toBe(0);
     expect(savedOrder.totalEstimate).toBe(650);
     expect(insertedOrders).toHaveLength(1);
+
+    const myOrdersRes = await dispatchRequest(app, 'GET', '/api/orders/my', undefined, custCookie);
+    expect(myOrdersRes.status).toBe(200);
+    expect(myOrdersRes.body.orders as unknown[]).toHaveLength(1);
   });
 
   it('validates and persists contact enquiries in MongoDB', async () => {
@@ -632,19 +677,25 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     expect(oosRes.status).toBe(200);
     expect((oosRes.body.product as { stockStatus: string }).stockStatus).toBe('out_of_stock');
 
-    const blockedOrderRes = await dispatchRequest(app, 'POST', '/api/orders', {
-      customer: {
-        fullName: 'Ramesh',
-        email: 'ramesh@example.com',
-        phone: '9876543210',
-        address: '12 Main Rd',
-        city: 'Kadapa',
-        state: 'Andhra Pradesh',
-        postalCode: '516003',
+    const blockedOrderRes = await dispatchRequest(
+      app,
+      'POST',
+      '/api/orders',
+      {
+        customer: {
+          fullName: 'Ramesh',
+          email: 'ramesh@example.com',
+          phone: '9876543210',
+          address: '12 Main Rd',
+          city: 'Kadapa',
+          state: 'Andhra Pradesh',
+          postalCode: '516003',
+        },
+        paymentMethod: 'cod',
+        items: [{ productId: 'PWD-001', variantLabel: '250 g', quantity: 1 }],
       },
-      paymentMethod: 'cod',
-      items: [{ productId: 'PWD-001', variantLabel: '250 g', quantity: 1 }],
-    });
+      ownerCookie,
+    );
     expect(blockedOrderRes.status).toBe(400);
     expect(blockedOrderRes.body.error).toMatch(/out of stock/i);
   });

@@ -144,6 +144,12 @@ beforeEach(() => {
     }
 
     if (url.endsWith('/api/orders/my') && method === 'GET') {
+      if (!currentMockUser) {
+        return new Response(JSON.stringify({ error: 'Authentication required.' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
       const mine = mockOrders.filter((o) => o.userId === currentMockUser?.userId);
       return new Response(JSON.stringify({ orders: mine }), {
         status: 200,
@@ -165,6 +171,15 @@ beforeEach(() => {
     }
 
     if (url.endsWith('/api/orders') && method === 'POST') {
+      if (!currentMockUser) {
+        return new Response(
+          JSON.stringify({ error: 'Authentication required. Please sign in.' }),
+          {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+      }
       const body = JSON.parse(String(init?.body ?? '{}')) as {
         customer: {
           fullName: string;

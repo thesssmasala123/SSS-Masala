@@ -101,7 +101,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(within(main).getByRole('link', { name: /Explore Products/i })).toBeInTheDocument();
   });
 
-  it('submits Cash on Delivery / Order Enquiry checkout and renders saved confirmation', async () => {
+  it('requires login or sign up before checkout, submits COD checkout, and tracks order items in Account', async () => {
     const user = userEvent.setup();
     renderAt('/product/chicken-pickle');
 
@@ -113,9 +113,22 @@ describe('Storefront End-to-End Shopping Flow', () => {
     await user.click(within(drawer).getByRole('link', { name: /View Cart/i }));
     await user.click(screen.getByRole('link', { name: /Proceed to Checkout/i }));
 
+    // Unauthenticated shoppers are prompted to sign in or sign up before checkout
     expect(
-      screen.getByText(/Cash on Delivery & Order Enquiry — No Online Payment Gateway/i),
+      await screen.findByText(/Login or Sign Up Required to Place Order/i),
     ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /create a new account/i }));
+    await user.type(screen.getByLabelText(/Full Name/i), 'Kavya Reddy');
+    await user.type(screen.getByLabelText(/^Email$/i), 'kavya@example.com');
+    await user.type(screen.getByLabelText(/Password/i), 'KavyaPass123!');
+    await user.click(screen.getByRole('button', { name: /^Sign Up$/i }));
+
+    // Automatically returns to checkout once authenticated
+    expect(
+      await screen.findByText(/Cash on Delivery & Order Enquiry — No Online Payment Gateway/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Signed in as/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Full Name/i)).toHaveValue('');
     expect(screen.getByLabelText(/Email Address/i)).toHaveValue('');
     expect(screen.getByRole('link', { name: /MS Cure Chain/i })).toHaveAttribute(
@@ -144,6 +157,14 @@ describe('Storefront End-to-End Shopping Flow', () => {
 
     const main = screen.getByRole('main');
     expect(within(main).getByText(/Chicken Pickle/i)).toBeInTheDocument();
+
+    // Navigate from Order Confirmation to track order items in My Account
+    await user.click(screen.getByRole('link', { name: /Track My Orders/i }));
+    expect(await screen.findByRole('heading', { name: /My Orders \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/ORD-SSS-/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Chicken Pickle/i })).toBeInTheDocument();
+    expect(screen.getByText('Received')).toBeInTheDocument();
+    expect(screen.getByText('Delivered')).toBeInTheDocument();
   });
 
   it('opens the Sort by dropdown with all options and updates sort selection on Category page', async () => {

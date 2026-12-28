@@ -40,6 +40,9 @@ export function LoginPage() {
   const isSafeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//');
   const isAdminLoginTarget =
     isSafeRedirect && (redirectTo.startsWith('/admin') || redirectTo.startsWith('/manage'));
+  const isCheckoutRedirect =
+    isSafeRedirect &&
+    (redirectTo.startsWith('/checkout') || redirectTo.startsWith('/order-confirmation'));
 
   usePageMeta({
     title:
@@ -257,6 +260,21 @@ export function LoginPage() {
                     : 'Enter your email and password to access your account'}
               </p>
             </div>
+
+            {isCheckoutRedirect && mode !== 'setup-owner' && (
+              <InlineMessage tone="info" title="Login or Sign Up Required to Place Order">
+                Please sign in or{' '}
+                <button
+                  type="button"
+                  className={styles.switchLink}
+                  style={{ marginLeft: 0 }}
+                  onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+                >
+                  {mode === 'login' ? 'create a new account' : 'sign in to an existing account'}
+                </button>{' '}
+                to complete checkout and track your items.
+              </InlineMessage>
+            )}
 
             {!databaseConnected && (
               <InlineMessage tone="warning" title="Database Offline">

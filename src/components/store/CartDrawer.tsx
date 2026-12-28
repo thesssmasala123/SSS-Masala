@@ -1,5 +1,6 @@
 import { ShoppingBag, X } from 'lucide-react';
 import { useRef } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -14,6 +15,7 @@ import styles from './CartDrawer.module.css';
 
 export function CartDrawer() {
   const drawerRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
   const { settings } = useSiteSettings();
   const {
     items,
@@ -98,6 +100,11 @@ export function CartDrawer() {
                 Checkout
               </Button>
             </div>
+            {!user && (
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', textAlign: 'center', margin: 0 }}>
+                Sign in or create an account at checkout to track your items.
+              </p>
+            )}
             <Button
               variant="whatsapp"
               fullWidth

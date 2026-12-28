@@ -90,6 +90,63 @@
   color: var(--color-secondary);
 }
 
+.statusCancelled {
+  background: #fdecec;
+  color: var(--color-error);
+}
+
+.trackStepper {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.trackStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.trackDot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  transition: background-color var(--transition-fast);
+}
+
+.trackLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.trackStepDone {
+  color: var(--color-secondary);
+}
+
+.trackStepDone .trackDot {
+  background: var(--color-secondary);
+}
+
+.trackStepCurrent {
+  color: var(--color-primary);
+}
+
+.trackStepCurrent .trackDot {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(178, 46, 34, 0.16);
+}
+
 .addrCard {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);

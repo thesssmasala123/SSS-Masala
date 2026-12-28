@@ -47,7 +47,7 @@ function clean(value: unknown, maxLen = 200): string {
 export function createOrdersRouter(getDbFn: () => Db | null): Router {
   const router = Router();
 
-  router.post('/', async (req: AuthenticatedRequest, res) => {
+  router.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
     const body = (req.body ?? {}) as IncomingOrderBody;
     const customer = body.customer ?? {};
     const fullName = clean(customer.fullName, 100);
@@ -183,7 +183,7 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
 
       const orderDoc = {
         referenceId,
-        userId: req.authUser?.userId ?? null,
+        userId: req.authUser!.userId,
         status: 'received' as OrderStatus,
         paymentMethod,
         createdAt: now.toISOString(),

@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { trackEvent } from '../../services/analyticsService';
 import type { CartItem } from '../../types/store';
@@ -28,6 +29,7 @@ export function CartSummary({
   showCheckoutCta = true,
   onActionClick,
 }: CartSummaryProps) {
+  const { user } = useAuth();
   const { settings } = useSiteSettings();
   return (
     <aside className={styles.box} aria-label="Cart summary">
@@ -66,6 +68,11 @@ export function CartSummary({
           <Button to="/checkout" size="lg" fullWidth onClick={onActionClick}>
             Proceed to Checkout
           </Button>
+          {!user && (
+            <p className={styles.demoNote}>
+              Login or Sign Up is required at checkout to place orders and track your items.
+            </p>
+          )}
           {items.length > 0 && (
             <Button
               variant="whatsapp"

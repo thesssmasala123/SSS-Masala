@@ -33,6 +33,11 @@ export async function submitOrderToApi(
   });
 
   const payload = (await response.json().catch(() => ({}))) as ApiOrderResponse;
+  if (response.status === 401) {
+    throw new Error(
+      payload.error || 'Please sign in or create an account to place and track your order.',
+    );
+  }
   if (!response.ok || !payload.order) {
     throw new Error(
       payload.error || 'Could not submit order. Ensure the backend API server is running.',

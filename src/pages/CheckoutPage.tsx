@@ -1,6 +1,6 @@
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -120,6 +120,10 @@ export function CheckoutPage() {
     }
   };
 
+  if (!user) {
+    return <Navigate to="/login?redirect=%2Fcheckout" replace />;
+  }
+
   if (items.length === 0) {
     return (
       <div className="container section">
@@ -164,30 +168,30 @@ export function CheckoutPage() {
         <form className={styles.formCard} onSubmit={handleSubmit} autoComplete="off" noValidate>
           <h2>Contact &amp; Delivery Details</h2>
 
-          {!user ? (
-            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-              Ordering as guest —{' '}
-              <Link to="/login?redirect=/checkout" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
-                Sign in
+          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+            <span>
+              Signed in as <strong>{user.fullName}</strong> ({user.email}) — order linked to{' '}
+              <Link to="/account" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>
+                My Orders
               </Link>{' '}
-              to track your orders in your account.
-            </p>
-          ) : (
-            user.savedAddresses.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                {user.savedAddresses.map((addr) => (
-                  <Button
-                    key={addr.id}
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => applySavedAddress(addr)}
-                  >
-                    Use {addr.label}: {addr.city} ({addr.postalCode})
-                  </Button>
-                ))}
-              </div>
-            )
+              for item tracking.
+            </span>
+          </div>
+
+          {user.savedAddresses.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+              {user.savedAddresses.map((addr) => (
+                <Button
+                  key={addr.id}
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => applySavedAddress(addr)}
+                >
+                  Use {addr.label}: {addr.city} ({addr.postalCode})
+                </Button>
+              ))}
+            </div>
           )}
 
           {submitAttempted && Object.keys(errors).length > 0 && (

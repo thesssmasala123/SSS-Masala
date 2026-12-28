@@ -1,6 +1,6 @@
-import { LogOut, MapPin, Package, Plus, RotateCcw, Shield, Trash2 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { LogOut, MapPin, Package, Plus, RefreshCw, RotateCcw, Shield, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FormField } from '../components/ui/FormField';
@@ -13,6 +13,14 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import type { OrderRecord, SavedAddress } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
 import styles from './AccountPage.module.css';
+
+const ORDER_TRACKING_STEPS = [
+  { key: 'received', label: 'Received' },
+  { key: 'confirmed', label: 'Confirmed' },
+  { key: 'packed', label: 'Packed' },
+  { key: 'dispatched', label: 'Dispatched' },
+  { key: 'delivered', label: 'Delivered' },
+] as const;
 
 export function AccountPage() {
   usePageMeta({
@@ -40,31 +48,26 @@ export function AccountPage() {
   const [addrPin, setAddrPin] = useState('');
   const [addrError, setAddrError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    async function loadMyOrders() {
-      try {
-        const res = await fetch('/api/orders/my', { credentials: 'include' });
-        if (!res.ok) {
-          throw new Error('Could not load order history from database.');
-        }
-        const json = (await res.json()) as { orders?: OrderRecord[] };
-        if (active) {
-          setOrders(Array.isArray(json.orders) ? json.orders : []);
-        }
-      } catch (err) {
-        if (active) {
-          setOrdersError(err instanceof Error ? err.message : 'Unable to load orders.');
-        }
-      } finally {
-        if (active) setOrdersLoading(false);
+  const loadMyOrders = useCallback(async () => {
+    setOrdersLoading(true);
+    setOrdersError('');
+    try {
+      const res = await fetch('/api/orders/my', { credentials: 'include' });
+      if (!res.ok) {
+        throw new Error('Could not load order history from database.');
       }
+      const json = (await res.json()) as { orders?: OrderRecord[] };
+      setOrders(Array.isArray(json.orders) ? json.orders : []);
+    } catch (err) {
+      setOrdersError(err instanceof Error ? err.message : 'Unable to load orders.');
+    } finally {
+      setOrdersLoading(false);
     }
-    void loadMyOrders();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  useEffect(() => {
+    void loadMyOrders();
+  }, [loadMyOrders]);
 
   if (!user) return null;
 
@@ -158,18 +161,29 @@ export function AccountPage() {
 
       <div className={styles.grid}>
         <section className={styles.card} aria-labelledby="my-orders-heading">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 id="my-orders-heading" style={{ fontSize: 'var(--text-xl)' }}>
-              <Package
-                size={18}
-                aria-hidden="true"
-                style={{ display: 'inline', marginRight: 8, verticalAlign: '-3px' }}
-              />
-              My Orders ({orders.length})
-            </h2>
-            <Button to="/shop" variant="ghost" size="sm">
-              Browse Store
-            </Button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+            <div>
+              <h2 id="my-orders-heading" style={{ fontSize: 'var(--text-xl)' }}>
+                <Package
+                  size={18}
+                  aria-hidden="true"
+                  style={{ display: 'inline', marginRight: 8, verticalAlign: '-3px' }}
+                />
+                My Orders ({orders.length})
+              </h2>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', marginTop: 2 }}>
+                Track each order and its items from confirmation through delivery.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => void loadMyOrders()}>
+                <RefreshCw size={14} aria-hidden="true" />
+                Refresh Status
+              </Button>
+              <Button to="/shop" variant="ghost" size="sm">
+                Browse Store
+              </Button>
+            </div>
           </div>
 
           {ordersLoading ? (
@@ -186,51 +200,90 @@ export function AccountPage() {
               get started.
             </p>
           ) : (
-            orders.map((order) => (
-              <div key={order.referenceId} className={styles.orderCard}>
-                <div className={styles.orderTop}>
-                  <div>
-                    <strong className="tabular-nums">{order.referenceId}</strong>
-                    <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-                      {new Date(order.createdAt).toLocaleString()} •{' '}
-                      {order.paymentMethod === 'enquiry' ? 'Order Enquiry' : 'Cash on Delivery'}
-                    </p>
-                  </div>
-                  <span className={styles.statusBadge}>{order.status ?? 'received'}</span>
-                </div>
+            orders.map((order) => {
+              const currentStatus = order.status ?? 'received';
+              const activeStepIdx = ORDER_TRACKING_STEPS.findIndex((s) => s.key === currentStatus);
 
-                <ul style={{ fontSize: 'var(--text-sm)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {order.items.map((item) => (
-                    <li
-                      key={`${item.productId}-${item.variantLabel}`}
-                      style={{ display: 'flex', justifyContent: 'space-between' }}
+              return (
+                <div key={order.referenceId} className={styles.orderCard}>
+                  <div className={styles.orderTop}>
+                    <div>
+                      <strong className="tabular-nums">{order.referenceId}</strong>
+                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
+                        {new Date(order.createdAt).toLocaleString()} •{' '}
+                        {order.paymentMethod === 'enquiry' ? 'Order Enquiry' : 'Cash on Delivery'}
+                      </p>
+                    </div>
+                    <span
+                      className={`${styles.statusBadge} ${
+                        currentStatus === 'cancelled' ? styles.statusCancelled : ''
+                      }`}
                     >
-                      <span>
-                        {item.name} ({item.variantLabel}) × {item.quantity}
-                      </span>
-                      <span className="tabular-nums">
-                        {formatINR(item.unitPrice * item.quantity)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                      {currentStatus}
+                    </span>
+                  </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    borderTop: '1px solid var(--color-border)',
-                    paddingTop: 'var(--space-2)',
-                  }}
-                >
-                  <strong className="tabular-nums">Total: {formatINR(order.totalEstimate)}</strong>
-                  <Button variant="secondary" size="sm" onClick={() => handleReorder(order)}>
-                    <RotateCcw size={14} aria-hidden="true" /> Reorder
-                  </Button>
+                  {currentStatus !== 'cancelled' && (
+                    <ol className={styles.trackStepper} aria-label={`Order ${order.referenceId} tracking progress`}>
+                      {ORDER_TRACKING_STEPS.map((step, idx) => {
+                        const isDone = activeStepIdx >= 0 && idx <= activeStepIdx;
+                        const isCurrent = idx === activeStepIdx;
+                        return (
+                          <li
+                            key={step.key}
+                            className={`${styles.trackStep} ${isDone ? styles.trackStepDone : ''} ${
+                              isCurrent ? styles.trackStepCurrent : ''
+                            }`}
+                          >
+                            <span className={styles.trackDot} aria-hidden="true" />
+                            <span className={styles.trackLabel}>{step.label}</span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+
+                  <ul style={{ fontSize: 'var(--text-sm)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {order.items.map((item) => (
+                      <li
+                        key={`${item.productId}-${item.variantLabel}`}
+                        style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}
+                      >
+                        <Link
+                          to={`/product/${item.slug}`}
+                          style={{ color: 'var(--color-text)', textDecoration: 'underline' }}
+                        >
+                          {item.name} ({item.variantLabel}) × {item.quantity}
+                        </Link>
+                        <span className="tabular-nums">
+                          {formatINR(item.unitPrice * item.quantity)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
+                    Deliver to: {order.customer.address}, {order.customer.city},{' '}
+                    {order.customer.state} — {order.customer.postalCode}
+                  </p>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      borderTop: '1px solid var(--color-border)',
+                      paddingTop: 'var(--space-2)',
+                    }}
+                  >
+                    <strong className="tabular-nums">Total: {formatINR(order.totalEstimate)}</strong>
+                    <Button variant="secondary" size="sm" onClick={() => handleReorder(order)}>
+                      <RotateCcw size={14} aria-hidden="true" /> Reorder
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </section>
 

@@ -155,6 +155,9 @@ export function OrderConfirmationPage() {
               <WhatsAppIcon size={18} />
               Share Order on WhatsApp
             </Button>
+            <Button to="/account" variant="secondary" size="lg">
+              Track My Orders
+            </Button>
             <Button to="/shop" size="lg">
               Return to Shop
             </Button>
