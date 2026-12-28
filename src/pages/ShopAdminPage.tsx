@@ -1587,28 +1587,6 @@ export function ShopAdminPage() {
         )}
       </nav>
 
-      <div className={styles.tabContextBar} aria-live="polite">
-        <span className={styles.tabContextTitle}>
-          {mainTab === 'overview' && 'Store Overview:'}
-          {mainTab === 'products' && 'Product Catalog:'}
-          {mainTab === 'orders' && 'Customer Orders:'}
-          {mainTab === 'notifications' && 'Live Order Alerts:'}
-          {mainTab === 'settings' && 'Storefront & Team:'}
-        </span>
-        <span className={styles.tabContextDesc}>
-          {mainTab === 'overview' &&
-            'Live store counts, recent orders, and quick category shortcuts.'}
-          {mainTab === 'products' &&
-            'Click Edit on any item to update pack sizes (e.g. 250 g), Selling Price (₹), MRP (₹), stock status, or CSV import.'}
-          {mainTab === 'orders' &&
-            'Check customer phone and delivery address, then update status from Received through Delivered.'}
-          {mainTab === 'notifications' &&
-            'Incoming orders appear here with customer contact details—use Sound On in the top bar for chime alerts.'}
-          {mainTab === 'settings' &&
-            'Edit brand name, WhatsApp number, hero banner copy, and manage staff accounts.'}
-        </span>
-      </div>
-
       {liveOrderAlert && (
         <section
           className={styles.liveOrderAlert}
@@ -1703,35 +1681,73 @@ export function ShopAdminPage() {
       {mainTab === 'overview' && (
         <>
           <section className={styles.metricsGrid} aria-label="Store metrics">
-            <article className={styles.metricCard}>
-              <span className={styles.metricLabel}>Products</span>
+            <button
+              type="button"
+              className={styles.metricCard}
+              onClick={() => setMainTab('products')}
+            >
+              <div className={styles.metricTop}>
+                <span className={styles.metricLabel}>Products</span>
+                <span className={`${styles.metricIcon} ${styles.metricIconPrimary}`}>
+                  <Package size={15} aria-hidden="true" />
+                </span>
+              </div>
               <div className={styles.metricValue}>{products.length}</div>
               <span className={styles.metricHint}>
                 {totalVariantsCount} pack sizes • {categories.length} categories
               </span>
-            </article>
+            </button>
 
-            <article className={styles.metricCard}>
-              <span className={styles.metricLabel}>Order Value</span>
+            <button
+              type="button"
+              className={styles.metricCard}
+              onClick={() => setMainTab('orders')}
+            >
+              <div className={styles.metricTop}>
+                <span className={styles.metricLabel}>Order Value</span>
+                <span className={`${styles.metricIcon} ${styles.metricIconGreen}`}>
+                  <ShoppingBag size={15} aria-hidden="true" />
+                </span>
+              </div>
               <div className={`${styles.metricValue} tabular-nums`}>
                 {formatINR(orderMetrics.totalRevenue)}
               </div>
               <span className={styles.metricHint}>{adminOrders.length} total orders</span>
-            </article>
+            </button>
 
-            <article className={styles.metricCard}>
-              <span className={styles.metricLabel}>Pending Orders</span>
+            <button
+              type="button"
+              className={styles.metricCard}
+              onClick={() => setMainTab('orders')}
+            >
+              <div className={styles.metricTop}>
+                <span className={styles.metricLabel}>Pending Orders</span>
+                <span className={`${styles.metricIcon} ${styles.metricIconGold}`}>
+                  <Bell size={15} aria-hidden="true" />
+                </span>
+              </div>
               <div className={styles.metricValue}>{orderMetrics.activeOrders}</div>
-              <span className={styles.metricHint}>Awaiting dispatch or confirmation</span>
-            </article>
-
-            <article className={styles.metricCard}>
-              <span className={styles.metricLabel}>Customer Enquiries</span>
-              <div className={styles.metricValue}>{adminEnquiries.length}</div>
               <span className={styles.metricHint}>
-                Free shipping at {formatINR(settings.freeShippingThreshold)}+
+                {orderMetrics.activeOrders === 0
+                  ? 'All orders caught up'
+                  : 'Awaiting dispatch or confirmation'}
               </span>
-            </article>
+            </button>
+
+            <button
+              type="button"
+              className={styles.metricCard}
+              onClick={() => setMainTab('orders')}
+            >
+              <div className={styles.metricTop}>
+                <span className={styles.metricLabel}>Customer Enquiries</span>
+                <span className={`${styles.metricIcon} ${styles.metricIconInfo}`}>
+                  <Phone size={15} aria-hidden="true" />
+                </span>
+              </div>
+              <div className={styles.metricValue}>{adminEnquiries.length}</div>
+              <span className={styles.metricHint}>Contact page submissions</span>
+            </button>
           </section>
 
           <div className={styles.splitGrid}>
@@ -1751,48 +1767,46 @@ export function ShopAdminPage() {
               </div>
 
               {adminOrders.length === 0 ? (
-                <div className={styles.sectionBlock} style={{ paddingTop: 0, borderTop: 'none' }}>
-                  <p className={styles.mutedText}>
-                    No customer orders yet. Orders placed via Checkout appear here automatically.
-                  </p>
-                  <div className={styles.tableWrap}>
-                    <table className={styles.table}>
-                      <thead>
-                        <tr>
-                          <th>Category</th>
-                          <th>Products</th>
-                          <th />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {categories.map((cat) => {
-                          const catCount = products.filter(
-                            (p) => p.categorySlug === cat.slug,
-                          ).length;
-                          return (
-                            <tr key={cat.slug}>
-                              <td>
-                                <strong>{cat.name}</strong>
-                              </td>
-                              <td className="tabular-nums">{catCount} items</td>
-                              <td style={{ textAlign: 'right' }}>
-                                <button
-                                  type="button"
-                                  className={styles.iconBtn}
-                                  onClick={() => {
-                                    setMainTab('products');
-                                    setProductsSubTab('catalog');
-                                    setCatalogCatFilter(cat.slug);
-                                  }}
-                                >
-                                  Manage <ArrowRight size={12} aria-hidden="true" />
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                <div className={styles.overviewEmptyStack}>
+                  <div className={styles.emptyOrdersBox}>
+                    <span className={styles.emptyOrdersIcon}>
+                      <ShoppingBag size={18} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className={styles.emptyOrdersTitle}>No customer orders yet</p>
+                      <p className={styles.emptyOrdersDesc}>
+                        Orders placed via Checkout appear here automatically with phone and address.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className={styles.catSummaryBlock}>
+                    <span className={styles.catSummaryTitle}>Catalog by Category</span>
+                    <div className={styles.catSummaryList}>
+                      {categories.map((cat) => {
+                        const catCount = products.filter(
+                          (p) => p.categorySlug === cat.slug,
+                        ).length;
+                        return (
+                          <button
+                            key={cat.slug}
+                            type="button"
+                            className={styles.catSummaryRow}
+                            onClick={() => {
+                              setMainTab('products');
+                              setProductsSubTab('catalog');
+                              setCatalogCatFilter(cat.slug);
+                            }}
+                          >
+                            <span className={styles.catSummaryName}>{cat.name}</span>
+                            <span className={styles.catSummaryRight}>
+                              <span className="tabular-nums">{catCount} items</span>
+                              <ArrowRight size={13} aria-hidden="true" />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -1862,7 +1876,7 @@ export function ShopAdminPage() {
             <section className={styles.card} aria-label="Quick actions">
               <div>
                 <h2 className={styles.cardTitle}>Manage Store</h2>
-                <p className={styles.cardSubtitle}>Jump straight to a section</p>
+                <p className={styles.cardSubtitle}>Open a workspace section in one tap</p>
               </div>
 
               <div className={styles.quickLinksList}>
@@ -1875,10 +1889,13 @@ export function ShopAdminPage() {
                   }}
                 >
                   <div className={styles.quickLinkLeft}>
+                    <span className={styles.quickLinkIcon}>
+                      <Edit3 size={15} aria-hidden="true" />
+                    </span>
                     <div>
                       <span className={styles.quickLinkTitle}>Edit Products &amp; Prices</span>
                       <span className={styles.quickLinkDesc}>
-                        Rename products, update ₹ prices, MRP &amp; photos
+                        Update pack sizes, ₹ prices, MRP &amp; photos
                       </span>
                     </div>
                   </div>
@@ -1894,10 +1911,13 @@ export function ShopAdminPage() {
                   }}
                 >
                   <div className={styles.quickLinkLeft}>
+                    <span className={styles.quickLinkIcon}>
+                      <Plus size={15} aria-hidden="true" />
+                    </span>
                     <div>
                       <span className={styles.quickLinkTitle}>Add New Products</span>
                       <span className={styles.quickLinkDesc}>
-                        Publish single products, bulk rows, or CSV sheets
+                        Add single items, custom categories, or CSV sheets
                       </span>
                     </div>
                   </div>
@@ -1914,6 +1934,9 @@ export function ShopAdminPage() {
                     }}
                   >
                     <div className={styles.quickLinkLeft}>
+                      <span className={styles.quickLinkIcon}>
+                        <SlidersHorizontal size={15} aria-hidden="true" />
+                      </span>
                       <div>
                         <span className={styles.quickLinkTitle}>Storefront &amp; Banners</span>
                         <span className={styles.quickLinkDesc}>
@@ -1935,6 +1958,9 @@ export function ShopAdminPage() {
                     }}
                   >
                     <div className={styles.quickLinkLeft}>
+                      <span className={styles.quickLinkIcon}>
+                        <UserPlus size={15} aria-hidden="true" />
+                      </span>
                       <div>
                         <span className={styles.quickLinkTitle}>Team &amp; Admins</span>
                         <span className={styles.quickLinkDesc}>
