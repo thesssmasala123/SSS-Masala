@@ -32,6 +32,7 @@ const CATALOGUE_OVERLAY_STORAGE_KEY = 'sss_masala_custom_catalogue_v1';
 interface CatalogueOverlay {
   addedProducts: Product[];
   addedCategories: CategoryInfo[];
+  deletedCategorySlugs: string[];
   variantOverrides: Record<string, ProductVariant[]>;
   productOverrides: Record<string, Partial<Product>>;
   categoryOverrides: Record<string, Partial<CategoryInfo>>;
@@ -82,6 +83,13 @@ interface CatalogueContextValue {
     slug: CategorySlug,
     updates: Partial<CategoryInfo>,
   ) => Promise<{ ok: boolean; category?: CategoryInfo; persistedToDb: boolean; error?: string }>;
+  deleteCategory: (slug: CategorySlug) => Promise<{
+    ok: boolean;
+    reassignedTo?: string;
+    movedCount?: number;
+    persistedToDb: boolean;
+    error?: string;
+  }>;
   updateProductVariants: (
     productId: string,
     variants: ProductVariant[],
@@ -115,6 +123,7 @@ const initialProducts = productsData as Product[];
 const EMPTY_OVERLAY: CatalogueOverlay = {
   addedProducts: [],
   addedCategories: [],
+  deletedCategorySlugs: [],
   variantOverrides: {},
   productOverrides: {},
   categoryOverrides: {},
@@ -130,6 +139,9 @@ function loadCatalogueOverlay(): CatalogueOverlay {
     return {
       addedProducts: Array.isArray(parsed.addedProducts) ? parsed.addedProducts : [],
       addedCategories: Array.isArray(parsed.addedCategories) ? parsed.addedCategories : [],
+      deletedCategorySlugs: Array.isArray(parsed.deletedCategorySlugs)
+        ? parsed.deletedCategorySlugs
+        : [],
       variantOverrides:
         parsed.variantOverrides && typeof parsed.variantOverrides === 'object'
           ? parsed.variantOverrides
@@ -193,12 +205,15 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
   const [dataSource, setDataSource] = useState<'local' | 'mongodb'>('local');
 
   const categories = useMemo(() => {
+    const deletedCatSet = new Set(overlay.deletedCategorySlugs);
     const mergedMap = new Map<string, CategoryInfo>();
     for (const cat of baseCategories) {
-      mergedMap.set(cat.slug, cat);
+      if (!deletedCatSet.has(cat.slug)) {
+        mergedMap.set(cat.slug, cat);
+      }
     }
     for (const cat of overlay.addedCategories) {
-      if (!mergedMap.has(cat.slug)) {
+      if (!deletedCatSet.has(cat.slug) && !mergedMap.has(cat.slug)) {
         mergedMap.set(cat.slug, cat);
       }
     }
@@ -206,7 +221,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       const catOverride = overlay.categoryOverrides[cat.slug];
       return catOverride ? { ...cat, ...catOverride } : cat;
     });
-  }, [baseCategories, overlay.addedCategories, overlay.categoryOverrides]);
+  }, [baseCategories, overlay.addedCategories, overlay.deletedCategorySlugs, overlay.categoryOverrides]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,6 +272,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             const next: CatalogueOverlay = {
               addedProducts: syncedProductsFromDb ? [] : prev.addedProducts,
               addedCategories: syncedCategoriesFromDb ? [] : prev.addedCategories,
+              deletedCategorySlugs: syncedCategoriesFromDb ? [] : prev.deletedCategorySlugs,
               variantOverrides: syncedProductsFromDb ? {} : prev.variantOverrides,
               productOverrides: syncedProductsFromDb ? {} : prev.productOverrides,
               categoryOverrides: syncedCategoriesFromDb ? {} : prev.categoryOverrides,
@@ -766,6 +782,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
 
       persistOverlay((prev) => ({
         ...prev,
+        deletedCategorySlugs: prev.deletedCategorySlugs.filter((s) => s !== finalCategory.slug),
         addedCategories: [...prev.addedCategories, finalCategory],
       }));
 
@@ -852,6 +869,108 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
     [categories, persistOverlay],
   );
 
+  const deleteCategory = useCallback(
+    async (
+      slug: CategorySlug,
+    ): Promise<{
+      ok: boolean;
+      reassignedTo?: string;
+      movedCount?: number;
+      persistedToDb: boolean;
+      error?: string;
+    }> => {
+      const target = categories.find((c) => c.slug === slug);
+      if (!target) {
+        return { ok: false, persistedToDb: false, error: 'Category not found.' };
+      }
+      if (categories.length <= 1) {
+        return {
+          ok: false,
+          persistedToDb: false,
+          error: 'Cannot delete the only remaining category.',
+        };
+      }
+
+      const fallback = categories.find((c) => c.slug !== slug) ?? categories[0];
+      const localAffected = products.filter((p) => p.categorySlug === slug);
+      let movedCount = localAffected.length;
+      let reassignedTo = fallback.name;
+      let persistedToDb = false;
+
+      try {
+        const res = await fetch(`/api/categories/${encodeURIComponent(slug)}`, {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            source?: string;
+            reassignedTo?: string;
+            movedCount?: number;
+          };
+          if (json.reassignedTo) reassignedTo = json.reassignedTo;
+          if (typeof json.movedCount === 'number') movedCount = json.movedCount;
+          if (json.source === 'mongodb') {
+            persistedToDb = true;
+            setBaseCategories((prev) => prev.filter((c) => c.slug !== slug));
+            setBaseProducts((prev) =>
+              prev.map((p) =>
+                p.categorySlug === slug
+                  ? { ...p, categorySlug: fallback.slug, category: fallback.name }
+                  : p,
+              ),
+            );
+            persistOverlay((prev) => ({
+              ...prev,
+              addedCategories: prev.addedCategories.filter((c) => c.slug !== slug),
+              deletedCategorySlugs: prev.deletedCategorySlugs.filter((s) => s !== slug),
+            }));
+            return { ok: true, reassignedTo, movedCount, persistedToDb: true };
+          }
+        } else {
+          const rejection = await extractServerRejection(res);
+          if (rejection) {
+            return { ok: false, persistedToDb: false, error: rejection };
+          }
+        }
+      } catch {
+        // Local storage fallback handled below
+      }
+
+      persistOverlay((prev) => {
+        const nextOverrides = { ...prev.productOverrides };
+        for (const p of localAffected) {
+          const existingOverride = nextOverrides[p.id] ?? {};
+          nextOverrides[p.id] = {
+            ...existingOverride,
+            categorySlug: fallback.slug,
+            category: fallback.name,
+          };
+        }
+        const nextCatOverrides = { ...prev.categoryOverrides };
+        delete nextCatOverrides[slug];
+
+        return {
+          ...prev,
+          addedCategories: prev.addedCategories.filter((c) => c.slug !== slug),
+          deletedCategorySlugs: prev.deletedCategorySlugs.includes(slug)
+            ? prev.deletedCategorySlugs
+            : [...prev.deletedCategorySlugs, slug],
+          addedProducts: prev.addedProducts.map((p) =>
+            p.categorySlug === slug
+              ? { ...p, categorySlug: fallback.slug, category: fallback.name }
+              : p,
+          ),
+          productOverrides: nextOverrides,
+          categoryOverrides: nextCatOverrides,
+        };
+      });
+
+      return { ok: true, reassignedTo, movedCount, persistedToDb };
+    },
+    [categories, products, persistOverlay],
+  );
+
   const value = useMemo<CatalogueContextValue>(
     () => ({
       categories,
@@ -860,6 +979,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       customProductCount:
         overlay.addedProducts.length +
         overlay.addedCategories.length +
+        overlay.deletedCategorySlugs.length +
         Object.keys(overlay.productOverrides).length,
       getCategoryBySlug: (slug) => getCategoryBySlug(slug, categories),
       getProductBySlug: (slug) => getProductBySlug(slug, products),
@@ -873,6 +993,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       updateProduct,
       createCategory,
       updateCategory,
+      deleteCategory,
       updateProductVariants,
       applyBulkVariants,
       deleteProduct,
@@ -884,11 +1005,13 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       dataSource,
       overlay.addedProducts.length,
       overlay.addedCategories.length,
+      overlay.deletedCategorySlugs.length,
       overlay.productOverrides,
       addBulkProducts,
       updateProduct,
       createCategory,
       updateCategory,
+      deleteCategory,
       updateProductVariants,
       applyBulkVariants,
       deleteProduct,

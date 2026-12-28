@@ -213,6 +213,69 @@ export function createCatalogueRouter(getDbFn: () => Db | null): Router {
     },
   );
 
+  router.delete(
+    '/categories/:slug',
+    requireRole('shop_staff', 'admin'),
+    async (req, res) => {
+      const db = getDbFn();
+      if (!db) {
+        res.status(503).json({
+          error: 'Database connection unavailable. Please verify MongoDB Atlas access.',
+        });
+        return;
+      }
+
+      const slug = String(req.params.slug ?? '').trim();
+      const categoriesCol = db.collection<ServerCategory>('categories');
+      const allCategories = await categoriesCol
+        .find({}, { projection: { _id: 0, sortOrder: 0, updatedAt: 0 } })
+        .toArray();
+      const target = allCategories.find((c) => c.slug === slug);
+
+      if (!target) {
+        res.status(404).json({ error: 'Category not found' });
+        return;
+      }
+
+      if (allCategories.length <= 1) {
+        res.status(400).json({ error: 'Cannot delete the only remaining category.' });
+        return;
+      }
+
+      const fallback = allCategories.find((c) => c.slug !== slug) ?? allCategories[0];
+      const productsCol = db.collection<ServerProduct>('products') as unknown as {
+        countDocuments?: (filter: object) => Promise<number>;
+        updateMany?: (filter: object, update: object) => Promise<{ modifiedCount?: number }>;
+      };
+
+      let movedCount = 0;
+      if (typeof productsCol.countDocuments === 'function') {
+        movedCount = await productsCol.countDocuments({ categorySlug: slug });
+      }
+      if (movedCount > 0 && typeof productsCol.updateMany === 'function') {
+        await productsCol.updateMany(
+          { categorySlug: slug },
+          {
+            $set: {
+              categorySlug: fallback.slug,
+              category: fallback.name,
+              updatedAt: new Date(),
+            },
+          },
+        );
+      }
+
+      await categoriesCol.deleteOne({ slug });
+      res.json({
+        ok: true,
+        source: 'mongodb',
+        deletedSlug: slug,
+        reassignedTo: fallback.name,
+        movedCount,
+      });
+    },
+  );
+
   router.get('/products', async (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try {

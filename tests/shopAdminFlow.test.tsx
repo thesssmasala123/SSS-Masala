@@ -508,5 +508,16 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     cleanup();
     renderAt('/');
     expect(await screen.findByRole('tab', { name: 'Dry Fruits & Nuts' })).toBeInTheDocument();
+
+    // Admin deletes the custom category anytime via Products -> Categories
+    cleanup();
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+    await user.click(screen.getByRole('tab', { name: /Categories \(5\)/i }));
+    await user.click(screen.getByRole('button', { name: 'Delete category Dry Fruits & Nuts' }));
+
+    expect(await screen.findByText(/^Deleted category "Dry Fruits & Nuts"\.$/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete category Dry Fruits & Nuts' })).not.toBeInTheDocument();
   });
 });

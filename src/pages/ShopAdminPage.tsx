@@ -71,7 +71,7 @@ import styles from './ShopAdminPage.module.css';
 type MainTab = 'overview' | 'products' | 'orders' | 'notifications' | 'settings';
 const ADMIN_SOUND_STORAGE_KEY = 'sss_admin_sound_enabled';
 const ADMIN_SEEN_ORDERS_KEY = 'sss_admin_seen_order_ids';
-type ProductsSubTab = 'catalog' | 'add' | 'csv';
+type ProductsSubTab = 'catalog' | 'add' | 'categories' | 'csv';
 type OrdersSubTab = 'orders' | 'enquiries';
 type SettingsSubTab = 'general' | 'contact' | 'banners' | 'categories' | 'team';
 
@@ -599,6 +599,7 @@ export function ShopAdminPage() {
     updateProduct,
     createCategory,
     updateCategory,
+    deleteCategory,
     applyBulkVariants,
     deleteProduct,
     resetCustomCatalogue,
@@ -618,6 +619,8 @@ export function ShopAdminPage() {
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [togglingStockId, setTogglingStockId] = useState<string | null>(null);
+  const [quickCatName, setQuickCatName] = useState('');
+  const [confirmDeleteCatSlug, setConfirmDeleteCatSlug] = useState<string | null>(null);
 
   // Orders & DB state
   const [adminOrders, setAdminOrders] = useState<OrderRecord[]>([]);
@@ -2456,6 +2459,17 @@ export function ShopAdminPage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={productsSubTab === 'categories'}
+                className={`${styles.subNavBtn} ${
+                  productsSubTab === 'categories' ? styles.subNavBtnActive : ''
+                }`}
+                onClick={() => setProductsSubTab('categories')}
+              >
+                Categories ({categories.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={productsSubTab === 'csv'}
                 className={`${styles.subNavBtn} ${
                   productsSubTab === 'csv' ? styles.subNavBtnActive : ''
@@ -2580,7 +2594,46 @@ export function ShopAdminPage() {
                       : `Select All (${filteredCatalog.length})`}
                   </button>
                 ) : (
-                  <span className={styles.mutedText}>{filteredCatalog.length} products</span>
+                  <div className={styles.toolbarGroup}>
+                    <span className={styles.mutedText}>{filteredCatalog.length} products</span>
+                    {catalogCatFilter !== 'all' && categories.length > 1 && (
+                      <button
+                        type="button"
+                        className={styles.iconBtn}
+                        onClick={() => {
+                          const targetCat = categories.find((c) => c.slug === catalogCatFilter);
+                          if (!targetCat) return;
+                          const countInCat = products.filter(
+                            (p) => p.categorySlug === targetCat.slug,
+                          ).length;
+                          if (countInCat > 0) {
+                            setProductsSubTab('categories');
+                            setConfirmDeleteCatSlug(targetCat.slug);
+                            return;
+                          }
+                          void (async () => {
+                            const res = await deleteCategory(targetCat.slug);
+                            if (res.ok) {
+                              setCatalogCatFilter('all');
+                              showToast(`Deleted category "${targetCat.name}"`);
+                              setStatusMessage({
+                                tone: 'info',
+                                text: `Deleted category "${targetCat.name}".`,
+                              });
+                            } else {
+                              setStatusMessage({
+                                tone: 'error',
+                                text: res.error ?? 'Failed to delete category.',
+                              });
+                            }
+                          })();
+                        }}
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                        Delete Category
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -2915,6 +2968,193 @@ export function ShopAdminPage() {
                 </Button>
               </div>
             </>
+          )}
+
+          {/* ---------- MANAGE CATEGORIES ---------- */}
+          {productsSubTab === 'categories' && (
+            <div className={styles.sectionBlock}>
+              <div className={styles.toolbar}>
+                <div>
+                  <h2 className={styles.cardTitle}>Store Categories</h2>
+                  <p className={styles.cardSubtitle}>
+                    Add new categories or remove unused ones anytime.
+                  </p>
+                </div>
+              </div>
+
+              <div className={styles.categoryCreateBar}>
+                <input
+                  className={styles.input}
+                  aria-label="Create new category name"
+                  placeholder="Enter new category name (e.g. Dry Fruits, Organic Millets)"
+                  value={quickCatName}
+                  onChange={(e) => setQuickCatName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void (async () => {
+                        const res = await createCategory(quickCatName);
+                        if (res.ok && res.category) {
+                          setQuickCatName('');
+                          showToast(`Added category "${res.category.name}"`);
+                          setStatusMessage({
+                            tone: 'success',
+                            text: `Added category "${res.category.name}".`,
+                          });
+                        } else {
+                          setStatusMessage({
+                            tone: 'error',
+                            text: res.error ?? 'Unable to create category.',
+                          });
+                        }
+                      })();
+                    }
+                  }}
+                />
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    void (async () => {
+                      const res = await createCategory(quickCatName);
+                      if (res.ok && res.category) {
+                        setQuickCatName('');
+                        showToast(`Added category "${res.category.name}"`);
+                        setStatusMessage({
+                          tone: 'success',
+                          text: `Added category "${res.category.name}".`,
+                        });
+                      } else {
+                        setStatusMessage({
+                          tone: 'error',
+                          text: res.error ?? 'Unable to create category.',
+                        });
+                      }
+                    })()
+                  }
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  Add Category
+                </Button>
+              </div>
+
+              <div className={styles.productList}>
+                {categories.map((cat) => {
+                  const catCount = products.filter((p) => p.categorySlug === cat.slug).length;
+                  const fallbackCat = categories.find((c) => c.slug !== cat.slug);
+                  const isConfirming = confirmDeleteCatSlug === cat.slug;
+                  return (
+                    <div
+                      key={cat.slug}
+                      className={styles.sectionBlock}
+                      style={{ padding: 'var(--space-3) var(--space-4)' }}
+                    >
+                      <div className={styles.toolbar}>
+                        <div className={styles.productLeft}>
+                          <img src={cat.image} alt="" className={styles.thumb} />
+                          <div>
+                            <div className={styles.productName}>{cat.name}</div>
+                            <div className={styles.mutedText}>
+                              {catCount} {catCount === 1 ? 'product' : 'products'} • /{cat.slug}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className={styles.toolbarGroup}>
+                          <button
+                            type="button"
+                            className={styles.iconBtn}
+                            onClick={() => {
+                              setProductsSubTab('catalog');
+                              setCatalogCatFilter(cat.slug);
+                            }}
+                          >
+                            View Items
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.dangerBtn}
+                            disabled={categories.length <= 1}
+                            aria-label={`Delete category ${cat.name}`}
+                            title={
+                              categories.length <= 1
+                                ? 'At least one category must remain'
+                                : `Delete ${cat.name}`
+                            }
+                            onClick={() => {
+                              if (catCount > 0) {
+                                setConfirmDeleteCatSlug(isConfirming ? null : cat.slug);
+                                return;
+                              }
+                              void (async () => {
+                                const res = await deleteCategory(cat.slug);
+                                if (res.ok) {
+                                  if (catalogCatFilter === cat.slug) setCatalogCatFilter('all');
+                                  showToast(`Deleted category "${cat.name}"`);
+                                  setStatusMessage({
+                                    tone: 'info',
+                                    text: `Deleted category "${cat.name}".`,
+                                  });
+                                } else {
+                                  setStatusMessage({
+                                    tone: 'error',
+                                    text: res.error ?? 'Failed to delete category.',
+                                  });
+                                }
+                              })();
+                            }}
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isConfirming && fallbackCat && (
+                        <div className={styles.confirmDeleteRow}>
+                          <span className={styles.mutedText}>
+                            Move {catCount} product{catCount === 1 ? '' : 's'} to{' '}
+                            <strong>{fallbackCat.name}</strong> and delete &ldquo;{cat.name}&rdquo;?
+                          </span>
+                          <div className={styles.toolbarGroup}>
+                            <button
+                              type="button"
+                              className={styles.newCategoryCreateBtn}
+                              onClick={() =>
+                                void (async () => {
+                                  const res = await deleteCategory(cat.slug);
+                                  setConfirmDeleteCatSlug(null);
+                                  if (res.ok) {
+                                    if (catalogCatFilter === cat.slug) setCatalogCatFilter('all');
+                                    showToast(`Deleted "${cat.name}"`);
+                                    setStatusMessage({
+                                      tone: 'info',
+                                      text: `Deleted category "${cat.name}" and moved ${catCount} product${catCount === 1 ? '' : 's'} to ${fallbackCat.name}.`,
+                                    });
+                                  } else {
+                                    setStatusMessage({
+                                      tone: 'error',
+                                      text: res.error ?? 'Failed to delete category.',
+                                    });
+                                  }
+                                })()
+                              }
+                            >
+                              Confirm Delete
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.galleryClearBtn}
+                              onClick={() => setConfirmDeleteCatSlug(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* ---------- CSV IMPORT ---------- */}
@@ -3849,27 +4089,108 @@ export function ShopAdminPage() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        className={styles.iconBtn}
-                        onClick={() => {
-                          if (isCatOpen) {
-                            setEditingCatSlug(null);
-                          } else {
-                            setEditingCatSlug(cat.slug);
-                            setCatDraft({
-                              name: cat.name,
-                              shortDescription: cat.shortDescription,
-                              intro: cat.intro,
-                              filterLabel: cat.filterLabel,
-                              image: cat.image,
-                            });
-                          }
-                        }}
-                      >
-                        {isCatOpen ? 'Close' : 'Edit Category'}
-                      </button>
+                      <div className={styles.toolbarGroup}>
+                        <button
+                          type="button"
+                          className={styles.iconBtn}
+                          onClick={() => {
+                            if (isCatOpen) {
+                              setEditingCatSlug(null);
+                            } else {
+                              setEditingCatSlug(cat.slug);
+                              setCatDraft({
+                                name: cat.name,
+                                shortDescription: cat.shortDescription,
+                                intro: cat.intro,
+                                filterLabel: cat.filterLabel,
+                                image: cat.image,
+                              });
+                            }
+                          }}
+                        >
+                          {isCatOpen ? 'Close' : 'Edit Category'}
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.dangerBtn}
+                          disabled={categories.length <= 1}
+                          aria-label={`Remove category ${cat.name}`}
+                          onClick={() => {
+                            const countInCat = products.filter(
+                              (p) => p.categorySlug === cat.slug,
+                            ).length;
+                            if (countInCat > 0) {
+                              setConfirmDeleteCatSlug(
+                                confirmDeleteCatSlug === cat.slug ? null : cat.slug,
+                              );
+                              return;
+                            }
+                            void (async () => {
+                              const res = await deleteCategory(cat.slug);
+                              if (res.ok) {
+                                if (catalogCatFilter === cat.slug) setCatalogCatFilter('all');
+                                if (editingCatSlug === cat.slug) setEditingCatSlug(null);
+                                showToast(`Deleted category "${cat.name}"`);
+                                setStatusMessage({
+                                  tone: 'info',
+                                  text: `Deleted category "${cat.name}".`,
+                                });
+                              } else {
+                                setStatusMessage({
+                                  tone: 'error',
+                                  text: res.error ?? 'Failed to delete category.',
+                                });
+                              }
+                            })();
+                          }}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
+
+                    {confirmDeleteCatSlug === cat.slug && (
+                      <div className={styles.confirmDeleteRow}>
+                        <span className={styles.mutedText}>
+                          Reassign its products to another category and delete &ldquo;{cat.name}&rdquo;?
+                        </span>
+                        <div className={styles.toolbarGroup}>
+                          <button
+                            type="button"
+                            className={styles.newCategoryCreateBtn}
+                            onClick={() =>
+                              void (async () => {
+                                const res = await deleteCategory(cat.slug);
+                                setConfirmDeleteCatSlug(null);
+                                if (res.ok) {
+                                  if (catalogCatFilter === cat.slug) setCatalogCatFilter('all');
+                                  if (editingCatSlug === cat.slug) setEditingCatSlug(null);
+                                  showToast(`Deleted "${cat.name}"`);
+                                  setStatusMessage({
+                                    tone: 'info',
+                                    text: `Deleted category "${cat.name}".`,
+                                  });
+                                } else {
+                                  setStatusMessage({
+                                    tone: 'error',
+                                    text: res.error ?? 'Failed to delete category.',
+                                  });
+                                }
+                              })()
+                            }
+                          >
+                            Confirm Delete
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.galleryClearBtn}
+                            onClick={() => setConfirmDeleteCatSlug(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {isCatOpen && (
                       <div className={styles.sectionBlock}>
