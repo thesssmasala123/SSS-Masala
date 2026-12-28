@@ -628,6 +628,8 @@ export function ShopAdminPage() {
   const [healthInfo, setHealthInfo] = useState<HealthSummary | null>(null);
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
   const [orderSearch, setOrderSearch] = useState('');
+  const [deliveryDateDrafts, setDeliveryDateDrafts] = useState<Record<string, string>>({});
+  const [savingDeliveryId, setSavingDeliveryId] = useState<string | null>(null);
 
   // Order Received Sound & Notification Alert state
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
@@ -723,7 +725,7 @@ export function ShopAdminPage() {
   const loadOrdersDesk = useCallback(async () => {
     try {
       const [ordersRes, enqRes, healthRes] = await Promise.all([
-        fetch('/api/orders/all', { credentials: 'include' }),
+        fetch('/api/orders/all', { credentials: 'include', cache: 'no-store' }),
         fetch('/api/contact/all', { credentials: 'include' }),
         fetch('/api/health', { credentials: 'include' }),
       ]);
@@ -749,6 +751,15 @@ export function ShopAdminPage() {
           }
         }
         setAdminOrders(nextOrders);
+        setDeliveryDateDrafts((prev) => {
+          const next = { ...prev };
+          for (const order of nextOrders) {
+            if (next[order.referenceId] === undefined) {
+              next[order.referenceId] = order.expectedDeliveryDate ?? '';
+            }
+          }
+          return next;
+        });
       }
       if (enqRes.ok) {
         const j = (await enqRes.json()) as { enquiries?: EnquiryRecord[] };
@@ -827,31 +838,98 @@ export function ShopAdminPage() {
     showToast(`Order ${referenceId} marked ${nextStatus}`);
   };
 
-  const handleExpectedDeliveryChange = async (referenceId: string, nextDate: string) => {
-    const normalized = nextDate.trim() || null;
-    const res = await fetch(`/api/orders/${encodeURIComponent(referenceId)}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ expectedDeliveryDate: normalized }),
-    });
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
+  const handleSaveExpectedDelivery = async (referenceId: string) => {
+    const rawDraft = (deliveryDateDrafts[referenceId] ?? '').trim();
+    if (rawDraft && !/^\d{4}-\d{2}-\d{2}$/.test(rawDraft)) {
       setStatusMessage({
         tone: 'error',
-        text: err.error ?? 'Failed updating expected delivery date.',
+        text: 'Please choose a valid delivery date before saving.',
       });
       return;
     }
-    setAdminOrders((prev) =>
-      prev.map((o) =>
-        o.referenceId === referenceId ? { ...o, expectedDeliveryDate: normalized } : o,
-      ),
-    );
-    showToast(
-      normalized
-        ? `Expected delivery set for ${referenceId}`
-        : `Cleared expected delivery date for ${referenceId}`,
+
+    const normalized = rawDraft || null;
+    setSavingDeliveryId(referenceId);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(referenceId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ expectedDeliveryDate: normalized }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setStatusMessage({
+          tone: 'error',
+          text: err.error ?? 'Failed updating expected delivery date.',
+        });
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as { order?: OrderRecord };
+      const savedDate = data.order?.expectedDeliveryDate ?? normalized;
+
+      setAdminOrders((prev) =>
+        prev.map((o) =>
+          o.referenceId === referenceId ? { ...o, expectedDeliveryDate: savedDate } : o,
+        ),
+      );
+      setDeliveryDateDrafts((prev) => ({
+        ...prev,
+        [referenceId]: savedDate ?? '',
+      }));
+      showToast(
+        savedDate
+          ? `Expected delivery saved for ${referenceId}`
+          : `Cleared expected delivery date for ${referenceId}`,
+      );
+    } finally {
+      setSavingDeliveryId(null);
+    }
+  };
+
+  const renderExpectedDeliveryControl = (order: OrderRecord, ariaLabel: string) => {
+    const savedDate = order.expectedDeliveryDate ?? '';
+    const draftDate = deliveryDateDrafts[order.referenceId] ?? savedDate;
+    const isDirty = draftDate !== savedDate;
+    const isCurrentlySaving = savingDeliveryId === order.referenceId;
+
+    return (
+      <div className={styles.dateCellWrap}>
+        <div className={styles.dateSaveRow}>
+          <input
+            type="date"
+            aria-label={ariaLabel}
+            className={styles.tableDateInput}
+            value={draftDate}
+            onChange={(e) =>
+              setDeliveryDateDrafts((prev) => ({
+                ...prev,
+                [order.referenceId]: e.target.value,
+              }))
+            }
+          />
+          <button
+            type="button"
+            className={`${styles.dateSaveBtn} ${
+              !isDirty && savedDate ? styles.dateSaveBtnSaved : ''
+            }`}
+            disabled={isCurrentlySaving || (!draftDate && !savedDate)}
+            aria-label={`Save expected delivery for ${order.referenceId}`}
+            onClick={() => void handleSaveExpectedDelivery(order.referenceId)}
+          >
+            {isCurrentlySaving ? 'Saving...' : isDirty || !savedDate ? 'Save' : 'Saved ✓'}
+          </button>
+        </div>
+        <span className={savedDate ? styles.savedDateMeta : styles.mutedText}>
+          {savedDate
+            ? `Customer sees: ${new Date(`${savedDate}T00:00:00`).toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}`
+            : 'Not set'}
+        </span>
+      </div>
     );
   };
 
@@ -1878,20 +1956,10 @@ export function ShopAdminPage() {
                             <strong>{formatINR(order.totalEstimate)}</strong>
                           </td>
                           <td>
-                            <div className={styles.dateCellWrap}>
-                              <input
-                                type="date"
-                                aria-label={`Quick expected delivery date for ${order.referenceId}`}
-                                className={styles.tableDateInput}
-                                value={order.expectedDeliveryDate ?? ''}
-                                onChange={(e) =>
-                                  void handleExpectedDeliveryChange(
-                                    order.referenceId,
-                                    e.target.value,
-                                  )
-                                }
-                              />
-                            </div>
+                            {renderExpectedDeliveryControl(
+                              order,
+                              `Quick expected delivery date for ${order.referenceId}`,
+                            )}
                           </td>
                           <td>
                             <select
@@ -3439,31 +3507,10 @@ export function ShopAdminPage() {
                             <strong>{formatINR(order.totalEstimate)}</strong>
                           </td>
                           <td>
-                            <div className={styles.dateCellWrap}>
-                              <input
-                                type="date"
-                                aria-label={`Expected delivery date for ${order.referenceId}`}
-                                className={styles.tableDateInput}
-                                value={order.expectedDeliveryDate ?? ''}
-                                onChange={(e) =>
-                                  void handleExpectedDeliveryChange(
-                                    order.referenceId,
-                                    e.target.value,
-                                  )
-                                }
-                              />
-                              <span className={styles.mutedText}>
-                                {order.expectedDeliveryDate
-                                  ? new Date(
-                                      `${order.expectedDeliveryDate}T00:00:00`,
-                                    ).toLocaleDateString('en-IN', {
-                                      day: 'numeric',
-                                      month: 'short',
-                                      year: 'numeric',
-                                    })
-                                  : 'Not set'}
-                              </span>
-                            </div>
+                            {renderExpectedDeliveryControl(
+                              order,
+                              `Expected delivery date for ${order.referenceId}`,
+                            )}
                           </td>
                           <td>
                             <select
@@ -3642,15 +3689,10 @@ export function ShopAdminPage() {
 
                       <div className={styles.toolbarGroup}>
                         <strong className="tabular-nums">{formatINR(order.totalEstimate)}</strong>
-                        <input
-                          type="date"
-                          aria-label={`Notification expected delivery for ${order.referenceId}`}
-                          className={styles.tableDateInput}
-                          value={order.expectedDeliveryDate ?? ''}
-                          onChange={(e) =>
-                            void handleExpectedDeliveryChange(order.referenceId, e.target.value)
-                          }
-                        />
+                        {renderExpectedDeliveryControl(
+                          order,
+                          `Notification expected delivery for ${order.referenceId}`,
+                        )}
                         <select
                           aria-label={`Notification status for ${order.referenceId}`}
                           className={`${styles.select} ${styles.tableSelect}`}

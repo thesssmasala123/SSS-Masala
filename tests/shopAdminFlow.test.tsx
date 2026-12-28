@@ -356,7 +356,15 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     const dateInput = screen.getByLabelText(/Expected delivery date for ORD-SSS-/i);
     await user.clear(dateInput);
     await user.type(dateInput, '2026-12-30');
-    expect(await screen.findByText(/Expected delivery set for ORD-SSS-/i)).toBeInTheDocument();
+    const saveDateBtn = screen.getByRole('button', {
+      name: /Save expected delivery for ORD-SSS-/i,
+    });
+    expect(saveDateBtn).toHaveTextContent('Save');
+    await user.click(saveDateBtn);
+
+    expect(await screen.findByText(/Expected delivery saved for ORD-SSS-/i)).toBeInTheDocument();
+    expect(saveDateBtn).toHaveTextContent('Saved ✓');
+    expect(screen.getByText(/Customer sees: 30 Dec 2026/i)).toBeInTheDocument();
 
     soundSpy.mockRestore();
   });

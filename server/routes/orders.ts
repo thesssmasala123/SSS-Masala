@@ -219,6 +219,7 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
   });
 
   router.get('/my', requireAuth, async (req: AuthenticatedRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const db = getDbFn();
     if (!db || !req.authUser) {
       res.status(503).json({
@@ -246,6 +247,7 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
   });
 
   router.get('/all', requireRole('shop_staff', 'admin'), async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const db = getDbFn();
     if (!db) {
       res.status(503).json({
@@ -268,6 +270,7 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
   });
 
   router.patch('/:referenceId/status', requireRole('shop_staff', 'admin'), async (req: AuthenticatedRequest, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const db = getDbFn();
     if (!db) {
       res.status(503).json({

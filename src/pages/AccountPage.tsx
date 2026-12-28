@@ -59,25 +59,45 @@ export function AccountPage() {
   const [addrPin, setAddrPin] = useState('');
   const [addrError, setAddrError] = useState('');
 
-  const loadMyOrders = useCallback(async () => {
-    setOrdersLoading(true);
-    setOrdersError('');
+  const loadMyOrders = useCallback(async (silent = false) => {
+    if (!silent) {
+      setOrdersLoading(true);
+      setOrdersError('');
+    }
     try {
-      const res = await fetch('/api/orders/my', { credentials: 'include' });
+      const res = await fetch('/api/orders/my', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       if (!res.ok) {
         throw new Error('Could not load order history from database.');
       }
       const json = (await res.json()) as { orders?: OrderRecord[] };
       setOrders(Array.isArray(json.orders) ? json.orders : []);
     } catch (err) {
-      setOrdersError(err instanceof Error ? err.message : 'Unable to load orders.');
+      if (!silent) {
+        setOrdersError(err instanceof Error ? err.message : 'Unable to load orders.');
+      }
     } finally {
-      setOrdersLoading(false);
+      if (!silent) {
+        setOrdersLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     void loadMyOrders();
+    const timer = window.setInterval(() => {
+      void loadMyOrders(true);
+    }, 15000);
+    const onFocus = () => {
+      void loadMyOrders(true);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
   }, [loadMyOrders]);
 
   if (!user) return null;
