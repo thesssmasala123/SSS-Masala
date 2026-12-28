@@ -16,13 +16,13 @@
 
 @media (min-width: 640px) {
   .heroSlide {
-    min-height: 480px;
+    min-height: 440px;
   }
 }
 
 @media (min-width: 960px) {
   .heroSlide {
-    min-height: clamp(500px, calc(100svh - 122px), 680px);
+    min-height: clamp(440px, calc(100svh - 190px), 550px);
   }
 }
 
@@ -93,7 +93,8 @@
   z-index: 2;
   width: 100%;
   flex: 1;
-  padding-block: var(--space-8);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-4);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -101,20 +102,18 @@
 
 @media (min-width: 640px) {
   .heroContentWrap {
-    max-width: none;
-    margin-inline: 0;
-    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+    padding-inline: clamp(1rem, 2.2vw, 2rem);
   }
 }
 
 @media (min-width: 960px) {
   .heroContentWrap {
-    padding-block: var(--space-10);
+    padding-block: var(--space-8);
   }
 }
 
 .heroContent {
-  max-width: 480px;
+  max-width: 470px;
   text-align: left;
   animation: heroContentRise 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -132,7 +131,7 @@
 
 .heroEyebrow {
   display: inline-block;
-  padding: 0.28rem 0.78rem;
+  padding: 0.25rem 0.72rem;
   border-radius: var(--radius-pill);
   background: rgba(244, 183, 64, 0.18);
   border: 1px solid rgba(244, 183, 64, 0.52);
@@ -141,23 +140,23 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: var(--space-3);
-}
-
-.heroTitle {
-  font-size: clamp(1.65rem, 2.9vw, 2.5rem);
-  color: #ffffff;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
   margin-bottom: var(--space-2);
 }
 
+.heroTitle {
+  font-size: clamp(1.65rem, 2.8vw, 2.4rem);
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
 .heroSubtitle {
-  font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+  font-size: clamp(0.92rem, 1.15vw, 1.02rem);
   color: #f0e4d6;
   max-width: 44ch;
-  line-height: 1.48;
-  margin-bottom: var(--space-5);
+  line-height: 1.45;
+  margin-bottom: var(--space-4);
 }
 
 .heroActions {
@@ -179,7 +178,7 @@
 }
 
 .heroBrowseRow {
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
   display: flex;
   align-items: center;
 }

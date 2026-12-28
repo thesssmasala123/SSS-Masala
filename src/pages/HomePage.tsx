@@ -68,7 +68,7 @@ export function HomePage() {
           />
           <div className={styles.heroOverlay} aria-hidden="true" />
 
-          <div className={`container ${styles.heroContentWrap}`}>
+          <div className={styles.heroContentWrap}>
             <div key={currentSlide.id} className={styles.heroContent}>
               <span className={styles.heroEyebrow}>{currentSlide.eyebrow}</span>
               <h1 id="hero-heading" className={styles.heroTitle}>
