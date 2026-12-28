@@ -1,5 +1,5 @@
 export const SITE_CONFIG = {
-  brandName: 'SSS Masala & Pickles',
+  brandName: 'THE SSS MASALA & KIRANA',
   shortName: 'SSS Masala',
   workingPrdTitle: 'Spice & Pickle',
   tagline: 'Authentic Spice Powders, Podis, Batters & Pickles',

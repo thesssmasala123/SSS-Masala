@@ -26,7 +26,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     ['/product/chicken-pickle', /Chicken Pickle/i],
     ['/product/nonexistent-product', /Sample product not available/i],
     ['/wishlist', /Saved Wishlist/i],
-    ['/about', /About SSS Masala & Pickles/i],
+    ['/about', /About THE SSS MASALA & KIRANA/i],
     ['/contact', /^Contact Us$/i],
     ['/faq', /Frequently Asked Questions/i],
     ['/policies', /Storefront Policy Templates/i],

@@ -20,7 +20,7 @@ export function HomePage() {
   usePageMeta({
     title: 'Indian Masalas, Spices & Pickles',
     description:
-      'Explore all SSS Masala & Pickles spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
+      'Explore all THE SSS MASALA & KIRANA spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
   });
 
   const { categories, products: allProducts, getBestSellers, queryProducts } = useCatalogue();

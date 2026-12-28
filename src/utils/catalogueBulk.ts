@@ -213,7 +213,7 @@ export function buildProductsFromInputs(
       subcategory: input.subcategory?.trim() || categoryInfo?.subcategories[0],
       description:
         input.description?.trim() ||
-        `Freshly packed ${input.name.trim()} from SSS Masala & Pickles.`,
+        `Freshly packed ${input.name.trim()} from THE SSS MASALA & KIRANA.`,
       ingredients:
         input.ingredients && input.ingredients.length > 0
           ? input.ingredients

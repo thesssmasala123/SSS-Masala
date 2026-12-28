@@ -27,7 +27,7 @@ export function AboutPage() {
   usePageMeta({
     title: 'About Us',
     description:
-      'About THE SSS MASALA AND KIRANA (SSS Masala & Pickles) — a registered spice processing and food unit in YSR Kadapa, Andhra Pradesh.',
+      'About THE SSS MASALA & KIRANA — a registered spice processing and food unit in YSR Kadapa, Andhra Pradesh.',
   });
 
   return (

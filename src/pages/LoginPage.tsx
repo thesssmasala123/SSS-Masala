@@ -46,10 +46,10 @@ export function LoginPage() {
       mode === 'setup-owner'
         ? 'Initialize Superadmin Account'
         : mode === 'register'
-          ? 'Create Account — SSS Masala & Pickles'
+          ? 'Create Account — THE SSS MASALA & KIRANA'
           : 'Welcome Back — Sign In or Register',
     description:
-      'Sign in or create an SSS Masala & Pickles account to track your orders and save delivery addresses.',
+      'Sign in or create a THE SSS MASALA & KIRANA account to track your orders and save delivery addresses.',
   });
 
   const navigateAfterAuth = (role: string) => {

@@ -22,7 +22,7 @@ export function OrderConfirmationPage() {
   usePageMeta({
     title: 'Order Confirmation',
     description:
-      'Order confirmation summary saved by the SSS Masala & Pickles storefront.',
+      'Order confirmation summary saved by the THE SSS MASALA & KIRANA storefront.',
   });
 
   const { settings } = useSiteSettings();

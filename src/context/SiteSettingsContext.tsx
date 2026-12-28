@@ -121,6 +121,10 @@ function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteS
   return {
     ...DEFAULT_STORE_SETTINGS,
     ...raw,
+    brandName:
+      !raw.brandName || raw.brandName === 'SSS Masala & Pickles'
+        ? DEFAULT_STORE_SETTINGS.brandName
+        : raw.brandName,
     contact: {
       ...DEFAULT_STORE_SETTINGS.contact,
       ...(raw.contact ?? {}),

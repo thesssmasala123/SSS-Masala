@@ -43,7 +43,7 @@ export interface ServerSiteSettings {
 }
 
 export const DEFAULT_SITE_SETTINGS: ServerSiteSettings = {
-  brandName: 'SSS Masala & Pickles',
+  brandName: 'THE SSS MASALA & KIRANA',
   shortName: 'SSS Masala',
   tagline: 'Authentic Spice Powders, Podis, Batters & Pickles',
   announcementText:
@@ -144,7 +144,10 @@ function mergeSettings(raw: Partial<ServerSiteSettings> | null | undefined): Ser
 
   const firstSlide = slides[0] ?? DEFAULT_SITE_SETTINGS.heroSlides[0];
   return {
-    brandName: cleanStr(raw.brandName, DEFAULT_SITE_SETTINGS.brandName, 100),
+    brandName:
+      raw.brandName === 'SSS Masala & Pickles'
+        ? DEFAULT_SITE_SETTINGS.brandName
+        : cleanStr(raw.brandName, DEFAULT_SITE_SETTINGS.brandName, 100),
     shortName: cleanStr(raw.shortName, DEFAULT_SITE_SETTINGS.shortName, 60),
     tagline: cleanStr(raw.tagline, DEFAULT_SITE_SETTINGS.tagline, 160),
     announcementText: cleanStr(raw.announcementText, DEFAULT_SITE_SETTINGS.announcementText, 240),

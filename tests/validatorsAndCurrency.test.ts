@@ -86,7 +86,7 @@ describe('whatsapp utilities', () => {
     expect(normalizeWhatsAppNumber('07075327173')).toBe('917075327173');
 
     const productMsg = buildProductOrderMessage({
-      brandName: 'SSS Masala & Pickles',
+      brandName: 'THE SSS MASALA & KIRANA',
       productName: 'Chilli Powder',
       packLabel: '250 g',
       quantity: 2,
@@ -99,7 +99,7 @@ describe('whatsapp utilities', () => {
     expect(decodeURIComponent(url)).toContain('₹300');
 
     const cartMsg = buildCartOrderMessage({
-      brandName: 'SSS Masala & Pickles',
+      brandName: 'THE SSS MASALA & KIRANA',
       items: [
         {
           productId: 'PWD-001',

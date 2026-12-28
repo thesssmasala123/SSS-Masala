@@ -101,7 +101,8 @@
 .brandName {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(0.75rem, 3.25vw, 0.94rem);
+  font-size: clamp(0.62rem, 2.7vw, 0.82rem);
+  letter-spacing: -0.015em;
   line-height: 1.12;
   color: var(--color-text);
   white-space: nowrap;
@@ -111,7 +112,8 @@
 
 @media (min-width: 480px) {
   .brandName {
-    font-size: 1.12rem;
+    font-size: 0.98rem;
+    letter-spacing: normal;
     white-space: nowrap;
     display: block;
     text-overflow: ellipsis;
@@ -120,13 +122,13 @@
 
 @media (min-width: 640px) {
   .brandName {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
   }
 }
 
 @media (min-width: 1120px) {
   .brandName {
-    font-size: 1.28rem;
+    font-size: 1.18rem;
   }
 }
 

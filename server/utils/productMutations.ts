@@ -222,7 +222,7 @@ export function buildBulkServerProducts(
       description:
         typeof payload.description === 'string' && payload.description.trim()
           ? payload.description.trim()
-          : `Freshly prepared ${name} by SSS Masala & Pickles.`,
+          : `Freshly prepared ${name} by THE SSS MASALA & KIRANA.`,
       ingredients: ingredients.length > 0 ? ingredients : ['Selected natural spices'],
       ...(typeof payload.allergenNote === 'string' && payload.allergenNote.trim()
         ? { allergenNote: payload.allergenNote.trim() }
