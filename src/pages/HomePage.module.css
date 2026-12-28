@@ -80,9 +80,10 @@
   .heroOverlay {
     background: linear-gradient(
       90deg,
-      rgba(18, 9, 5, 0.88) 0%,
-      rgba(18, 9, 5, 0.66) 46%,
-      rgba(18, 9, 5, 0.16) 100%
+      rgba(18, 9, 5, 0.86) 0%,
+      rgba(18, 9, 5, 0.56) 36%,
+      rgba(18, 9, 5, 0.08) 72%,
+      rgba(18, 9, 5, 0) 100%
     );
   }
 }
@@ -98,6 +99,14 @@
   justify-content: center;
 }
 
+@media (min-width: 640px) {
+  .heroContentWrap {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+  }
+}
+
 @media (min-width: 960px) {
   .heroContentWrap {
     padding-block: var(--space-10);
@@ -105,7 +114,8 @@
 }
 
 .heroContent {
-  max-width: 660px;
+  max-width: 480px;
+  text-align: left;
   animation: heroContentRise 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -122,7 +132,7 @@
 
 .heroEyebrow {
   display: inline-block;
-  padding: 0.35rem 0.9rem;
+  padding: 0.28rem 0.78rem;
   border-radius: var(--radius-pill);
   background: rgba(244, 183, 64, 0.18);
   border: 1px solid rgba(244, 183, 64, 0.52);
@@ -131,23 +141,23 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .heroTitle {
-  font-size: clamp(1.85rem, 6vw, 3.6rem);
+  font-size: clamp(1.65rem, 2.9vw, 2.5rem);
   color: #ffffff;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-  margin-bottom: var(--space-4);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  margin-bottom: var(--space-2);
 }
 
 .heroSubtitle {
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-size: clamp(0.92rem, 1.15vw, 1.04rem);
   color: #f0e4d6;
-  max-width: 50ch;
-  line-height: 1.55;
-  margin-bottom: var(--space-7);
+  max-width: 44ch;
+  line-height: 1.48;
+  margin-bottom: var(--space-5);
 }
 
 .heroActions {
