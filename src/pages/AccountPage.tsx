@@ -1,4 +1,14 @@
-import { LogOut, MapPin, Package, Plus, RefreshCw, RotateCcw, Shield, Trash2 } from 'lucide-react';
+import {
+  Check,
+  LogOut,
+  MapPin,
+  Package,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Shield,
+  Trash2,
+} from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -15,11 +25,11 @@ import { formatINR } from '../utils/formatCurrency';
 import styles from './AccountPage.module.css';
 
 const ORDER_TRACKING_STEPS = [
-  { key: 'received', label: 'Received' },
-  { key: 'confirmed', label: 'Confirmed' },
-  { key: 'packed', label: 'Packed' },
-  { key: 'dispatched', label: 'Dispatched' },
-  { key: 'delivered', label: 'Delivered' },
+  { key: 'received', label: 'Received', hint: 'Order placed & saved' },
+  { key: 'confirmed', label: 'Confirmed', hint: 'Accepted by store' },
+  { key: 'packed', label: 'Packed', hint: 'Packed fresh & sealed' },
+  { key: 'dispatched', label: 'Dispatched', hint: 'Out for delivery' },
+  { key: 'delivered', label: 'Delivered', hint: 'Delivered to you' },
 ] as const;
 
 export function AccountPage() {
@@ -132,7 +142,7 @@ export function AccountPage() {
   };
 
   return (
-    <div className="container section">
+    <div className={`container section ${styles.accountPage}`}>
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'My Account' }]} />
 
       <div className={styles.header}>
@@ -161,41 +171,35 @@ export function AccountPage() {
 
       <div className={styles.grid}>
         <section className={styles.card} aria-labelledby="my-orders-heading">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+          <div className={styles.sectionHeaderRow}>
             <div>
-              <h2 id="my-orders-heading" style={{ fontSize: 'var(--text-xl)' }}>
-                <Package
-                  size={18}
-                  aria-hidden="true"
-                  style={{ display: 'inline', marginRight: 8, verticalAlign: '-3px' }}
-                />
-                My Orders ({orders.length})
+              <h2 id="my-orders-heading" className={styles.sectionHeading}>
+                <Package size={18} aria-hidden="true" />
+                <span>My Orders ({orders.length})</span>
               </h2>
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', marginTop: 2 }}>
+              <p className={styles.sectionSubtext}>
                 Track each order and its items from confirmation through delivery.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            <div className={styles.ordersActions}>
               <Button type="button" variant="secondary" size="sm" onClick={() => void loadMyOrders()}>
                 <RefreshCw size={14} aria-hidden="true" />
                 Refresh Status
               </Button>
-              <Button to="/shop" variant="ghost" size="sm">
+              <Button to="/shop" variant="secondary" size="sm">
                 Browse Store
               </Button>
             </div>
           </div>
 
           {ordersLoading ? (
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-              Loading your orders...
-            </p>
+            <p className={styles.mutedText}>Loading your orders...</p>
           ) : ordersError ? (
             <InlineMessage tone="error" title="Could not load orders">
               {ordersError}
             </InlineMessage>
           ) : orders.length === 0 ? (
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+            <p className={styles.mutedText}>
               You have not placed any orders yet. Add spice powders, podis, batters, or pickles to
               get started.
             </p>
@@ -205,18 +209,22 @@ export function AccountPage() {
               const activeStepIdx = ORDER_TRACKING_STEPS.findIndex((s) => s.key === currentStatus);
 
               return (
-                <div key={order.referenceId} className={styles.orderCard}>
+                <article key={order.referenceId} className={styles.orderCard}>
                   <div className={styles.orderTop}>
-                    <div>
-                      <strong className="tabular-nums">{order.referenceId}</strong>
-                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
+                    <div className={styles.orderTitleGroup}>
+                      <strong className={`tabular-nums ${styles.orderRef}`}>{order.referenceId}</strong>
+                      <p className={styles.orderMeta}>
                         {new Date(order.createdAt).toLocaleString()} •{' '}
                         {order.paymentMethod === 'enquiry' ? 'Order Enquiry' : 'Cash on Delivery'}
                       </p>
                     </div>
                     <span
                       className={`${styles.statusBadge} ${
-                        currentStatus === 'cancelled' ? styles.statusCancelled : ''
+                        currentStatus === 'cancelled'
+                          ? styles.statusCancelled
+                          : currentStatus === 'delivered'
+                            ? styles.statusDelivered
+                            : ''
                       }`}
                     >
                       {currentStatus}
@@ -224,78 +232,90 @@ export function AccountPage() {
                   </div>
 
                   {currentStatus !== 'cancelled' && (
-                    <ol className={styles.trackStepper} aria-label={`Order ${order.referenceId} tracking progress`}>
+                    <ol
+                      className={styles.trackStepper}
+                      aria-label={`Order ${order.referenceId} tracking progress`}
+                    >
                       {ORDER_TRACKING_STEPS.map((step, idx) => {
-                        const isDone = activeStepIdx >= 0 && idx <= activeStepIdx;
+                        const isDone = activeStepIdx >= 0 && idx < activeStepIdx;
                         const isCurrent = idx === activeStepIdx;
+                        const isCompletedOrCurrent = activeStepIdx >= 0 && idx <= activeStepIdx;
                         return (
                           <li
                             key={step.key}
-                            className={`${styles.trackStep} ${isDone ? styles.trackStepDone : ''} ${
-                              isCurrent ? styles.trackStepCurrent : ''
+                            className={`${styles.trackStep} ${
+                              isDone ? styles.trackStepDone : ''
+                            } ${isCurrent ? styles.trackStepCurrent : ''} ${
+                              idx < activeStepIdx ? styles.trackLineDone : ''
                             }`}
                           >
-                            <span className={styles.trackDot} aria-hidden="true" />
-                            <span className={styles.trackLabel}>{step.label}</span>
+                            <span className={styles.trackDotWrap} aria-hidden="true">
+                              <span className={styles.trackDot}>
+                                {isCompletedOrCurrent && <Check size={11} strokeWidth={3} />}
+                              </span>
+                            </span>
+                            <div className={styles.trackTextCol}>
+                              <span className={styles.trackLabel}>{step.label}</span>
+                              <span className={styles.trackHint}>{step.hint}</span>
+                            </div>
                           </li>
                         );
                       })}
                     </ol>
                   )}
 
-                  <ul style={{ fontSize: 'var(--text-sm)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <ul className={styles.orderItemsBox}>
                     {order.items.map((item) => (
                       <li
                         key={`${item.productId}-${item.variantLabel}`}
-                        style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}
+                        className={styles.orderItemRow}
                       >
-                        <Link
-                          to={`/product/${item.slug}`}
-                          style={{ color: 'var(--color-text)', textDecoration: 'underline' }}
-                        >
-                          {item.name} ({item.variantLabel}) × {item.quantity}
-                        </Link>
-                        <span className="tabular-nums">
+                        <div className={styles.orderItemInfo}>
+                          <Link to={`/product/${item.slug}`} className={styles.orderItemLink}>
+                            {item.name}
+                          </Link>
+                          <span className={styles.orderItemMeta}>
+                            {item.variantLabel} × {item.quantity}
+                          </span>
+                        </div>
+                        <span className={`tabular-nums ${styles.orderItemPrice}`}>
                           {formatINR(item.unitPrice * item.quantity)}
                         </span>
                       </li>
                     ))}
                   </ul>
 
-                  <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
-                    Deliver to: {order.customer.address}, {order.customer.city},{' '}
-                    {order.customer.state} — {order.customer.postalCode}
-                  </p>
+                  <div className={styles.deliveryBox}>
+                    <MapPin size={14} aria-hidden="true" className={styles.deliveryIcon} />
+                    <p className={styles.deliveryText}>
+                      <strong>Deliver to:</strong> {order.customer.address}, {order.customer.city},{' '}
+                      {order.customer.state} — {order.customer.postalCode}
+                      {order.customer.phone ? ` • Ph: ${order.customer.phone}` : ''}
+                    </p>
+                  </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      borderTop: '1px solid var(--color-border)',
-                      paddingTop: 'var(--space-2)',
-                    }}
-                  >
-                    <strong className="tabular-nums">Total: {formatINR(order.totalEstimate)}</strong>
+                  <div className={styles.orderFooter}>
+                    <div className={styles.orderTotalWrap}>
+                      <span className={styles.orderTotalLabel}>Order Total</span>
+                      <strong className={`tabular-nums ${styles.orderTotalValue}`}>
+                        {formatINR(order.totalEstimate)}
+                      </strong>
+                    </div>
                     <Button variant="secondary" size="sm" onClick={() => handleReorder(order)}>
                       <RotateCcw size={14} aria-hidden="true" /> Reorder
                     </Button>
                   </div>
-                </div>
+                </article>
               );
             })
           )}
         </section>
 
         <section className={styles.card} aria-labelledby="saved-addresses-heading">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 id="saved-addresses-heading" style={{ fontSize: 'var(--text-xl)' }}>
-              <MapPin
-                size={18}
-                aria-hidden="true"
-                style={{ display: 'inline', marginRight: 8, verticalAlign: '-3px' }}
-              />
-              Saved Addresses
+          <div className={styles.sectionHeaderRow}>
+            <h2 id="saved-addresses-heading" className={styles.sectionHeading}>
+              <MapPin size={18} aria-hidden="true" />
+              <span>Saved Addresses</span>
             </h2>
             <Button
               variant="secondary"
