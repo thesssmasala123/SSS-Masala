@@ -9,14 +9,18 @@ import {
   Edit3,
   ExternalLink,
   Layers,
+  LayoutDashboard,
   LogOut,
   MapPin,
+  Package,
   Phone,
   Plus,
   RefreshCw,
   RotateCcw,
   Save,
   Search,
+  ShoppingBag,
+  SlidersHorizontal,
   Trash2,
   Upload,
   UserPlus,
@@ -1212,7 +1216,7 @@ export function ShopAdminPage() {
       </header>
 
       {/* =====================================================
-          4 CALM PRIMARY NAVIGATION TABS
+          CLEAN WORKSPACE NAVIGATION & FORMAT GUIDE
          ===================================================== */}
       <nav className={styles.tabsNav} role="tablist" aria-label="Admin sections">
         <button
@@ -1222,7 +1226,8 @@ export function ShopAdminPage() {
           className={`${styles.tabItem} ${mainTab === 'overview' ? styles.tabItemActive : ''}`}
           onClick={() => setMainTab('overview')}
         >
-          Overview
+          <LayoutDashboard size={15} aria-hidden="true" />
+          <span>Overview</span>
         </button>
 
         <button
@@ -1232,7 +1237,8 @@ export function ShopAdminPage() {
           className={`${styles.tabItem} ${mainTab === 'products' ? styles.tabItemActive : ''}`}
           onClick={() => setMainTab('products')}
         >
-          Products
+          <Package size={15} aria-hidden="true" />
+          <span>Products</span>
           <span className={styles.tabBadge}>{products.length}</span>
         </button>
 
@@ -1243,7 +1249,8 @@ export function ShopAdminPage() {
           className={`${styles.tabItem} ${mainTab === 'orders' ? styles.tabItemActive : ''}`}
           onClick={() => setMainTab('orders')}
         >
-          Orders
+          <ShoppingBag size={15} aria-hidden="true" />
+          <span>Orders</span>
           {adminOrders.length > 0 && (
             <span className={styles.tabBadge}>{adminOrders.length}</span>
           )}
@@ -1256,8 +1263,8 @@ export function ShopAdminPage() {
           className={`${styles.tabItem} ${mainTab === 'notifications' ? styles.tabItemActive : ''}`}
           onClick={() => setMainTab('notifications')}
         >
-          <Bell size={14} aria-hidden="true" />
-          Notifications
+          <Bell size={15} aria-hidden="true" />
+          <span>Notifications</span>
           {unreadNotificationOrders.length > 0 && (
             <span className={styles.unreadBadge}>{unreadNotificationOrders.length}</span>
           )}
@@ -1271,10 +1278,33 @@ export function ShopAdminPage() {
             className={`${styles.tabItem} ${mainTab === 'settings' ? styles.tabItemActive : ''}`}
             onClick={() => setMainTab('settings')}
           >
-            Website &amp; Team
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Website &amp; Team</span>
           </button>
         )}
       </nav>
+
+      <div className={styles.tabContextBar} aria-live="polite">
+        <span className={styles.tabContextTitle}>
+          {mainTab === 'overview' && 'Store Overview:'}
+          {mainTab === 'products' && 'Product Catalog:'}
+          {mainTab === 'orders' && 'Customer Orders:'}
+          {mainTab === 'notifications' && 'Live Order Alerts:'}
+          {mainTab === 'settings' && 'Storefront & Team:'}
+        </span>
+        <span className={styles.tabContextDesc}>
+          {mainTab === 'overview' &&
+            'Live store counts, recent orders, and quick category shortcuts.'}
+          {mainTab === 'products' &&
+            'Click Edit on any item to update pack sizes (e.g. 250 g), Selling Price (₹), MRP (₹), stock status, or CSV import.'}
+          {mainTab === 'orders' &&
+            'Check customer phone and delivery address, then update status from Received through Delivered.'}
+          {mainTab === 'notifications' &&
+            'Incoming orders appear here with customer contact details—use Sound On in the top bar for chime alerts.'}
+          {mainTab === 'settings' &&
+            'Edit brand name, WhatsApp number, hero banner copy, and manage staff accounts.'}
+        </span>
+      </div>
 
       {liveOrderAlert && (
         <section
