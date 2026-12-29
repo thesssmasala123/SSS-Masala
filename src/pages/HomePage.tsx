@@ -214,20 +214,20 @@ export function HomePage() {
             </g>
           </svg>
 
-          {/* Mobile Vertical Crown Ribbon Wave */}
+          {/* Mobile Vertical Crown Ribbon Wave (framed strictly behind top dish stage) */}
           <svg
             className={`${styles.heroWaveMobile} ${styles.heroWaveSvg}`}
-            viewBox="0 0 600 320"
+            viewBox="0 0 600 260"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             <path
-              d="M 0 0 L 600 0 L 600 228 C 440 288, 170 250, 0 286 Z"
-              fill="#e2a628"
+              d="M 0 0 L 600 0 L 600 218 C 430 262, 175 196, 0 242 Z"
+              fill={`url(#goldRibbon-${waveId})`}
             />
             <path
-              d="M 0 0 L 600 0 L 600 212 C 440 270, 170 232, 0 268 Z"
-              fill={packPalette.silkMid}
+              d="M 0 0 L 600 0 L 600 202 C 430 246, 175 180, 0 226 Z"
+              fill={`url(#silkWave-${waveId})`}
             />
           </svg>
 

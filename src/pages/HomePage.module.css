@@ -29,7 +29,8 @@
 
 .heroWaveSvg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -41,6 +42,7 @@
 
 .heroWaveMobile {
   display: block;
+  height: 236px;
 }
 
 /* Keep slide container non-isolated so heroCrestLogo multiply-blends cleanly into the ivory sunburst */
@@ -50,7 +52,7 @@
   flex-direction: column-reverse;
   align-items: center;
   width: 100%;
-  padding: var(--space-4) var(--space-4) var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
   text-decoration: none;
   color: inherit;
   gap: var(--space-3);
@@ -157,21 +159,21 @@
 .heroSealsRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px;
   width: 100%;
-  max-width: 400px;
+  max-width: 344px;
 }
 
 .heroSealItem {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .heroSealCircle {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: linear-gradient(145deg, #ffffff 0%, #fbf1d4 100%);
   border: 1.5px solid #0f5425;
@@ -184,12 +186,12 @@
 }
 
 .heroSealLabel {
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 800;
   line-height: 1.12;
   color: #26190f;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   max-width: 72px;
 }
 
@@ -201,24 +203,25 @@
   justify-content: center;
   width: 100%;
   max-width: 340px;
-  min-height: 210px;
+  min-height: 204px;
   padding-top: var(--space-1);
 }
 
 .heroDishWrap {
   position: relative;
   z-index: 2;
+  transform: translateX(-22px);
 }
 
 .heroDishRing {
-  width: 198px;
-  height: 198px;
+  width: 178px;
+  height: 178px;
   border-radius: 50%;
-  border: 7px solid #ffffff;
+  border: 6px solid #ffffff;
   box-shadow:
     0 0 0 2px #e5b23c,
-    0 0 0 8px rgba(255, 250, 230, 0.14),
-    0 20px 44px rgba(14, 7, 3, 0.45);
+    0 0 0 7px rgba(255, 250, 230, 0.14),
+    0 16px 34px rgba(14, 7, 3, 0.44);
   overflow: hidden;
   background: #ffffff;
 }
@@ -233,11 +236,11 @@
 
 .heroBadgeTop {
   position: absolute;
-  top: 4px;
-  right: 8px;
+  top: 6px;
+  right: 12px;
   z-index: 3;
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffffff 0%, #faf0d4 100%);
   border: 2px solid #e5b23c;
@@ -271,11 +274,11 @@
 
 .heroBadgeQuality {
   position: absolute;
-  top: 78px;
-  right: 2px;
+  top: 72px;
+  right: 8px;
   z-index: 3;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 2px solid #fce085;
   box-shadow:
@@ -297,7 +300,7 @@
 }
 
 .heroBadgeQualityText {
-  font-size: 7.5px;
+  font-size: 7px;
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: 0.04em;
@@ -306,8 +309,8 @@
 
 .heroLeafRibbon {
   position: absolute;
-  bottom: 0;
-  right: 4px;
+  bottom: 4px;
+  right: 8px;
   z-index: 3;
   display: flex;
   flex-direction: column;
