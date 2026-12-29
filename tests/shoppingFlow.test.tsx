@@ -131,10 +131,7 @@ describe('Storefront End-to-End Shopping Flow', () => {
     expect(screen.getByText(/Signed in as/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Full Name/i)).toHaveValue('');
     expect(screen.getByLabelText(/Email Address/i)).toHaveValue('');
-    expect(screen.getByRole('link', { name: /MS Cure Chain/i })).toHaveAttribute(
-      'href',
-      'https://www.mscurechain.com',
-    );
+    expect(screen.queryByRole('link', { name: /MS Cure Chain/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/card|cvv|upi/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Place Order/i }));

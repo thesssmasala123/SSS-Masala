@@ -1,4 +1,4 @@
-import { ExternalLink, ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -450,40 +450,6 @@ export function CheckoutPage() {
               Edit Cart
             </Button>
           </aside>
-
-          <a
-            href="https://www.mscurechain.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.partnerBanner}
-            aria-label="MS Cure Chain — One Smart Platform. Complete Healthcare Solution. Visit www.mscurechain.com"
-          >
-            <div className={styles.partnerBannerMedia}>
-              <img
-                src="/images/ms-cure-chain-banner.jpg"
-                alt="MS Cure Chain — AI-Powered Hospital Management System"
-                className={styles.partnerBannerImg}
-                loading="lazy"
-              />
-            </div>
-
-            <div className={styles.partnerBannerCaption}>
-              <div className={styles.partnerCaptionText}>
-                <p className={styles.partnerName}>MS Cure Chain™</p>
-                <p className={styles.partnerTagline}>
-                  One Smart Platform • AI-Powered Hospital Management System
-                </p>
-              </div>
-
-              <div className={styles.partnerFooterRow}>
-                <span className={styles.partnerSitePill}>
-                  <span>www.mscurechain.com</span>
-                  <ExternalLink size={11} aria-hidden="true" />
-                </span>
-                <span className={styles.partnerCtaBtn}>Book a Free Demo →</span>
-              </div>
-            </div>
-          </a>
         </div>
       </div>
     </div>
