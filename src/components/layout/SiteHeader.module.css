@@ -91,22 +91,21 @@
 
 .logoTmBadge {
   position: absolute;
-  top: 4px;
-  right: -2px;
-  width: 14px;
-  height: 14px;
+  top: 9px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
   border-radius: var(--radius-pill);
   background: #ffffff;
-  border: 1.25px solid var(--color-espresso);
+  border: 1px solid var(--color-espresso);
   color: var(--color-espresso);
-  font-size: 6px;
-  font-weight: 900;
+  font-size: 4.5px;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 @media (min-width: 640px) {
@@ -119,12 +118,12 @@
     height: 56px;
   }
   .logoTmBadge {
-    top: 8px;
+    top: 13px;
     right: -4px;
-    width: 18px;
-    height: 18px;
-    font-size: 7.5px;
-    border-width: 1.5px;
+    width: 12px;
+    height: 12px;
+    font-size: 5.5px;
+    border-width: 1px;
   }
 }
 
@@ -158,27 +157,21 @@
 
 .brandTmSup {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1px 4px;
-  margin-top: -1px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-espresso);
-  background: var(--color-surface);
+  display: inline-block;
+  margin-top: 1px;
+  margin-left: 1px;
   color: var(--color-espresso);
   font-family: inherit;
-  font-size: 0.5rem;
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: 0.48rem;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.03em;
 }
 
 @media (min-width: 640px) {
   .brandTmSup {
-    font-size: 0.58rem;
-    padding: 1.5px 5px;
-    border-width: 1.25px;
+    font-size: 0.62rem;
+    margin-top: 2px;
   }
 }
 
