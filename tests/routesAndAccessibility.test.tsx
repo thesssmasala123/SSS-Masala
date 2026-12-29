@@ -347,7 +347,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     expect(document.title).toContain('Chilli Powder');
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://sss-masala.vercel.app/product/mirchi-powder',
+      'https://www.thessssmasala.com/product/mirchi-powder',
     );
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
       'content',
@@ -361,7 +361,7 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     const faqView = renderRoute('/faq');
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://sss-masala.vercel.app/faq',
+      'https://www.thessssmasala.com/faq',
     );
     expect(document.getElementById('sss-page-jsonld')?.textContent ?? '').toContain(
       '"@type":"FAQPage"',

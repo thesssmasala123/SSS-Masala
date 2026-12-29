@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../server/app.js';
 import * as dbClient from '../server/db/client.js';
 import { loadLocalCategories, loadLocalProducts } from '../server/db/seedData.js';
+import { createRateLimiter, isAllowedOrigin } from '../server/middleware/security.js';
+import { SITE_URL } from '../src/config/site.js';
 import vercelHandler from '../api/index.js';
 
 interface MockResponse {
@@ -764,5 +766,66 @@ describe('Express + MongoDB Backend API & RBAC', () => {
     expect((productsRes.body.products as unknown[]).length).toBeGreaterThanOrEqual(17);
 
     spy.mockRestore();
+  });
+
+  it('enforces security headers, strict CORS allowlist, non-string injection rejection, and rate limiting', async () => {
+    expect(SITE_URL).toBe('https://www.thessssmasala.com');
+
+    expect(isAllowedOrigin('https://www.thessssmasala.com')).toBe(true);
+    expect(isAllowedOrigin('https://thessssmasala.com')).toBe(true);
+    expect(isAllowedOrigin('https://sss-masala.vercel.app')).toBe(true);
+    expect(isAllowedOrigin('http://localhost:5173')).toBe(true);
+    expect(isAllowedOrigin('https://evil.example.com')).toBe(false);
+
+    const mockDb = createMockDb();
+    const app = createApp(() => mockDb as unknown as Db);
+
+    const productsRes = await dispatchRequest(app, 'GET', '/api/products');
+    expect(productsRes.status).toBe(200);
+    expect(productsRes.headers['x-content-type-options']).toBe('nosniff');
+    expect(productsRes.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(productsRes.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(productsRes.headers['permissions-policy']).toBe(
+      'camera=(), microphone=(), geolocation=()',
+    );
+    expect(productsRes.headers['x-powered-by']).toBeUndefined();
+
+    // Rejects operator-shaped objects in JSON payloads safely
+    const malformedLoginRes = await dispatchRequest(app, 'POST', '/api/auth/login', {
+      email: { $ne: '' },
+      password: { $gt: '' },
+    });
+    expect(malformedLoginRes.status).toBe(400);
+
+    // Rate limiter blocks burst above maxRequests with 429 and Retry-After header
+    const limiter = createRateLimiter({ windowMs: 60_000, maxRequests: 2 });
+    const fakeReq = {
+      baseUrl: '/api/auth',
+      path: '/login',
+      headers: { 'x-forwarded-for': '203.0.113.10' },
+      socket: { remoteAddress: '203.0.113.10' },
+    } as unknown as Parameters<typeof limiter>[0];
+
+    let nextCalls = 0;
+    const statusSpy = vi.fn().mockReturnValue({ json: vi.fn() });
+    const setHeaderSpy = vi.fn();
+    const fakeRes = {
+      setHeader: setHeaderSpy,
+      status: statusSpy,
+    } as unknown as Parameters<typeof limiter>[1];
+
+    limiter(fakeReq, fakeRes, () => {
+      nextCalls += 1;
+    });
+    limiter(fakeReq, fakeRes, () => {
+      nextCalls += 1;
+    });
+    limiter(fakeReq, fakeRes, () => {
+      nextCalls += 1;
+    });
+
+    expect(nextCalls).toBe(2);
+    expect(setHeaderSpy).toHaveBeenCalledWith('Retry-After', expect.any(String));
+    expect(statusSpy).toHaveBeenCalledWith(429);
   });
 });

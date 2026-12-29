@@ -10,4 +10,4 @@ Disallow: /register
 Disallow: /order-confirmation
 Disallow: /api/
 
-Sitemap: https://sss-masala.vercel.app/sitemap.xml
+Sitemap: https://www.thessssmasala.com/sitemap.xml

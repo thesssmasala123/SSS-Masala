@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://sss-masala.vercel.app';
+export const SITE_URL = 'https://www.thessssmasala.com';
 
 export const SITE_CONFIG = {
   brandName: 'THE SSS MASALA & KIRANA',

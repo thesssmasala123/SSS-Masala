@@ -5,6 +5,11 @@ import express from 'express';
 import type { Db } from 'mongodb';
 import { getDb } from './db/client.js';
 import { attachSessionUser } from './middleware/authMiddleware.js';
+import {
+  applySecurityHeaders,
+  createRateLimiter,
+  isAllowedOrigin,
+} from './middleware/security.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createCatalogueRouter } from './routes/catalogue.js';
 import { createContactRouter } from './routes/contact.js';
@@ -14,10 +19,36 @@ import { createSettingsRouter } from './routes/settings.js';
 
 export function createApp(getDbFn: () => Db | null = getDb) {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(applySecurityHeaders);
 
-  app.use(cors({ origin: true, credentials: true }));
+  const authRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 25,
+    message: 'Too many authentication attempts. Please wait a few minutes and try again.',
+  });
+  const submitRateLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 30,
+    message: 'Too many submissions from this network. Please try again shortly.',
+  });
+
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        callback(null, isAllowedOrigin(origin));
+      },
+      credentials: true,
+    }),
+  );
   app.use(express.json({ limit: '12mb' }));
   app.use(attachSessionUser(getDbFn));
+
+  app.use('/api/auth/login', authRateLimiter);
+  app.use('/api/auth/register', authRateLimiter);
+  app.use('/api/auth/setup-owner', authRateLimiter);
+  app.post('/api/orders', submitRateLimiter);
+  app.post('/api/contact', submitRateLimiter);
 
   app.use('/api/health', createHealthRouter(getDbFn));
   app.use('/api/auth', createAuthRouter(getDbFn));
