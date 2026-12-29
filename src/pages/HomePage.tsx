@@ -150,9 +150,9 @@ export function HomePage() {
         <div className={styles.heroBannerStage}>
           <div className={styles.heroSunburst} aria-hidden="true" />
 
-          {/* Desktop / Tablet Golden S-Wave & Layered Satin Silk Backdrop */}
+          {/* Unified Golden S-Wave & Layered Satin Silk Backdrop (scales across mobile & desktop) */}
           <svg
-            className={`${styles.heroWaveDesktop} ${styles.heroWaveSvg}`}
+            className={styles.heroWaveSvg}
             viewBox="0 0 1440 520"
             preserveAspectRatio="none"
             aria-hidden="true"
@@ -212,35 +212,6 @@ export function HomePage() {
                 fill="rgba(0, 0, 0, 0.14)"
               />
             </g>
-          </svg>
-
-          {/* Mobile Vertical Crown Ribbon Wave (self-contained defs so display:none desktop SVG never hides gradients) */}
-          <svg
-            className={`${styles.heroWaveMobile} ${styles.heroWaveSvg}`}
-            viewBox="0 0 600 260"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id={`goldRibbonMob-${waveId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fff0b3" />
-                <stop offset="45%" stopColor="#e8b030" />
-                <stop offset="100%" stopColor="#9e6606" />
-              </linearGradient>
-              <linearGradient id={`silkWaveMob-${waveId}`} x1="15%" y1="0%" x2="90%" y2="100%">
-                <stop offset="0%" stopColor={packPalette.silkLight} />
-                <stop offset="52%" stopColor={packPalette.silkMid} />
-                <stop offset="100%" stopColor={packPalette.silkDeep} />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 0 0 L 600 0 L 600 218 C 430 262, 175 196, 0 242 Z"
-              fill={`url(#goldRibbonMob-${waveId})`}
-            />
-            <path
-              d="M 0 0 L 600 0 L 600 202 C 430 246, 175 180, 0 226 Z"
-              fill={`url(#silkWaveMob-${waveId})`}
-            />
           </svg>
 
           {currentProduct && (
