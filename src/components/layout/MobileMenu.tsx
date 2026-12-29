@@ -73,7 +73,17 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         aria-label="Mobile navigation"
       >
         <div className={styles.drawerHeader}>
-          <span className={styles.drawerTitle}>{SITE_CONFIG.brandName}</span>
+          <div className={styles.drawerBrand}>
+            <img
+              src="/images/sss-brand-logo.jpg"
+              alt=""
+              className={styles.drawerBrandLogo}
+              width={32}
+              height={32}
+              aria-hidden="true"
+            />
+            <span className={styles.drawerTitle}>{SITE_CONFIG.brandName}</span>
+          </div>
           <button
             type="button"
             className={styles.closeBtn}
@@ -127,20 +137,30 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </div>
           )}
 
-          <div>
+          <div className={styles.menuSection}>
             <p className={styles.groupTitle}>Shop</p>
             <nav aria-label="Mobile primary navigation" className={styles.linkList}>
-              <Link to="/" className={styles.link} onClick={onClose}>
+              <Link
+                to="/"
+                className={`${styles.link} ${location.pathname === '/' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 Home
               </Link>
-              <Link to="/shop" className={styles.link} onClick={onClose}>
+              <Link
+                to="/shop"
+                className={`${styles.link} ${location.pathname === '/shop' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 All Products
               </Link>
               {categories.map((cat) => (
                 <Link
                   key={cat.slug}
                   to={`/category/${cat.slug}`}
-                  className={styles.link}
+                  className={`${styles.link} ${
+                    location.pathname === `/category/${cat.slug}` ? styles.linkActive : ''
+                  }`}
                   onClick={onClose}
                 >
                   {cat.name}
@@ -149,45 +169,75 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </nav>
           </div>
 
-          <div>
+          <div className={styles.menuSection}>
             <p className={styles.groupTitle}>Your Selection</p>
             <div className={styles.linkList}>
-              <Link to="/cart" className={styles.link} onClick={onClose}>
+              <Link
+                to="/cart"
+                className={`${styles.link} ${location.pathname === '/cart' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 <span>Cart</span>
-                <span>{totalItems}</span>
+                <span className={styles.countPill}>{totalItems}</span>
               </Link>
-              <Link to="/wishlist" className={styles.link} onClick={onClose}>
+              <Link
+                to="/wishlist"
+                className={`${styles.link} ${
+                  location.pathname === '/wishlist' ? styles.linkActive : ''
+                }`}
+                onClick={onClose}
+              >
                 <span>Saved Wishlist</span>
-                <span>{wishlistCount}</span>
+                <span className={styles.countPill}>{wishlistCount}</span>
               </Link>
             </div>
           </div>
 
-          <div>
+          <div className={styles.menuSection}>
             <p className={styles.groupTitle}>Customer Care</p>
             <div className={styles.linkList}>
-              <Link to="/about" className={styles.link} onClick={onClose}>
+              <Link
+                to="/about"
+                className={`${styles.link} ${location.pathname === '/about' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 About Us
               </Link>
-              <Link to="/account" className={styles.link} onClick={onClose}>
+              <Link
+                to="/account"
+                className={`${styles.link} ${location.pathname === '/account' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 Track Orders
               </Link>
               <Link
                 to={user ? '/account' : '/login'}
-                className={styles.link}
+                className={`${styles.link} ${location.pathname === '/login' ? styles.linkActive : ''}`}
                 onClick={onClose}
               >
                 {user
                   ? `My Account (${user.fullName.split(' ')[0]})`
                   : 'Login / Register'}
               </Link>
-              <Link to="/faq" className={styles.link} onClick={onClose}>
+              <Link
+                to="/faq"
+                className={`${styles.link} ${location.pathname === '/faq' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 Storage &amp; FAQ
               </Link>
-              <Link to="/contact" className={styles.link} onClick={onClose}>
+              <Link
+                to="/contact"
+                className={`${styles.link} ${location.pathname === '/contact' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 Help &amp; Contact
               </Link>
-              <Link to="/policies" className={styles.link} onClick={onClose}>
+              <Link
+                to="/policies"
+                className={`${styles.link} ${location.pathname === '/policies' ? styles.linkActive : ''}`}
+                onClick={onClose}
+              >
                 Shipping &amp; Policies
               </Link>
             </div>
