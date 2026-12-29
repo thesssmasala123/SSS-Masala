@@ -18,8 +18,8 @@
 @media (min-width: 640px) {
   .heroSlide {
     aspect-ratio: auto;
-    height: clamp(430px, calc(100vw * 0.45), 600px);
-    max-height: calc(100svh - 195px);
+    height: clamp(460px, calc(100vw * 0.49), 640px);
+    max-height: calc(100svh - 190px);
   }
 }
 
@@ -35,7 +35,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center 42%;
 }
 
 .heroBgSlideNext {
