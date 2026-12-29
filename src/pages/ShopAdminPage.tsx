@@ -140,15 +140,14 @@ function getCategoryDefaultImage(slug: string): string {
 }
 
 function createEmptyDraftRow(categorySlug: CategorySlug = 'spice-powders'): DraftProductRow {
-  const defaultImg = getCategoryDefaultImage(categorySlug);
   return {
     rowId: createUid('row'),
     name: '',
     categorySlug,
     description: '',
     ingredientsText: '',
-    image: defaultImg,
-    gallery: [defaultImg],
+    image: '',
+    gallery: [],
     featured: false,
     variants: [
       createEmptyVariant('250 g', '', ''),
@@ -228,13 +227,14 @@ function readGalleryImageAsDataUrl(file: File): Promise<string> {
 function normalizeGallerySelection(
   primaryImage: string,
   galleryList: string[] | undefined,
-  fallbackImage: string,
+  fallbackImage = '',
 ): string[] {
   const items = [primaryImage, ...(galleryList ?? [])]
     .map((item) => (typeof item === 'string' ? item.trim() : ''))
     .filter(Boolean);
   const unique = Array.from(new Set(items)).slice(0, 12);
-  return unique.length > 0 ? unique : [fallbackImage];
+  if (unique.length > 0) return unique;
+  return fallbackImage ? [fallbackImage] : [];
 }
 
 function ProductImageField({
@@ -245,6 +245,7 @@ function ProductImageField({
   customAriaLabel,
   onChangeGallery,
   onError,
+  allowEmpty = false,
 }: {
   selectId: string;
   value: string;
@@ -253,6 +254,7 @@ function ProductImageField({
   customAriaLabel: string;
   onChangeGallery: (nextPrimary: string, nextGallery: string[]) => void;
   onError?: (msg: string) => void;
+  allowEmpty?: boolean;
   showThumb?: boolean;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -262,16 +264,25 @@ function ProductImageField({
   const [customUrlDraft, setCustomUrlDraft] = useState('');
 
   const safeValue = typeof value === 'string' ? value : '';
-  const activeGallery = normalizeGallerySelection(safeValue, gallery, fallbackImage);
+  const activeGallery = normalizeGallerySelection(
+    safeValue,
+    gallery,
+    allowEmpty ? '' : fallbackImage,
+  );
   const isGalleryData = activeGallery.some((src) => src.startsWith('data:image/'));
 
   const commitGallery = (nextPrimary: string, nextList: string[]) => {
     const deduped = Array.from(new Set(nextList.map((s) => s.trim()).filter(Boolean))).slice(0, 12);
-    const resolvedPrimary = nextPrimary.trim() || deduped[0] || fallbackImage;
-    const ordered =
-      deduped.length > 0
-        ? [resolvedPrimary, ...deduped.filter((s) => s !== resolvedPrimary)]
-        : [resolvedPrimary];
+    if (deduped.length === 0) {
+      if (allowEmpty) {
+        onChangeGallery('', []);
+        return;
+      }
+      onChangeGallery(fallbackImage, [fallbackImage]);
+      return;
+    }
+    const resolvedPrimary = nextPrimary.trim() || deduped[0];
+    const ordered = [resolvedPrimary, ...deduped.filter((s) => s !== resolvedPrimary)];
     onChangeGallery(resolvedPrimary, ordered);
   };
 
@@ -294,7 +305,7 @@ function ProductImageField({
 
     setUrlMode(false);
     const isSingleNonData =
-      activeGallery.length <= 1 && !activeGallery[0]?.startsWith('data:image/');
+      !allowEmpty && activeGallery.length <= 1 && !activeGallery[0]?.startsWith('data:image/');
     if (!forceAppend && isSingleNonData) {
       commitGallery(uploadedUrls[0], uploadedUrls);
     } else {
@@ -306,9 +317,9 @@ function ProductImageField({
   const handleToggleStorePreset = (presetPath: string) => {
     const alreadyAdded = activeGallery.includes(presetPath);
     if (alreadyAdded) {
-      if (activeGallery.length <= 1) return;
+      if (!allowEmpty && activeGallery.length <= 1) return;
       const remaining = activeGallery.filter((src) => src !== presetPath);
-      commitGallery(remaining[0] ?? fallbackImage, remaining);
+      commitGallery(remaining[0] ?? '', remaining);
       return;
     }
     if (activeGallery.length >= 12) {
@@ -479,15 +490,15 @@ function ProductImageField({
                 Make Cover
               </button>
             )}
-            {activeGallery.length > 1 && (
+            {(allowEmpty || activeGallery.length > 1) && (
               <button
                 type="button"
                 className={styles.multiGalleryRemoveBtn}
                 aria-label={`Remove product image ${imgIdx + 1}`}
                 onClick={() => {
                   const remaining = activeGallery.filter((_, i) => i !== imgIdx);
-                  const nextMain = remaining[0] ?? fallbackImage;
-                  commitGallery(nextMain, remaining.length > 0 ? remaining : [nextMain]);
+                  const nextMain = remaining[0] ?? '';
+                  commitGallery(nextMain, remaining);
                 }}
               >
                 <X size={12} aria-hidden="true" />
@@ -508,17 +519,23 @@ function ProductImageField({
         )}
       </div>
 
-      {isGalleryData && (
+      {activeGallery.length === 0 && (
+        <span className={styles.photoEmptyHint}>
+          Add photos via Add Photos, Upload from Gallery, or Browse Store Photos, then choose which photo is Cover using Make Cover.
+        </span>
+      )}
+
+      {(isGalleryData || (allowEmpty && activeGallery.length > 0)) && (
         <div className={styles.galleryResetBar}>
           <button
             type="button"
             className={styles.galleryClearBtn}
             onClick={() => {
               setUrlMode(false);
-              commitGallery(fallbackImage, [fallbackImage]);
+              commitGallery('', allowEmpty ? [] : [fallbackImage]);
             }}
           >
-            Reset to default image
+            {allowEmpty ? 'Clear all photos' : 'Reset to default image'}
           </button>
         </div>
       )}
@@ -1410,14 +1427,9 @@ export function ShopAdminPage() {
         if (row.rowId !== rowId) return row;
         if (key === 'categorySlug') {
           const nextCat = value as CategorySlug;
-          const isUsingDefaultImg = Object.values(CATEGORY_DEFAULT_IMAGE).includes(row.image);
-          const nextCatImg = getCategoryDefaultImage(nextCat);
           return {
             ...row,
             categorySlug: nextCat,
-            image: isUsingDefaultImg ? nextCatImg : row.image,
-            gallery:
-              isUsingDefaultImg && row.gallery.length <= 1 ? [nextCatImg] : row.gallery,
           };
         }
         return { ...row, [key]: value };
@@ -3291,7 +3303,7 @@ export function ShopAdminPage() {
                       gallery={row.gallery}
                       fallbackImage={getCategoryDefaultImage(row.categorySlug)}
                       customAriaLabel={`Row ${idx + 1} custom image URL`}
-                      showThumb
+                      allowEmpty
                       onChangeGallery={(nextImage, nextGallery) =>
                         updateDraftGallery(row.rowId, nextImage, nextGallery)
                       }

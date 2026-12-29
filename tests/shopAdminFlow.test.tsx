@@ -560,12 +560,16 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.type(priceInputs[0], '180');
     await user.type(priceInputs[1], '340');
 
-    // Open visual store photo picker and select Coriander Powder
+    // Starts with 0 pre-filled cover images so admin decides which photos to add & set as Cover
+    expect(screen.getByText(/Attached Photos \(0\/12\)/i)).toBeInTheDocument();
+
+    // Open visual store photo picker and select 2 photos
     await user.click(screen.getByRole('button', { name: /Browse Store Photos/i }));
     const picker = screen.getByRole('region', {
       name: /Store photos picker for Row 1 custom image URL/i,
     });
     await user.click(within(picker).getByRole('button', { name: /Coriander Powder/i }));
+    await user.click(within(picker).getByRole('button', { name: /Sambar Powder/i }));
 
     // Append 2 more images from device Gallery picker
     const appendGalleryInput = screen.getByLabelText(
@@ -580,6 +584,10 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.upload(appendGalleryInput, [svgA, svgB]);
 
     expect(await screen.findByText(/Attached Photos \(4\/12\)/i)).toBeInTheDocument();
+
+    // Admin explicitly chooses the second photo to become the Cover photo
+    const makeCoverButtons = screen.getAllByRole('button', { name: /Make Cover/i });
+    await user.click(makeCoverButtons[0]);
 
     await user.click(screen.getByRole('button', { name: /Publish 1 Product\(s\) to Store/i }));
     expect(await screen.findByText(/Published 1 new product\(s\)/i)).toBeInTheDocument();

@@ -1536,6 +1536,12 @@
   justify-content: flex-end;
 }
 
+.photoEmptyHint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
 .newCategoryBar {
   display: flex;
   flex-direction: column;
