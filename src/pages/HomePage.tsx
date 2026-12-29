@@ -59,34 +59,31 @@ export function HomePage() {
   return (
     <>
       <section className={styles.heroSection} aria-labelledby="hero-heading">
-        <div className={`container ${styles.heroSlide}`}>
+        <div className={styles.heroSlide}>
           <h1 id="hero-heading" className="sr-only">
             {currentSlide.headline}
           </h1>
 
           {currentProduct && (
-            <div className={styles.heroSingleStage}>
-              <Link
-                key={currentProduct.id}
-                to={`/product/${currentProduct.slug}`}
-                aria-label={`View ${currentProduct.name}`}
-                className={styles.heroSingleCard}
-              >
-                <div className={styles.heroSingleImgFrame}>
-                  <img
-                    src={currentProduct.image}
-                    alt={currentProduct.name}
-                    className={styles.heroSingleImg}
-                    width={480}
-                    height={480}
-                    loading="eager"
-                  />
-                </div>
-              </Link>
-            </div>
+            <Link
+              key={currentProduct.id}
+              to={`/product/${currentProduct.slug}`}
+              aria-label={`View ${currentProduct.name}`}
+              className={styles.heroMediaLink}
+            >
+              <img
+                src={currentProduct.image}
+                alt={currentProduct.name}
+                className={`${styles.heroBgImg} ${styles.heroBgSlideNext}`}
+                width={1024}
+                height={1024}
+                loading="eager"
+              />
+            </Link>
           )}
+          <div className={styles.heroOverlay} aria-hidden="true" />
 
-          <div className={styles.heroFooterRow}>
+          <div className={styles.heroContentWrap}>
             <div className={styles.dots} aria-hidden="true">
               {allProducts.map((product, idx) => (
                 <span
