@@ -135,13 +135,12 @@
   border-color: var(--color-error);
 }
 
-/* Neat Structured Workspace Navigation Bar (all 5 tabs always visible on mobile) */
+/* Neat Structured Workspace Navigation Bar (5-col native app bar on mobile, horizontal pills on tablet/desktop) */
 .tabsNav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -150,32 +149,77 @@
 
 .tabItem {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 0.4rem 0.65rem;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 2px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  font-size: 0.76rem;
+  font-size: 9.2px;
   font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: center;
   color: var(--color-text-muted);
-  white-space: nowrap;
-  flex: 1 1 auto;
   transition: background-color var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.tabBadge,
+.unreadBadge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  line-height: 1.25;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 639px) {
+  .tabBadge,
+  .unreadBadge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+  }
+
+  .tabItem svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+}
+
 @media (min-width: 640px) {
+  .tabsNav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+  }
+
   .tabItem {
+    flex-direction: row;
     flex: 0 0 auto;
     justify-content: flex-start;
     min-height: 42px;
     padding: 0.5rem 1rem;
     gap: 7px;
     font-size: var(--text-sm);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  .tabBadge,
+  .unreadBadge {
+    position: static;
+    font-size: 0.72rem;
+    padding: 1px 8px;
   }
 }
 
@@ -200,9 +244,6 @@
 }
 
 .tabBadge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 1px 8px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-alt);
   color: var(--color-text);
@@ -241,28 +282,21 @@
   color: var(--color-text-muted);
 }
 
-/* Segmented Sub-Navigation Pills */
+/* Segmented Sub-Navigation Pills (clean 2x2 grid on mobile, compact inline strip on tablet/desktop) */
 .subNav {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding: 4px;
+  padding: 5px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-alt);
-  width: fit-content;
-  max-width: 100%;
-}
-
-.subNav::-webkit-scrollbar {
-  display: none;
+  width: 100%;
 }
 
 .subNavBtn {
-  min-height: 36px;
-  padding: 0 0.85rem;
+  min-height: 38px;
+  width: 100%;
+  padding: 0 0.75rem;
   border-radius: var(--radius-md);
   border: none;
   background: transparent;
@@ -271,10 +305,35 @@
   color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  flex-shrink: 0;
   transition: all var(--transition-fast);
+}
+
+@media (min-width: 640px) {
+  .subNav {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px;
+  }
+
+  .subNavBtn {
+    width: auto;
+    min-height: 36px;
+    padding: 0 0.85rem;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 639px) {
+  .toolbar > .iconBtn {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+  }
 }
 
 .subNavBtn:hover {
@@ -2173,9 +2232,7 @@
    ORDER RECEIVED NOTIFICATIONS & LIVE SOUND ALERTS
    ========================================================= */
 .unreadBadge {
-  font-size: 0.72rem;
   font-weight: 800;
-  padding: 1px 7px;
   border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: #ffffff;
