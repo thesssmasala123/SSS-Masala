@@ -576,7 +576,7 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     });
     await user.upload(appendGalleryInput, [svgA, svgB]);
 
-    expect(await screen.findByText(/Product Images \(4\/12\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Attached Photos \(4\/12\)/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Publish 1 Product\(s\) to Store/i }));
     expect(await screen.findByText(/Published 1 new product\(s\)/i)).toBeInTheDocument();

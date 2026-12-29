@@ -437,7 +437,7 @@ function ProductImageField({
       <div className={styles.multiGalleryBox}>
         <div className={styles.multiGalleryHeader}>
           <span className={styles.multiGalleryCount}>
-            Product Images ({activeGallery.length}/12) — swipeable on product page
+            Attached Photos ({activeGallery.length}/12) &mdash; swipeable on product page
           </span>
         </div>
 
@@ -478,7 +478,7 @@ function ProductImageField({
           <div className={styles.multiGalleryAddBar}>
             <select
               aria-label={`Add another product image from dropdown for ${customAriaLabel}`}
-              className={styles.multiGalleryAddSelect}
+              className={`${styles.select} ${styles.multiGalleryAddSelect}`}
               value=""
               onChange={(e) => handleAppendPreset(e.target.value)}
             >
@@ -495,7 +495,7 @@ function ProductImageField({
               className={styles.multiGalleryAddBtn}
               onClick={() => appendFileInputRef.current?.click()}
             >
-              <Plus size={13} aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" />
               <span>Add Gallery Photos</span>
             </button>
           </div>
@@ -3229,24 +3229,6 @@ export function ShopAdminPage() {
 
                   <div className={styles.twoCol}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor={`img-${row.rowId}`}>
-                        Product Image
-                      </label>
-                      <ProductImageField
-                        selectId={`img-${row.rowId}`}
-                        value={row.image}
-                        gallery={row.gallery}
-                        fallbackImage={getCategoryDefaultImage(row.categorySlug)}
-                        customAriaLabel={`Row ${idx + 1} custom image URL`}
-                        showThumb
-                        onChangeGallery={(nextImage, nextGallery) =>
-                          updateDraftGallery(row.rowId, nextImage, nextGallery)
-                        }
-                        onError={(msg) => setStatusMessage({ tone: 'error', text: msg })}
-                      />
-                    </div>
-
-                    <div className={styles.fieldGroup}>
                       <label className={styles.fieldLabel} htmlFor={`ing-${row.rowId}`}>
                         Ingredients (comma-separated)
                       </label>
@@ -3260,18 +3242,36 @@ export function ShopAdminPage() {
                         }
                       />
                     </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor={`desc-${row.rowId}`}>
+                        Description
+                      </label>
+                      <input
+                        id={`desc-${row.rowId}`}
+                        className={styles.input}
+                        placeholder="Aroma, taste, and best pairing notes..."
+                        value={row.description}
+                        onChange={(e) => updateDraftField(row.rowId, 'description', e.target.value)}
+                      />
+                    </div>
                   </div>
 
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor={`desc-${row.rowId}`}>
-                      Description
+                    <label className={styles.fieldLabel} htmlFor={`img-${row.rowId}`}>
+                      Product Image
                     </label>
-                    <input
-                      id={`desc-${row.rowId}`}
-                      className={styles.input}
-                      placeholder="Aroma, taste, and best pairing notes..."
-                      value={row.description}
-                      onChange={(e) => updateDraftField(row.rowId, 'description', e.target.value)}
+                    <ProductImageField
+                      selectId={`img-${row.rowId}`}
+                      value={row.image}
+                      gallery={row.gallery}
+                      fallbackImage={getCategoryDefaultImage(row.categorySlug)}
+                      customAriaLabel={`Row ${idx + 1} custom image URL`}
+                      showThumb
+                      onChangeGallery={(nextImage, nextGallery) =>
+                        updateDraftGallery(row.rowId, nextImage, nextGallery)
+                      }
+                      onError={(msg) => setStatusMessage({ tone: 'error', text: msg })}
                     />
                   </div>
 
