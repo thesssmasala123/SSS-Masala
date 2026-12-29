@@ -245,7 +245,6 @@ function ProductImageField({
   customAriaLabel,
   onChangeGallery,
   onError,
-  showThumb = false,
 }: {
   selectId: string;
   value: string;
@@ -259,26 +258,20 @@ function ProductImageField({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const appendFileInputRef = useRef<HTMLInputElement | null>(null);
   const [urlMode, setUrlMode] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [customUrlDraft, setCustomUrlDraft] = useState('');
 
   const safeValue = typeof value === 'string' ? value : '';
   const activeGallery = normalizeGallerySelection(safeValue, gallery, fallbackImage);
-  const primaryImage = urlMode ? safeValue : activeGallery[0] ?? fallbackImage;
-  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === primaryImage);
   const isGalleryData = activeGallery.some((src) => src.startsWith('data:image/'));
-  const selectValue = urlMode
-    ? '__custom__'
-    : primaryImage.startsWith('data:image/')
-      ? '__gallery__'
-      : isPreset
-        ? primaryImage
-        : '__custom__';
 
   const commitGallery = (nextPrimary: string, nextList: string[]) => {
     const deduped = Array.from(new Set(nextList.map((s) => s.trim()).filter(Boolean))).slice(0, 12);
     const resolvedPrimary = nextPrimary.trim() || deduped[0] || fallbackImage;
-    const ordered = deduped.length > 0
-      ? [resolvedPrimary, ...deduped.filter((s) => s !== resolvedPrimary)]
-      : [resolvedPrimary];
+    const ordered =
+      deduped.length > 0
+        ? [resolvedPrimary, ...deduped.filter((s) => s !== resolvedPrimary)]
+        : [resolvedPrimary];
     onChangeGallery(resolvedPrimary, ordered);
   };
 
@@ -300,7 +293,6 @@ function ProductImageField({
     if (uploadedUrls.length === 0) return;
 
     setUrlMode(false);
-    // Replace single untouched placeholder on initial upload; append whenever forceAppend or multiple/custom photos exist
     const isSingleNonData =
       activeGallery.length <= 1 && !activeGallery[0]?.startsWith('data:image/');
     if (!forceAppend && isSingleNonData) {
@@ -311,88 +303,213 @@ function ProductImageField({
     }
   };
 
-  const handleAppendPreset = (pickedPath: string) => {
-    if (!pickedPath) return;
-    setUrlMode(false);
-    if (pickedPath === '__gallery__') {
-      appendFileInputRef.current?.click();
+  const handleToggleStorePreset = (presetPath: string) => {
+    const alreadyAdded = activeGallery.includes(presetPath);
+    if (alreadyAdded) {
+      if (activeGallery.length <= 1) return;
+      const remaining = activeGallery.filter((src) => src !== presetPath);
+      commitGallery(remaining[0] ?? fallbackImage, remaining);
       return;
     }
-    const merged = activeGallery.includes(pickedPath)
-      ? activeGallery
-      : [...activeGallery, pickedPath];
+    if (activeGallery.length >= 12) {
+      onError?.('Maximum 12 photos allowed per product.');
+      return;
+    }
+    const merged = [...activeGallery, presetPath];
     commitGallery(merged[0], merged);
   };
 
+  const handleAddCustomUrl = () => {
+    const trimmed = customUrlDraft.trim();
+    if (!trimmed) return;
+    if (activeGallery.length >= 12) {
+      onError?.('Maximum 12 photos allowed per product.');
+      return;
+    }
+    commitGallery(activeGallery[0] ?? trimmed, [...activeGallery, trimmed]);
+    setCustomUrlDraft('');
+    setUrlMode(false);
+  };
+
   return (
-    <div className={styles.imagePickerWrap}>
-      <div className={styles.imageRow}>
-        {showThumb && (
-          <img src={primaryImage || fallbackImage} alt="" className={styles.thumb} />
+    <div className={styles.photoStudioCard}>
+      <div className={styles.photoStudioTopBar}>
+        <div className={styles.photoStudioMeta}>
+          <span className={styles.photoStudioCount}>
+            Attached Photos ({activeGallery.length}/12)
+          </span>
+          {isGalleryData && (
+            <span className={styles.galleryReadyPill}>Gallery photo selected</span>
+          )}
+        </div>
+
+        <div className={styles.photoStudioActions}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className={styles.hiddenFileInput}
+            aria-label={`Upload gallery image for ${customAriaLabel}`}
+            onChange={(e) => void handleGalleryFiles(e, false)}
+          />
+          <input
+            ref={appendFileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className={styles.hiddenFileInput}
+            aria-label={`Add additional gallery images for ${customAriaLabel}`}
+            onChange={(e) => void handleGalleryFiles(e, true)}
+          />
+
+          <button
+            type="button"
+            className={styles.studioPrimaryBtn}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={14} aria-hidden="true" />
+            <span>Upload from Gallery</span>
+          </button>
+
+          <button
+            id={selectId}
+            type="button"
+            className={`${styles.studioSecondaryBtn} ${catalogOpen ? styles.studioBtnActive : ''}`}
+            aria-expanded={catalogOpen}
+            onClick={() => setCatalogOpen((prev) => !prev)}
+          >
+            <Layers size={14} aria-hidden="true" />
+            <span>{catalogOpen ? 'Hide Store Photos' : 'Browse Store Photos'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.studioGhostBtn} ${urlMode ? styles.studioBtnActive : ''}`}
+            onClick={() => setUrlMode((prev) => !prev)}
+          >
+            <span>Custom URL</span>
+          </button>
+        </div>
+      </div>
+
+      {urlMode && (
+        <div className={styles.customUrlAddRow}>
+          <input
+            className={styles.input}
+            aria-label={customAriaLabel}
+            placeholder="https://... or /images/products/..."
+            value={customUrlDraft}
+            onChange={(e) => setCustomUrlDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddCustomUrl();
+              }
+            }}
+          />
+          <button
+            type="button"
+            className={styles.galleryPickerBtn}
+            onClick={handleAddCustomUrl}
+          >
+            <Plus size={14} aria-hidden="true" /> Add URL
+          </button>
+        </div>
+      )}
+
+      {catalogOpen && (
+        <div
+          className={styles.storePhotoPickerPanel}
+          role="region"
+          aria-label={`Store photos picker for ${customAriaLabel}`}
+        >
+          <div className={styles.storePhotoPickerHeader}>
+            <span className={styles.storePhotoPickerTitle}>
+              Tap photos to add or remove from this product
+            </span>
+            <button
+              type="button"
+              className={styles.galleryClearBtn}
+              onClick={() => setCatalogOpen(false)}
+            >
+              Done
+            </button>
+          </div>
+          <div className={styles.storePhotoGrid}>
+            {STORE_IMAGE_PRESETS.map((preset) => {
+              const selected = activeGallery.includes(preset.path);
+              return (
+                <button
+                  key={preset.path}
+                  type="button"
+                  className={`${styles.storePhotoOption} ${
+                    selected ? styles.storePhotoOptionSelected : ''
+                  }`}
+                  aria-pressed={selected}
+                  onClick={() => handleToggleStorePreset(preset.path)}
+                >
+                  <img src={preset.path} alt="" className={styles.storePhotoThumb} />
+                  <span className={styles.storePhotoLabel}>{preset.label}</span>
+                  {selected && <span className={styles.storePhotoCheck}>Added</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.attachedGalleryGrid}>
+        {activeGallery.map((imgSrc, imgIdx) => (
+          <div
+            key={`${imgSrc.slice(0, 48)}-${imgIdx}`}
+            className={`${styles.attachedPhotoTile} ${
+              imgIdx === 0 ? styles.attachedPhotoTileCover : ''
+            }`}
+          >
+            <img src={imgSrc} alt={`Product view ${imgIdx + 1}`} className={styles.multiGalleryImg} />
+            {imgIdx === 0 ? (
+              <span className={styles.multiGalleryCoverBadge}>Cover</span>
+            ) : (
+              <button
+                type="button"
+                className={styles.multiGalleryPromoteBtn}
+                onClick={() => commitGallery(imgSrc, activeGallery)}
+              >
+                Make Cover
+              </button>
+            )}
+            {activeGallery.length > 1 && (
+              <button
+                type="button"
+                className={styles.multiGalleryRemoveBtn}
+                aria-label={`Remove product image ${imgIdx + 1}`}
+                onClick={() => {
+                  const remaining = activeGallery.filter((_, i) => i !== imgIdx);
+                  const nextMain = remaining[0] ?? fallbackImage;
+                  commitGallery(nextMain, remaining.length > 0 ? remaining : [nextMain]);
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        ))}
+
+        {activeGallery.length < 12 && (
+          <button
+            type="button"
+            className={styles.addMoreTileBtn}
+            onClick={() => appendFileInputRef.current?.click()}
+          >
+            <Plus size={18} aria-hidden="true" />
+            <span>Add Photos</span>
+          </button>
         )}
-        <select
-          id={selectId}
-          className={styles.select}
-          value={selectValue}
-          onChange={(e) => {
-            const picked = e.target.value;
-            if (picked === '__gallery__') {
-              setUrlMode(false);
-              fileInputRef.current?.click();
-            } else if (picked === '__custom__') {
-              setUrlMode(true);
-            } else {
-              setUrlMode(false);
-              const nextRest = activeGallery.slice(1).filter((s) => s !== picked);
-              commitGallery(picked, [picked, ...nextRest]);
-            }
-          }}
-        >
-          {STORE_IMAGE_PRESETS.map((preset) => (
-            <option key={preset.path} value={preset.path}>
-              {preset.label} Photo
-            </option>
-          ))}
-          <option value="__gallery__">Choose from Gallery / Device...</option>
-          <option value="__custom__">Custom Image URL</option>
-        </select>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className={styles.hiddenFileInput}
-          aria-label={`Upload gallery image for ${customAriaLabel}`}
-          onChange={(e) => void handleGalleryFiles(e, false)}
-        />
-
-        <input
-          ref={appendFileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className={styles.hiddenFileInput}
-          aria-label={`Add additional gallery images for ${customAriaLabel}`}
-          onChange={(e) => void handleGalleryFiles(e, true)}
-        />
-
-        <button
-          type="button"
-          className={styles.galleryPickerBtn}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Upload size={14} aria-hidden="true" />
-          <span>{isGalleryData ? 'Change Photo' : 'Gallery'}</span>
-        </button>
       </div>
 
       {isGalleryData && (
-        <div className={styles.galleryReadyRow}>
-          <span className={styles.galleryReadyPill}>
-            Gallery photo selected ({activeGallery.length}{' '}
-            {activeGallery.length === 1 ? 'image' : 'images'})
-          </span>
+        <div className={styles.galleryResetBar}>
           <button
             type="button"
             className={styles.galleryClearBtn}
@@ -401,106 +518,10 @@ function ProductImageField({
               commitGallery(fallbackImage, [fallbackImage]);
             }}
           >
-            Reset Photo
+            Reset to default image
           </button>
         </div>
       )}
-
-      {urlMode && (
-        <div className={styles.customUrlAddRow}>
-          <input
-            className={styles.input}
-            aria-label={customAriaLabel}
-            placeholder="https://... or /images/products/..."
-            value={safeValue}
-            onChange={(e) => {
-              const typed = e.target.value;
-              const nextRest = activeGallery.slice(1).filter((s) => s !== typed);
-              onChangeGallery(typed, typed.trim() ? [typed.trim(), ...nextRest] : activeGallery);
-            }}
-          />
-          {safeValue.trim() && (
-            <button
-              type="button"
-              className={styles.galleryPickerBtn}
-              onClick={() => {
-                setUrlMode(false);
-                commitGallery(safeValue.trim(), [...activeGallery, safeValue.trim()]);
-              }}
-            >
-              <Plus size={14} aria-hidden="true" /> Add
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className={styles.multiGalleryBox}>
-        <div className={styles.multiGalleryHeader}>
-          <span className={styles.multiGalleryCount}>
-            Attached Photos ({activeGallery.length}/12) &mdash; swipeable on product page
-          </span>
-        </div>
-
-        <div className={styles.multiGalleryGrid}>
-          {activeGallery.map((imgSrc, imgIdx) => (
-            <div key={`${imgSrc.slice(0, 48)}-${imgIdx}`} className={styles.multiGalleryItem}>
-              <img src={imgSrc} alt={`Product view ${imgIdx + 1}`} className={styles.multiGalleryImg} />
-              {imgIdx === 0 ? (
-                <span className={styles.multiGalleryCoverBadge}>Cover</span>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.multiGalleryPromoteBtn}
-                  onClick={() => commitGallery(imgSrc, activeGallery)}
-                >
-                  Set Cover
-                </button>
-              )}
-              {activeGallery.length > 1 && (
-                <button
-                  type="button"
-                  className={styles.multiGalleryRemoveBtn}
-                  aria-label={`Remove product image ${imgIdx + 1}`}
-                  onClick={() => {
-                    const remaining = activeGallery.filter((_, i) => i !== imgIdx);
-                    const nextMain = remaining[0] ?? fallbackImage;
-                    commitGallery(nextMain, remaining.length > 0 ? remaining : [nextMain]);
-                  }}
-                >
-                  <X size={11} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {activeGallery.length < 12 && (
-          <div className={styles.multiGalleryAddBar}>
-            <select
-              aria-label={`Add another product image from dropdown for ${customAriaLabel}`}
-              className={`${styles.select} ${styles.multiGalleryAddSelect}`}
-              value=""
-              onChange={(e) => handleAppendPreset(e.target.value)}
-            >
-              <option value="">+ Add photo from Product Images...</option>
-              {STORE_IMAGE_PRESETS.map((preset) => (
-                <option key={`add-${preset.path}`} value={preset.path}>
-                  + {preset.label} Photo
-                </option>
-              ))}
-              <option value="__gallery__">+ Upload from Gallery / Device...</option>
-            </select>
-            <button
-              type="button"
-              className={styles.multiGalleryAddBtn}
-              onClick={() => appendFileInputRef.current?.click()}
-            >
-              <Plus size={14} aria-hidden="true" />
-              <span>Add Gallery Photos</span>
-            </button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -2643,12 +2664,7 @@ export function ShopAdminPage() {
                       </div>
 
                       <div className={styles.fieldGroup}>
-                        <label
-                          className={styles.fieldLabel}
-                          htmlFor={`edit-img-${editingProduct.id}`}
-                        >
-                          Product Image
-                        </label>
+                        <span className={styles.fieldLabel}>Product Image</span>
                         <ProductImageField
                           selectId={`edit-img-${editingProduct.id}`}
                           value={inlineEditForm.image}
@@ -3258,9 +3274,7 @@ export function ShopAdminPage() {
                   </div>
 
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor={`img-${row.rowId}`}>
-                      Product Image
-                    </label>
+                    <span className={styles.fieldLabel}>Product Image</span>
                     <ProductImageField
                       selectId={`img-${row.rowId}`}
                       value={row.image}

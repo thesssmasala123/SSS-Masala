@@ -560,9 +560,12 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     await user.type(priceInputs[0], '180');
     await user.type(priceInputs[1], '340');
 
-    // Append a second preset image from dropdown
-    const addDropdown = screen.getByLabelText(/Add another product image from dropdown/i);
-    await user.selectOptions(addDropdown, '/images/products/coriander-powder.jpg');
+    // Open visual store photo picker and select Coriander Powder
+    await user.click(screen.getByRole('button', { name: /Browse Store Photos/i }));
+    const picker = screen.getByRole('region', {
+      name: /Store photos picker for Row 1 custom image URL/i,
+    });
+    await user.click(within(picker).getByRole('button', { name: /Coriander Powder/i }));
 
     // Append 2 more images from device Gallery picker
     const appendGalleryInput = screen.getByLabelText(
