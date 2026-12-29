@@ -109,8 +109,8 @@
 
 @keyframes rotaryThaliDish {
   0% {
-    opacity: 0.25;
-    transform: rotate(-30deg) scale(0.8);
+    opacity: 1;
+    transform: rotate(-30deg) scale(0.84);
   }
   100% {
     opacity: 1;

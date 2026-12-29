@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { Footer } from './components/layout/Footer';
@@ -12,6 +12,7 @@ import { CatalogueProvider } from './context/CatalogueContext';
 import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import { ToastProvider } from './context/ToastContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { AccountPage } from './pages/AccountPage';
 import { CartPage } from './pages/CartPage';
@@ -19,15 +20,17 @@ import { CategoryPage } from './pages/CategoryPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
 import { FaqPage } from './pages/FaqPage';
-import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ShopAdminPage } from './pages/ShopAdminPage';
 import { ShopPage } from './pages/ShopPage';
 import { WishlistPage } from './pages/WishlistPage';
+
+const ShopAdminPage = lazy(() =>
+  import('./pages/ShopAdminPage').then((m) => ({ default: m.ShopAdminPage })),
+);
 
 function ScrollToTopAndSpaRecovery() {
   const { pathname } = useLocation();
@@ -63,7 +66,8 @@ export function App() {
                 <SiteHeader />
 
                 <main id="main-content" tabIndex={-1}>
-                  <Routes>
+                  <Suspense fallback={<div className="container section">Loading...</div>}>
+                    <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/shop" element={<ShopPage />} />
                   <Route path="/category" element={<Navigate to="/shop" replace />} />
@@ -122,8 +126,9 @@ export function App() {
                     }
                   />
                   <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </main>
+                    </Routes>
+                  </Suspense>
+                </main>
 
               <Footer />
               <CartDrawer />

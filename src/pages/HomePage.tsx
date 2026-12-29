@@ -248,6 +248,8 @@ export function HomePage() {
                   className={styles.heroCrestLogo}
                   width={120}
                   height={120}
+                  loading="eager"
+                  decoding="sync"
                   aria-hidden="true"
                 />
 
@@ -308,9 +310,11 @@ export function HomePage() {
                       src={bowlImageSrc}
                       alt={currentProduct.name}
                       className={styles.heroDishImg}
-                      width={512}
-                      height={512}
+                      width={420}
+                      height={420}
                       loading="eager"
+                      decoding="sync"
+                      fetchPriority="high"
                       onError={(e) => {
                         const target = e.currentTarget;
                         if (target.dataset.fallbackApplied) return;
