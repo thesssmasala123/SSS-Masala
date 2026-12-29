@@ -76,15 +76,19 @@
 @media (max-width: 639px) {
   .headerActions {
     width: 100%;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .headerActions > button,
   .headerActions > a {
-    min-height: 34px;
-    height: 34px;
-    padding: 0 0.7rem;
-    font-size: 0.74rem;
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 0.65rem;
+    font-size: 0.76rem;
   }
 }
 
@@ -131,8 +135,12 @@
 
 /* Neat Structured Workspace Navigation Bar */
 .tabsNav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  align-items: center;
   gap: 6px;
   padding: 6px;
   border-radius: var(--radius-lg);
@@ -141,13 +149,14 @@
   box-shadow: var(--shadow-sm);
 }
 
-@media (min-width: 640px) {
+.tabsNav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 720px) {
   .tabsNav {
-    display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 6px;
+    overflow-x: visible;
   }
 }
 
@@ -177,12 +186,6 @@
     min-height: 42px;
     padding: 0.5rem 1rem;
     font-size: var(--text-sm);
-  }
-}
-
-@media (max-width: 639px) {
-  .tabsNav > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 }
 
@@ -802,6 +805,14 @@
   line-height: 1.3;
   color: var(--color-text);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (max-width: 639px) {
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+  }
 }
 
 .select {
@@ -1903,12 +1914,41 @@
   .editTopBar {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .editTopLeft {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .backBtn {
+    order: 1;
+  }
+
+  .modalSkuChip {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .editPageTitle {
+    order: 3;
+    flex: 1 0 100%;
+    font-size: 1.32rem;
+    margin-top: 2px;
   }
 
   .editTopBar .toolbarGroup {
     width: 100%;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 1fr 1.65fr;
+    gap: 8px;
+  }
+
+  .editTopBar .toolbarGroup > button {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
   }
 }
 
