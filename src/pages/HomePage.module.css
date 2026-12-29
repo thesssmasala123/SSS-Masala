@@ -55,31 +55,92 @@
   gap: 0;
 }
 
+/* Rotary Thali Entrance: dish rotates -30deg -> 0deg & scales 0.8 -> 1.0 with golden motion trail */
 .heroSlideEnter .heroDishRing {
-  animation: heroBowlReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rotaryThaliDish 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.heroDishTrail {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    rgba(252, 224, 133, 0) 0deg,
+    rgba(245, 200, 88, 0.72) 115deg,
+    rgba(255, 246, 204, 0.94) 172deg,
+    rgba(217, 155, 30, 0) 216deg,
+    rgba(217, 155, 30, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 6px), #000 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 6px), #000 100%);
+  opacity: 0;
+}
+
+.heroSlideEnter .heroDishTrail {
+  animation: rotaryThaliTrail 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered appetizing slide-up & fade-in for left-side title, tagline & 4 seals */
 .heroSlideEnter .heroTitleBlock {
-  animation: heroTitleFade 0.32s ease-out forwards;
+  animation: heroSlideUpFade 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
-@keyframes heroBowlReveal {
+.heroSlideEnter .heroTaglineRow {
+  animation: heroSlideUpFade 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both;
+}
+
+.heroSlideEnter .heroSealItem:nth-child(1) {
+  animation: heroSlideUpFade 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.heroSlideEnter .heroSealItem:nth-child(2) {
+  animation: heroSlideUpFade 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.heroSlideEnter .heroSealItem:nth-child(3) {
+  animation: heroSlideUpFade 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.heroSlideEnter .heroSealItem:nth-child(4) {
+  animation: heroSlideUpFade 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+@keyframes rotaryThaliDish {
   0% {
-    opacity: 0.45;
-    transform: scale(0.95);
+    opacity: 0.25;
+    transform: rotate(-30deg) scale(0.8);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: rotate(0deg) scale(1);
   }
 }
 
-@keyframes heroTitleFade {
+@keyframes rotaryThaliTrail {
   0% {
-    opacity: 0.4;
+    opacity: 0.95;
+    transform: rotate(-115deg) scale(0.84);
+  }
+  60% {
+    opacity: 0.72;
+    transform: rotate(8deg) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(36deg) scale(1.08);
+  }
+}
+
+@keyframes heroSlideUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
   }
   100% {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -772,7 +833,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroSlideEnter .heroDishRing,
-  .heroSlideEnter .heroTitleBlock {
+  .heroSlideEnter .heroDishTrail,
+  .heroSlideEnter .heroTitleBlock,
+  .heroSlideEnter .heroTaglineRow,
+  .heroSlideEnter .heroSealItem {
     animation: none !important;
   }
 }

@@ -289,6 +289,7 @@ export function HomePage() {
               {/* Right Silk Food Showcase Stage & Crisp Quality Badges */}
               <div className={styles.heroRightCol}>
                 <div className={styles.heroDishWrap}>
+                  <span className={styles.heroDishTrail} aria-hidden="true" />
                   <div className={styles.heroDishRing}>
                     <img
                       src={bowlImageSrc}
