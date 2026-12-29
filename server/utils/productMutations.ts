@@ -12,6 +12,7 @@ export interface IncomingProductPayload {
   mrp?: unknown;
   variants?: unknown;
   image?: unknown;
+  gallery?: unknown;
   featured?: unknown;
   bestSeller?: unknown;
   stockStatus?: unknown;
@@ -200,10 +201,23 @@ export function buildBulkServerProducts(
           ];
 
     const categoryInfo = categoryMap.get(categorySlug);
+    const cleanedGallery = Array.isArray(payload.gallery)
+      ? Array.from(
+          new Set(
+            payload.gallery
+              .map((item) => (typeof item === 'string' ? item.trim() : ''))
+              .filter(Boolean),
+          ),
+        ).slice(0, 12)
+      : [];
     const resolvedImage =
       typeof payload.image === 'string' && payload.image.trim()
         ? payload.image.trim()
-        : DEFAULT_CAT_IMAGE[categorySlug] ?? '/images/products/mirchi-powder.jpg';
+        : cleanedGallery[0] ?? DEFAULT_CAT_IMAGE[categorySlug] ?? '/images/products/mirchi-powder.jpg';
+    const finalGallery =
+      cleanedGallery.length > 0
+        ? [resolvedImage, ...cleanedGallery.filter((src) => src !== resolvedImage)].slice(0, 12)
+        : [resolvedImage];
     const ingredients = Array.isArray(payload.ingredients)
       ? payload.ingredients.map((i) => String(i).trim()).filter(Boolean)
       : ['Selected spices & kitchen-grade ingredients'];
@@ -234,7 +248,7 @@ export function buildBulkServerProducts(
       packSize: finalVariants[0].label,
       variants: finalVariants,
       image: resolvedImage,
-      gallery: [resolvedImage],
+      gallery: finalGallery,
       featured: Boolean(payload.featured),
       bestSeller: Boolean(payload.bestSeller),
       stockStatus: normalizeStockStatus(payload.stockStatus),
@@ -387,7 +401,29 @@ export function applyServerProductUpdates(
     next.tags = parsedTags;
   }
 
-  if (payload.image !== undefined) {
+  if (payload.gallery !== undefined) {
+    const cleanedGallery = Array.isArray(payload.gallery)
+      ? Array.from(
+          new Set(
+            payload.gallery
+              .map((item) => (typeof item === 'string' ? item.trim() : ''))
+              .filter(Boolean),
+          ),
+        ).slice(0, 12)
+      : [];
+    if (cleanedGallery.length === 0) {
+      return { unsetFields: [], error: 'Product must have at least one valid image.' };
+    }
+    const preferredPrimary =
+      typeof payload.image === 'string' && payload.image.trim()
+        ? payload.image.trim()
+        : cleanedGallery[0];
+    next.gallery = [
+      preferredPrimary,
+      ...cleanedGallery.filter((src) => src !== preferredPrimary),
+    ].slice(0, 12);
+    next.image = next.gallery[0];
+  } else if (payload.image !== undefined) {
     const image = typeof payload.image === 'string' ? payload.image.trim() : '';
     if (!image) {
       return { unsetFields: [], error: 'Product image URL cannot be empty.' };

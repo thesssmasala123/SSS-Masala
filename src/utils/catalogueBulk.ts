@@ -18,6 +18,7 @@ export interface CreateProductInput {
   mrp?: number;
   variants?: ProductVariant[];
   image?: string;
+  gallery?: string[];
   featured?: boolean;
   bestSeller?: boolean;
   stockStatus?: StockStatus;
@@ -200,8 +201,18 @@ export function buildProductsFromInputs(
               : { label: primaryPack, price: basePrice },
           ];
 
+    const cleanedGallery = Array.isArray(input.gallery)
+      ? Array.from(new Set(input.gallery.map((g) => g.trim()).filter(Boolean))).slice(0, 12)
+      : [];
     const resolvedImage =
-      input.image?.trim() || CATEGORY_DEFAULT_IMAGE[input.categorySlug] || '/images/products/mirchi-powder.jpg';
+      input.image?.trim() ||
+      cleanedGallery[0] ||
+      CATEGORY_DEFAULT_IMAGE[input.categorySlug] ||
+      '/images/products/mirchi-powder.jpg';
+    const finalGallery =
+      cleanedGallery.length > 0
+        ? [resolvedImage, ...cleanedGallery.filter((g) => g !== resolvedImage)].slice(0, 12)
+        : [resolvedImage];
     const slug = makeUniqueSlug(input.name, takenSlugs);
 
     return {
@@ -226,7 +237,7 @@ export function buildProductsFromInputs(
       packSize: finalVariants[0].label,
       variants: finalVariants,
       image: resolvedImage,
-      gallery: [resolvedImage],
+      gallery: finalGallery,
       featured: Boolean(input.featured),
       bestSeller: Boolean(input.bestSeller),
       stockStatus: input.stockStatus ?? 'sample_in_stock',

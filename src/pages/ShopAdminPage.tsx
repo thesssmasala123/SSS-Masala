@@ -106,6 +106,7 @@ interface DraftProductRow {
   description: string;
   ingredientsText: string;
   image: string;
+  gallery: string[];
   featured: boolean;
   variants: DraftVariantRow[];
 }
@@ -119,6 +120,7 @@ interface InlineProductEditForm {
   storage: string;
   tagsText: string;
   image: string;
+  gallery: string[];
   featured: boolean;
   bestSeller: boolean;
   stockStatus: StockStatus;
@@ -138,13 +140,15 @@ function getCategoryDefaultImage(slug: string): string {
 }
 
 function createEmptyDraftRow(categorySlug: CategorySlug = 'spice-powders'): DraftProductRow {
+  const defaultImg = getCategoryDefaultImage(categorySlug);
   return {
     rowId: createUid('row'),
     name: '',
     categorySlug,
     description: '',
     ingredientsText: '',
-    image: getCategoryDefaultImage(categorySlug),
+    image: defaultImg,
+    gallery: [defaultImg],
     featured: false,
     variants: [
       createEmptyVariant('250 g', '', ''),
@@ -221,53 +225,110 @@ function readGalleryImageAsDataUrl(file: File): Promise<string> {
   });
 }
 
+function normalizeGallerySelection(
+  primaryImage: string,
+  galleryList: string[] | undefined,
+  fallbackImage: string,
+): string[] {
+  const items = [primaryImage, ...(galleryList ?? [])]
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean);
+  const unique = Array.from(new Set(items)).slice(0, 12);
+  return unique.length > 0 ? unique : [fallbackImage];
+}
+
 function ProductImageField({
   selectId,
   value,
+  gallery,
   fallbackImage,
   customAriaLabel,
-  onChange,
+  onChangeGallery,
   onError,
   showThumb = false,
 }: {
   selectId: string;
   value: string;
+  gallery?: string[];
   fallbackImage: string;
   customAriaLabel: string;
-  onChange: (nextImage: string) => void;
+  onChangeGallery: (nextPrimary: string, nextGallery: string[]) => void;
   onError?: (msg: string) => void;
   showThumb?: boolean;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const appendFileInputRef = useRef<HTMLInputElement | null>(null);
   const [urlMode, setUrlMode] = useState(false);
 
   const safeValue = typeof value === 'string' ? value : '';
-  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === safeValue);
-  const isGalleryData = safeValue.startsWith('data:image/');
-  const selectValue = isGalleryData
-    ? '__gallery__'
-    : isPreset && !urlMode
-      ? safeValue
-      : '__custom__';
+  const activeGallery = normalizeGallerySelection(safeValue, gallery, fallbackImage);
+  const primaryImage = urlMode ? safeValue : activeGallery[0] ?? fallbackImage;
+  const isPreset = STORE_IMAGE_PRESETS.some((p) => p.path === primaryImage);
+  const isGalleryData = activeGallery.some((src) => src.startsWith('data:image/'));
+  const selectValue = urlMode
+    ? '__custom__'
+    : primaryImage.startsWith('data:image/')
+      ? '__gallery__'
+      : isPreset
+        ? primaryImage
+        : '__custom__';
 
-  const handleGalleryFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const commitGallery = (nextPrimary: string, nextList: string[]) => {
+    const deduped = Array.from(new Set(nextList.map((s) => s.trim()).filter(Boolean))).slice(0, 12);
+    const resolvedPrimary = nextPrimary.trim() || deduped[0] || fallbackImage;
+    const ordered = deduped.length > 0
+      ? [resolvedPrimary, ...deduped.filter((s) => s !== resolvedPrimary)]
+      : [resolvedPrimary];
+    onChangeGallery(resolvedPrimary, ordered);
+  };
+
+  const handleGalleryFiles = async (e: ChangeEvent<HTMLInputElement>, forceAppend: boolean) => {
+    const fileList = Array.from(e.target.files ?? []);
     e.target.value = '';
-    if (!file) return;
-    try {
-      const dataUrl = await readGalleryImageAsDataUrl(file);
-      setUrlMode(false);
-      onChange(dataUrl);
-    } catch (err) {
-      onError?.(err instanceof Error ? err.message : 'Unable to upload image from gallery.');
+    if (fileList.length === 0) return;
+
+    const uploadedUrls: string[] = [];
+    for (const file of fileList) {
+      try {
+        const dataUrl = await readGalleryImageAsDataUrl(file);
+        if (dataUrl) uploadedUrls.push(dataUrl);
+      } catch (err) {
+        onError?.(err instanceof Error ? err.message : 'Unable to upload image from gallery.');
+        if (uploadedUrls.length === 0) return;
+      }
     }
+    if (uploadedUrls.length === 0) return;
+
+    setUrlMode(false);
+    // Replace single untouched placeholder on initial upload; append whenever forceAppend or multiple/custom photos exist
+    const isSingleNonData =
+      activeGallery.length <= 1 && !activeGallery[0]?.startsWith('data:image/');
+    if (!forceAppend && isSingleNonData) {
+      commitGallery(uploadedUrls[0], uploadedUrls);
+    } else {
+      const merged = [...activeGallery, ...uploadedUrls];
+      commitGallery(merged[0], merged);
+    }
+  };
+
+  const handleAppendPreset = (pickedPath: string) => {
+    if (!pickedPath) return;
+    setUrlMode(false);
+    if (pickedPath === '__gallery__') {
+      appendFileInputRef.current?.click();
+      return;
+    }
+    const merged = activeGallery.includes(pickedPath)
+      ? activeGallery
+      : [...activeGallery, pickedPath];
+    commitGallery(merged[0], merged);
   };
 
   return (
     <div className={styles.imagePickerWrap}>
       <div className={styles.imageRow}>
         {showThumb && (
-          <img src={safeValue || fallbackImage} alt="" className={styles.thumb} />
+          <img src={primaryImage || fallbackImage} alt="" className={styles.thumb} />
         )}
         <select
           id={selectId}
@@ -280,12 +341,10 @@ function ProductImageField({
               fileInputRef.current?.click();
             } else if (picked === '__custom__') {
               setUrlMode(true);
-              if (isPreset || isGalleryData) {
-                onChange('');
-              }
             } else {
               setUrlMode(false);
-              onChange(picked);
+              const nextRest = activeGallery.slice(1).filter((s) => s !== picked);
+              commitGallery(picked, [picked, ...nextRest]);
             }
           }}
         >
@@ -302,9 +361,20 @@ function ProductImageField({
           ref={fileInputRef}
           type="file"
           accept="image/*"
+          multiple
           className={styles.hiddenFileInput}
           aria-label={`Upload gallery image for ${customAriaLabel}`}
-          onChange={handleGalleryFileChange}
+          onChange={(e) => void handleGalleryFiles(e, false)}
+        />
+
+        <input
+          ref={appendFileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className={styles.hiddenFileInput}
+          aria-label={`Add additional gallery images for ${customAriaLabel}`}
+          onChange={(e) => void handleGalleryFiles(e, true)}
         />
 
         <button
@@ -319,13 +389,16 @@ function ProductImageField({
 
       {isGalleryData && (
         <div className={styles.galleryReadyRow}>
-          <span className={styles.galleryReadyPill}>Gallery photo selected</span>
+          <span className={styles.galleryReadyPill}>
+            Gallery photo selected ({activeGallery.length}{' '}
+            {activeGallery.length === 1 ? 'image' : 'images'})
+          </span>
           <button
             type="button"
             className={styles.galleryClearBtn}
             onClick={() => {
               setUrlMode(false);
-              onChange(fallbackImage);
+              commitGallery(fallbackImage, [fallbackImage]);
             }}
           >
             Reset Photo
@@ -333,15 +406,101 @@ function ProductImageField({
         </div>
       )}
 
-      {!isPreset && !isGalleryData && (
-        <input
-          className={styles.input}
-          aria-label={customAriaLabel}
-          placeholder="https://... or /images/products/..."
-          value={safeValue}
-          onChange={(e) => onChange(e.target.value)}
-        />
+      {urlMode && (
+        <div className={styles.customUrlAddRow}>
+          <input
+            className={styles.input}
+            aria-label={customAriaLabel}
+            placeholder="https://... or /images/products/..."
+            value={safeValue}
+            onChange={(e) => {
+              const typed = e.target.value;
+              const nextRest = activeGallery.slice(1).filter((s) => s !== typed);
+              onChangeGallery(typed, typed.trim() ? [typed.trim(), ...nextRest] : activeGallery);
+            }}
+          />
+          {safeValue.trim() && (
+            <button
+              type="button"
+              className={styles.galleryPickerBtn}
+              onClick={() => {
+                setUrlMode(false);
+                commitGallery(safeValue.trim(), [...activeGallery, safeValue.trim()]);
+              }}
+            >
+              <Plus size={14} aria-hidden="true" /> Add
+            </button>
+          )}
+        </div>
       )}
+
+      <div className={styles.multiGalleryBox}>
+        <div className={styles.multiGalleryHeader}>
+          <span className={styles.multiGalleryCount}>
+            Product Images ({activeGallery.length}/12) — swipeable on product page
+          </span>
+        </div>
+
+        <div className={styles.multiGalleryGrid}>
+          {activeGallery.map((imgSrc, imgIdx) => (
+            <div key={`${imgSrc.slice(0, 48)}-${imgIdx}`} className={styles.multiGalleryItem}>
+              <img src={imgSrc} alt={`Product view ${imgIdx + 1}`} className={styles.multiGalleryImg} />
+              {imgIdx === 0 ? (
+                <span className={styles.multiGalleryCoverBadge}>Cover</span>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.multiGalleryPromoteBtn}
+                  onClick={() => commitGallery(imgSrc, activeGallery)}
+                >
+                  Set Cover
+                </button>
+              )}
+              {activeGallery.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.multiGalleryRemoveBtn}
+                  aria-label={`Remove product image ${imgIdx + 1}`}
+                  onClick={() => {
+                    const remaining = activeGallery.filter((_, i) => i !== imgIdx);
+                    const nextMain = remaining[0] ?? fallbackImage;
+                    commitGallery(nextMain, remaining.length > 0 ? remaining : [nextMain]);
+                  }}
+                >
+                  <X size={11} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {activeGallery.length < 12 && (
+          <div className={styles.multiGalleryAddBar}>
+            <select
+              aria-label={`Add another product image from dropdown for ${customAriaLabel}`}
+              className={styles.multiGalleryAddSelect}
+              value=""
+              onChange={(e) => handleAppendPreset(e.target.value)}
+            >
+              <option value="">+ Add photo from Product Images...</option>
+              {STORE_IMAGE_PRESETS.map((preset) => (
+                <option key={`add-${preset.path}`} value={preset.path}>
+                  + {preset.label} Photo
+                </option>
+              ))}
+              <option value="__gallery__">+ Upload from Gallery / Device...</option>
+            </select>
+            <button
+              type="button"
+              className={styles.multiGalleryAddBtn}
+              onClick={() => appendFileInputRef.current?.click()}
+            >
+              <Plus size={13} aria-hidden="true" />
+              <span>Add Gallery Photos</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -1166,6 +1325,16 @@ export function ShopAdminPage() {
         return;
       }
 
+      const resolvedPrimaryImage =
+        (row.image ?? '').trim() ||
+        row.gallery?.[0] ||
+        getCategoryDefaultImage(row.categorySlug);
+      const resolvedGallery = normalizeGallerySelection(
+        resolvedPrimaryImage,
+        row.gallery,
+        resolvedPrimaryImage,
+      );
+
       readyInputs.push({
         name: row.name.trim(),
         categorySlug: row.categorySlug,
@@ -1174,7 +1343,8 @@ export function ShopAdminPage() {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        image: (row.image ?? '').trim() || getCategoryDefaultImage(row.categorySlug),
+        image: resolvedGallery[0],
+        gallery: resolvedGallery,
         featured: row.featured,
         packSize: variants[0].label,
         price: variants[0].price,
@@ -1220,14 +1390,25 @@ export function ShopAdminPage() {
         if (key === 'categorySlug') {
           const nextCat = value as CategorySlug;
           const isUsingDefaultImg = Object.values(CATEGORY_DEFAULT_IMAGE).includes(row.image);
+          const nextCatImg = getCategoryDefaultImage(nextCat);
           return {
             ...row,
             categorySlug: nextCat,
-            image: isUsingDefaultImg ? getCategoryDefaultImage(nextCat) : row.image,
+            image: isUsingDefaultImg ? nextCatImg : row.image,
+            gallery:
+              isUsingDefaultImg && row.gallery.length <= 1 ? [nextCatImg] : row.gallery,
           };
         }
         return { ...row, [key]: value };
       }),
+    );
+  };
+
+  const updateDraftGallery = (rowId: string, nextPrimary: string, nextGallery: string[]) => {
+    setDraftRows((prev) =>
+      prev.map((row) =>
+        row.rowId === rowId ? { ...row, image: nextPrimary, gallery: nextGallery } : row,
+      ),
     );
   };
 
@@ -1299,6 +1480,7 @@ export function ShopAdminPage() {
           'Warm aromatic blend of roasted green cardamom, cinnamon, cloves, shahi jeera, and black pepper.',
         ingredientsText: 'Green Cardamom, Cinnamon, Cloves, Shahi Jeera, Black Pepper',
         image: '/images/products/biryani-masala.jpg',
+        gallery: ['/images/products/biryani-masala.jpg'],
         featured: true,
         variants: [
           createEmptyVariant('100 g', '145', '165'),
@@ -1314,6 +1496,7 @@ export function ShopAdminPage() {
           'Traditional Andhra-style tangy red sorrel leaf pickle tempered with roasted garlic and mustard.',
         ingredientsText: 'Red Gongura Leaves, Chilli Powder, Garlic, Sesame Oil, Mustard',
         image: '/images/products/mango-pickle.jpg',
+        gallery: ['/images/products/mango-pickle.jpg'],
         featured: true,
         variants: [
           createEmptyVariant('250 g', '195', '220'),
@@ -1481,6 +1664,11 @@ export function ShopAdminPage() {
       product.variants && product.variants.length > 0
         ? product.variants
         : [{ label: product.packSize, price: product.price, mrp: product.mrp }];
+    const initialGallery = normalizeGallerySelection(
+      product.image,
+      product.gallery,
+      product.image,
+    );
     setInlineEditForm({
       name: product.name,
       categorySlug: product.categorySlug,
@@ -1489,7 +1677,8 @@ export function ShopAdminPage() {
       ingredientsText: product.ingredients.join(', '),
       storage: product.storage ?? '',
       tagsText: (product.tags ?? []).join(', '),
-      image: product.image,
+      image: initialGallery[0],
+      gallery: initialGallery,
       featured: Boolean(product.featured),
       bestSeller: Boolean(product.bestSeller),
       stockStatus: product.stockStatus,
@@ -1537,6 +1726,12 @@ export function ShopAdminPage() {
       .map((item) => item.trim())
       .filter(Boolean);
 
+    const resolvedEditGallery = normalizeGallerySelection(
+      inlineEditForm.image.trim() || getCategoryDefaultImage(inlineEditForm.categorySlug),
+      inlineEditForm.gallery,
+      getCategoryDefaultImage(inlineEditForm.categorySlug),
+    );
+
     setIsSaving(true);
     const res = await updateProduct(productId, {
       name: trimmedName,
@@ -1548,7 +1743,8 @@ export function ShopAdminPage() {
         inlineEditForm.storage.trim() ||
         'Store in a cool, airtight container away from moisture.',
       tags,
-      image: inlineEditForm.image.trim() || getCategoryDefaultImage(inlineEditForm.categorySlug),
+      image: resolvedEditGallery[0],
+      gallery: resolvedEditGallery,
       featured: inlineEditForm.featured,
       bestSeller: inlineEditForm.bestSeller,
       stockStatus: inlineEditForm.stockStatus,
@@ -2456,11 +2652,12 @@ export function ShopAdminPage() {
                         <ProductImageField
                           selectId={`edit-img-${editingProduct.id}`}
                           value={inlineEditForm.image}
+                          gallery={inlineEditForm.gallery}
                           fallbackImage={getCategoryDefaultImage(inlineEditForm.categorySlug)}
                           customAriaLabel={`Custom image URL for ${editingProduct.name}`}
-                          onChange={(nextImage) =>
+                          onChangeGallery={(nextImage, nextGallery) =>
                             setInlineEditForm((prev) =>
-                              prev ? { ...prev, image: nextImage } : prev,
+                              prev ? { ...prev, image: nextImage, gallery: nextGallery } : prev,
                             )
                           }
                           onError={(msg) => setModalError(msg)}
@@ -2971,6 +3168,7 @@ export function ShopAdminPage() {
                               ...row,
                               rowId: createUid('row'),
                               name: row.name ? `${row.name} (Copy)` : '',
+                              gallery: [...row.gallery],
                               variants: row.variants.map((v) => ({ ...v, id: createUid('var') })),
                             },
                           ])
@@ -3037,10 +3235,13 @@ export function ShopAdminPage() {
                       <ProductImageField
                         selectId={`img-${row.rowId}`}
                         value={row.image}
+                        gallery={row.gallery}
                         fallbackImage={getCategoryDefaultImage(row.categorySlug)}
                         customAriaLabel={`Row ${idx + 1} custom image URL`}
                         showThumb
-                        onChange={(nextImage) => updateDraftField(row.rowId, 'image', nextImage)}
+                        onChangeGallery={(nextImage, nextGallery) =>
+                          updateDraftGallery(row.rowId, nextImage, nextGallery)
+                        }
                         onError={(msg) => setStatusMessage({ tone: 'error', text: msg })}
                       />
                     </div>

@@ -537,4 +537,54 @@ describe('Superadmin Console & Role-Based Authentication Flows', () => {
     expect(await screen.findByText(/^Deleted category "Dry Fruits & Nuts"\.$/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete category Dry Fruits & Nuts' })).not.toBeInTheDocument();
   });
+
+  it('allows Admin to attach multiple product images from dropdown and device gallery and shows carousel on ProductDetailPage', async () => {
+    const user = userEvent.setup();
+    await fetch('/api/auth/setup-owner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Owner Rao',
+        email: 'owner@sssmasala.in',
+        password: 'OwnerPass123!',
+      }),
+    });
+
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: /Store Admin/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Products/i }));
+    await user.click(screen.getByRole('tab', { name: /Add Products/i }));
+
+    await user.type(screen.getByLabelText(/Product Name \*/i), 'Royal Garam Mix');
+    const priceInputs = screen.getAllByPlaceholderText(/Price ₹/i);
+    await user.type(priceInputs[0], '180');
+    await user.type(priceInputs[1], '340');
+
+    // Append a second preset image from dropdown
+    const addDropdown = screen.getByLabelText(/Add another product image from dropdown/i);
+    await user.selectOptions(addDropdown, '/images/products/coriander-powder.jpg');
+
+    // Append 2 more images from device Gallery picker
+    const appendGalleryInput = screen.getByLabelText(
+      /Add additional gallery images for Row 1 custom image URL/i,
+    ) as HTMLInputElement;
+    const svgA = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"></svg>'], 'mix-a.svg', {
+      type: 'image/svg+xml',
+    });
+    const svgB = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"></svg>'], 'mix-b.svg', {
+      type: 'image/svg+xml',
+    });
+    await user.upload(appendGalleryInput, [svgA, svgB]);
+
+    expect(await screen.findByText(/Product Images \(4\/12\)/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Publish 1 Product\(s\) to Store/i }));
+    expect(await screen.findByText(/Published 1 new product\(s\)/i)).toBeInTheDocument();
+
+    cleanup();
+    renderAt('/product/royal-garam-mix');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Royal Garam Mix' })).toBeInTheDocument();
+    const galleryGroup = screen.getByRole('group', { name: /Product gallery images/i });
+    expect(within(galleryGroup).getAllByRole('button')).toHaveLength(4);
+  });
 });

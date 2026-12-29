@@ -415,7 +415,27 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           : v,
       );
 
-      const nextImage = updates.image !== undefined ? updates.image.trim() : target.image;
+      const incomingGallery = Array.isArray(updates.gallery)
+        ? Array.from(new Set(updates.gallery.map((g) => g.trim()).filter(Boolean))).slice(0, 12)
+        : undefined;
+      const nextImage =
+        updates.image !== undefined
+          ? updates.image.trim()
+          : incomingGallery?.[0] ?? target.image;
+      const resolvedPrimaryImage = nextImage || target.image;
+      const resolvedGallery =
+        incomingGallery && incomingGallery.length > 0
+          ? [
+              resolvedPrimaryImage,
+              ...incomingGallery.filter((g) => g !== resolvedPrimaryImage),
+            ].slice(0, 12)
+          : nextImage && nextImage !== target.image
+            ? [
+                nextImage,
+                ...(target.gallery ?? []).filter((g) => g !== target.image && g !== nextImage),
+              ]
+            : target.gallery;
+
       const mergedLocal: Product = {
         ...target,
         ...updates,
@@ -425,11 +445,8 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         price: nextPrice,
         packSize: nextPackSize,
         variants: syncedVariants,
-        image: nextImage || target.image,
-        gallery:
-          nextImage && nextImage !== target.image
-            ? [nextImage, ...(target.gallery ?? []).filter((g) => g !== target.image && g !== nextImage)]
-            : target.gallery,
+        image: resolvedPrimaryImage,
+        gallery: resolvedGallery,
       };
       if (nextMrp && nextMrp > nextPrice) {
         mergedLocal.mrp = nextMrp;
@@ -455,6 +472,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
             storage: mergedLocal.storage,
             tags: mergedLocal.tags,
             image: mergedLocal.image,
+            gallery: mergedLocal.gallery,
             featured: mergedLocal.featured,
             bestSeller: mergedLocal.bestSeller,
             stockStatus: mergedLocal.stockStatus,
