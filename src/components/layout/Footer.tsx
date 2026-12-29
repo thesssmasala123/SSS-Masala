@@ -16,7 +16,9 @@ export function Footer() {
       <div className="container">
         <div className={styles.grid}>
           <div>
-            <p className={styles.brandHeading}>{settings.brandName}</p>
+            <p className={styles.brandHeading}>
+              {settings.brandName} <sup style={{ fontSize: '0.58em', fontWeight: 700 }}>TM</sup>
+            </p>
             <p className={styles.brandDesc}>{settings.brandPromise}</p>
             <p className={styles.demoNote}>{settings.demoNoticeShort}</p>
           </div>

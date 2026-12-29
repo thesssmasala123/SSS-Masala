@@ -235,13 +235,23 @@ export function LoginPage() {
           <div key={mode} className={`${styles.formPanel} ${styles.formModeAnimate}`}>
             <div className={styles.formInner}>
             <div className={styles.brandHeader}>
-              <img
-                src="/images/sss-brand-logo.jpg"
-                alt=""
-                aria-hidden="true"
-                className={styles.brandMark}
-              />
-              <span className={styles.brandWordmark}>{settings.brandName}</span>
+              <span className={styles.brandLogoWrap}>
+                <img
+                  src="/images/sss-brand-logo.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.brandMark}
+                />
+                <span className={styles.logoTmBadge} aria-hidden="true">
+                  TM
+                </span>
+              </span>
+              <span className={styles.brandWordmarkRow}>
+                <span className={styles.brandWordmark}>{settings.brandName}</span>
+                <span className={styles.brandTmBadge} aria-hidden="true">
+                  TM
+                </span>
+              </span>
             </div>
 
             <div className={styles.titleBlock}>

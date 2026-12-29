@@ -259,16 +259,26 @@ export function SiteHeader() {
             </button>
 
             <Link to="/" className={styles.brand}>
-              <img
-                src="/images/sss-brand-logo.jpg"
-                alt=""
-                aria-hidden="true"
-                className={styles.brandMark}
-                width={50}
-                height={50}
-              />
+              <span className={styles.brandLogoWrap}>
+                <img
+                  src="/images/sss-brand-logo.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className={styles.brandMark}
+                  width={56}
+                  height={56}
+                />
+                <span className={styles.logoTmBadge} aria-hidden="true">
+                  TM
+                </span>
+              </span>
               <span className={styles.brandText}>
-                <span className={styles.brandName}>{settings.brandName}</span>
+                <span className={styles.brandNameRow}>
+                  <span className={styles.brandName}>{settings.brandName}</span>
+                  <span className={styles.brandTmSup} aria-hidden="true">
+                    TM
+                  </span>
+                </span>
                 <span className={styles.brandTag}>{settings.tagline}</span>
               </span>
             </Link>
