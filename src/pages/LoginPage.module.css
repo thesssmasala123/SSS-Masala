@@ -125,15 +125,6 @@
   margin-bottom: var(--space-1);
 }
 
-.brandLogoWrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-}
-
 .brandMark {
   width: 48px;
   height: 48px;
@@ -142,44 +133,12 @@
   border: 1px solid var(--color-border);
 }
 
-.logoTmBadge {
-  position: absolute;
-  top: 11px;
-  right: -3px;
-  width: 11px;
-  height: 11px;
-  border-radius: var(--radius-pill);
-  background: #ffffff;
-  border: 1px solid var(--color-espresso);
-  color: var(--color-espresso);
-  font-size: 5px;
-  font-weight: 800;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.brandWordmarkRow {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 2px;
-}
-
 .brandWordmark {
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-primary);
-}
-
-.brandTmBadge {
-  color: var(--color-espresso);
-  font-size: 0.48rem;
-  font-weight: 700;
-  line-height: 1;
-  margin-top: -1px;
 }
 
 .titleBlock {
