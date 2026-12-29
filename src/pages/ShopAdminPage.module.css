@@ -1234,6 +1234,7 @@
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--color-text);
+  white-space: nowrap;
 }
 
 .photoStudioActions {
@@ -1423,13 +1424,13 @@
 /* Attached Photos Fluid Thumbnail Strip */
 .attachedGalleryGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(76px, 88px));
   gap: 10px;
 }
 
 @media (min-width: 640px) {
   .attachedGalleryGrid {
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(84px, 94px));
   }
 }
 
@@ -1507,12 +1508,15 @@
 
 .addMoreTileBtn {
   aspect-ratio: 1 / 1;
+  padding: 6px;
   border-radius: var(--radius-md);
   border: 1.5px dashed var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-primary);
-  font-size: var(--text-xs);
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1912,7 +1916,7 @@
 @media (min-width: 961px) {
   .editSideCol {
     position: sticky;
-    top: 96px;
+    top: 136px;
   }
 }
 

@@ -2535,6 +2535,28 @@ export function ShopAdminPage() {
                     </div>
 
                     <div className={styles.editSectionCard}>
+                      <div>
+                        <h3 className={styles.editCardTitle}>Product Images &amp; Gallery</h3>
+                        <p className={styles.editCardHint}>
+                          Upload multiple photos or browse store presets. First image is used as the product cover.
+                        </p>
+                      </div>
+                      <ProductImageField
+                        selectId={`edit-img-${editingProduct.id}`}
+                        value={inlineEditForm.image}
+                        gallery={inlineEditForm.gallery}
+                        fallbackImage={getCategoryDefaultImage(inlineEditForm.categorySlug)}
+                        customAriaLabel={`Custom image URL for ${editingProduct.name}`}
+                        onChangeGallery={(nextImage, nextGallery) =>
+                          setInlineEditForm((prev) =>
+                            prev ? { ...prev, image: nextImage, gallery: nextGallery } : prev,
+                          )
+                        }
+                        onError={(msg) => setModalError(msg)}
+                      />
+                    </div>
+
+                    <div className={styles.editSectionCard}>
                       <h3 className={styles.editCardTitle}>Ingredients, Storage &amp; Tags</h3>
                       <div className={styles.fieldGroup}>
                         <label
@@ -2600,7 +2622,7 @@ export function ShopAdminPage() {
                     </div>
                   </div>
 
-                  {/* RIGHT COLUMN: Live Customer Preview, Photo, Category & Status */}
+                  {/* RIGHT COLUMN: Live Customer Preview, Category & Status */}
                   <div className={styles.editSideCol}>
                     <div className={styles.editSectionCard}>
                       <h3 className={styles.editCardTitle}>Live Storefront Preview</h3>
@@ -2620,6 +2642,11 @@ export function ShopAdminPage() {
                             )}
                             {inlineEditForm.bestSeller && (
                               <span className={styles.pillGold}>Best Seller</span>
+                            )}
+                            {inlineEditForm.gallery.length > 1 && (
+                              <span className={styles.pillGreen}>
+                                {inlineEditForm.gallery.length} Photos
+                              </span>
                             )}
                             {inlineEditForm.stockStatus === 'out_of_stock' && (
                               <span className={styles.pillRed}>Out of Stock</span>
@@ -2661,23 +2688,6 @@ export function ShopAdminPage() {
                             )}
                           </div>
                         </div>
-                      </div>
-
-                      <div className={styles.fieldGroup}>
-                        <span className={styles.fieldLabel}>Product Image</span>
-                        <ProductImageField
-                          selectId={`edit-img-${editingProduct.id}`}
-                          value={inlineEditForm.image}
-                          gallery={inlineEditForm.gallery}
-                          fallbackImage={getCategoryDefaultImage(inlineEditForm.categorySlug)}
-                          customAriaLabel={`Custom image URL for ${editingProduct.name}`}
-                          onChangeGallery={(nextImage, nextGallery) =>
-                            setInlineEditForm((prev) =>
-                              prev ? { ...prev, image: nextImage, gallery: nextGallery } : prev,
-                            )
-                          }
-                          onError={(msg) => setModalError(msg)}
-                        />
                       </div>
                     </div>
 
