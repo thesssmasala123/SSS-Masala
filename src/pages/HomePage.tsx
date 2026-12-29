@@ -84,11 +84,11 @@ export function HomePage() {
   return (
     <>
       <section className={styles.heroSection} aria-labelledby="hero-heading">
-        <div className={styles.heroSlide}>
-          <h1 id="hero-heading" className="sr-only">
-            {currentSlide.headline}
-          </h1>
+        <h1 id="hero-heading" className="sr-only">
+          {currentSlide.headline}
+        </h1>
 
+        <div className={styles.heroSlide}>
           {currentProduct && (
             <Link
               key={currentProduct.id}
@@ -106,24 +106,23 @@ export function HomePage() {
               />
             </Link>
           )}
-          <div className={styles.heroOverlay} aria-hidden="true" />
+        </div>
 
-          <div className={styles.heroContentWrap}>
-            <div className={styles.dots} aria-hidden="true">
-              {allProducts.map((product, idx) => (
-                <span
-                  key={product.id}
-                  className={`${styles.dotIndicator} ${
-                    idx === safeProductIdx ? styles.dotActive : ''
-                  }`}
-                />
-              ))}
-            </div>
-            <a href="#all-products-section" className={styles.scrollCueBtn}>
-              <span>Browse All {allProducts.length} Products</span>
-              <ArrowDown size={16} aria-hidden="true" />
-            </a>
+        <div className={styles.heroContentWrap}>
+          <div className={styles.dots} aria-hidden="true">
+            {allProducts.map((product, idx) => (
+              <span
+                key={product.id}
+                className={`${styles.dotIndicator} ${
+                  idx === safeProductIdx ? styles.dotActive : ''
+                }`}
+              />
+            ))}
           </div>
+          <a href="#all-products-section" className={styles.scrollCueBtn}>
+            <span>Browse All {allProducts.length} Products</span>
+            <ArrowDown size={16} aria-hidden="true" />
+          </a>
         </div>
       </section>
 

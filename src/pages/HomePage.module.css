@@ -3,23 +3,23 @@
   position: relative;
   background-color: var(--color-espresso);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .heroSlide {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 230px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  min-height: 220px;
+  overflow: hidden;
 }
 
 @media (min-width: 640px) {
   .heroSlide {
     aspect-ratio: auto;
-    height: clamp(460px, calc(100vw * 0.48), 660px);
-    max-height: calc(100svh - 135px);
+    height: clamp(430px, calc(100vw * 0.45), 600px);
+    max-height: calc(100svh - 195px);
   }
 }
 
@@ -35,7 +35,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 46%;
 }
 
 .heroBgSlideNext {
@@ -53,32 +53,26 @@
   }
 }
 
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(18, 9, 5, 0) 68%,
-    rgba(18, 9, 5, 0.45) 100%
-  );
-}
-
 .heroContentWrap {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-inline: var(--space-4);
-  padding-bottom: clamp(0.75rem, 2vw, 1.35rem);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: linear-gradient(180deg, rgba(24, 13, 9, 0.94) 0%, #160c08 100%);
+  border-top: 1px solid rgba(244, 183, 64, 0.25);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  pointer-events: none;
+  gap: 6px;
 }
 
-.heroContentWrap a {
-  pointer-events: auto;
+@media (min-width: 640px) {
+  .heroContentWrap {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-5);
+    padding-block: var(--space-3);
+  }
 }
 
 .dots {
