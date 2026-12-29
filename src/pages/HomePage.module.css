@@ -10,7 +10,7 @@
 .heroBannerStage {
   position: relative;
   width: 100%;
-  height: clamp(222px, 56vw, 310px);
+  height: clamp(232px, 58vw, 296px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -46,6 +46,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
   height: 100%;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   text-decoration: none;
@@ -54,11 +56,11 @@
 }
 
 .heroSlideEnter .heroDishRing {
-  animation: heroBowlReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: heroBowlReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .heroSlideEnter .heroTitleBlock {
-  animation: heroTitleFade 0.42s ease-out forwards;
+  animation: heroTitleFade 0.32s ease-out forwards;
 }
 
 @keyframes heroBowlReveal {
@@ -410,10 +412,98 @@
   transform: translateY(-1px);
 }
 
-/* Desktop & Tablet Full Widescreen Layout (matches 1st reference screenshot cleanly) */
+/* Large Phones & Small Tablets (540px - 767px) */
+@media (min-width: 540px) {
+  .heroBannerStage {
+    height: clamp(290px, 44vw, 352px);
+  }
+
+  .heroPackSlide {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .heroLeftCol {
+    max-width: 340px;
+  }
+
+  .heroCrestLogo {
+    width: clamp(72px, 11vw, 96px);
+  }
+
+  .heroPrimaryTitle {
+    font-size: clamp(1.32rem, 3.6vw, 1.9rem);
+  }
+
+  .heroSecondaryTitle {
+    font-size: clamp(1.06rem, 2.9vw, 1.5rem);
+  }
+
+  .heroTaglineText {
+    font-size: clamp(0.74rem, 1.8vw, 0.92rem);
+  }
+
+  .heroSealsRow {
+    max-width: 290px;
+    gap: 6px;
+  }
+
+  .heroSealCircle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .heroSealCircle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .heroSealLabel {
+    font-size: 7.5px;
+    max-width: 60px;
+  }
+
+  .heroDishRing {
+    width: clamp(154px, 25vw, 206px);
+    height: clamp(154px, 25vw, 206px);
+    border-width: 6px;
+  }
+
+  .heroBadgeTop {
+    top: 8%;
+    right: 5%;
+    width: 52px;
+    height: 52px;
+  }
+
+  .heroBadgeTopTitle {
+    font-size: 12px;
+  }
+
+  .heroBadgeTopSub {
+    font-size: 6.5px;
+  }
+
+  .heroBadgeQuality {
+    top: 40%;
+    right: 4%;
+    width: 56px;
+    height: 56px;
+  }
+
+  .heroBadgeQualityText {
+    font-size: 7px;
+  }
+
+  .heroLeafPill {
+    font-size: 9.5px;
+    padding: 3px 10px;
+  }
+}
+
+/* Tablets & Desktop Widescreen Layout (matches desktop reference cleanly across iPads & laptops) */
 @media (min-width: 768px) {
   .heroBannerStage {
-    height: clamp(435px, 38vw, 535px);
+    height: clamp(340px, 39vw, 445px);
   }
 
   .heroPackSlide {
@@ -423,11 +513,11 @@
   .heroLeftCol {
     width: 45%;
     max-width: 550px;
-    padding-bottom: 48px;
+    padding-bottom: 58px;
   }
 
   .heroCrestLogo {
-    width: clamp(98px, 8.8vw, 134px);
+    width: clamp(88px, 8.6vw, 134px);
     margin-bottom: var(--space-1);
   }
 
@@ -436,11 +526,11 @@
   }
 
   .heroPrimaryTitle {
-    font-size: clamp(2rem, 3.5vw, 3.4rem);
+    font-size: clamp(1.68rem, 3.3vw, 3.35rem);
   }
 
   .heroSecondaryTitle {
-    font-size: clamp(1.6rem, 2.65vw, 2.5rem);
+    font-size: clamp(1.36rem, 2.55vw, 2.45rem);
     margin-top: 3px;
   }
 
@@ -670,8 +760,19 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .heroBannerStage {
+    height: clamp(415px, 36vw, 520px);
+  }
+
+  .heroLeftCol {
+    padding-bottom: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .heroBgSlideNext {
+  .heroSlideEnter .heroDishRing,
+  .heroSlideEnter .heroTitleBlock {
     animation: none !important;
   }
 }

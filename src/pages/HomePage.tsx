@@ -8,7 +8,7 @@ import { DEFAULT_STORE_SETTINGS, useSiteSettings } from '../context/SiteSettings
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './HomePage.module.css';
 
-const HERO_SLIDE_INTERVAL_MS = 2800;
+const HERO_SLIDE_INTERVAL_MS = 1900;
 
 interface HeroPackPalette {
   primaryText: string;
@@ -107,6 +107,7 @@ export function HomePage() {
 
   // Classic auto-sliding single-product showcase index (cycles all store products)
   const [slideIdx, setSlideIdx] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
 
   // Category filter tab for the full product grid below the banner
   const [activeTab, setActiveTab] = useState<string>('all');
@@ -124,14 +125,14 @@ export function HomePage() {
     : '';
   const waveId = currentProduct ? currentProduct.slug.replace(/[^a-z0-9]/gi, '') : 'default';
 
-  // Continuously auto-advance one product at a time every 2.8 seconds
+  // Continuously auto-advance one product at a time every 1.9 seconds (pauses on hover/focus)
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || isHeroPaused) return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % productCount);
     }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [productCount]);
+  }, [productCount, isHeroPaused]);
 
   const displayedProducts =
     activeTab === 'all'
@@ -142,7 +143,12 @@ export function HomePage() {
 
   return (
     <>
-      <section className={styles.heroSection} aria-labelledby="hero-heading">
+      <section
+        className={styles.heroSection}
+        aria-labelledby="hero-heading"
+        onMouseEnter={() => setIsHeroPaused(true)}
+        onMouseLeave={() => setIsHeroPaused(false)}
+      >
         <h1 id="hero-heading" className="sr-only">
           {currentSlide.headline}
         </h1>
