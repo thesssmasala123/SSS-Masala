@@ -10,6 +10,26 @@ import styles from './HomePage.module.css';
 
 const HERO_SLIDE_INTERVAL_MS = 2800;
 
+const HERO_PRODUCT_BANNER_SLUGS = new Set([
+  'mirchi-powder',
+  'coriander-powder',
+  'turmeric-powder',
+  'coconut-powder',
+  'rasam-powder',
+  'sambar-powder',
+  'biryani-masala',
+  'tamarind-leaves-powder',
+  'groundnut-seeds-powder',
+  'pappula-talimpu-powder',
+  'ginger-garlic-paste',
+  'dosa-batter',
+  'idli-batter',
+  'mango-pickle',
+  'tomato-pickle',
+  'lemon-pickle',
+  'chicken-pickle',
+]);
+
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
@@ -39,6 +59,11 @@ export function HomePage() {
   const safeProductIdx = slideIdx % productCount;
   const currentProduct = allProducts[safeProductIdx];
   const currentSlide = heroSlides[slideIdx % heroSlides.length];
+  const heroImageSrc = currentProduct
+    ? HERO_PRODUCT_BANNER_SLUGS.has(currentProduct.slug)
+      ? `/images/hero/products/${currentProduct.slug}.jpg`
+      : currentProduct.image
+    : '';
 
   // Continuously auto-advance one product at a time every 2.8 seconds
   useEffect(() => {
@@ -59,16 +84,6 @@ export function HomePage() {
   return (
     <>
       <section className={styles.heroSection} aria-labelledby="hero-heading">
-        {currentProduct && (
-          <img
-            src={currentProduct.image}
-            alt=""
-            aria-hidden="true"
-            className={styles.heroBackdropImg}
-          />
-        )}
-        <div className={styles.heroOverlay} aria-hidden="true" />
-
         <div className={styles.heroSlide}>
           <h1 id="hero-heading" className="sr-only">
             {currentSlide.headline}
@@ -82,15 +97,16 @@ export function HomePage() {
               className={styles.heroMediaLink}
             >
               <img
-                src={currentProduct.image}
+                src={heroImageSrc}
                 alt={currentProduct.name}
                 className={`${styles.heroBgImg} ${styles.heroBgSlideNext}`}
-                width={1024}
-                height={1024}
+                width={1376}
+                height={768}
                 loading="eager"
               />
             </Link>
           )}
+          <div className={styles.heroOverlay} aria-hidden="true" />
 
           <div className={styles.heroContentWrap}>
             <div className={styles.dots} aria-hidden="true">
