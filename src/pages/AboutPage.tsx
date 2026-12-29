@@ -28,6 +28,7 @@ export function AboutPage() {
     title: 'About Us',
     description:
       'About THE SSS MASALA & KIRANA — a registered spice processing and food unit in YSR Kadapa, Andhra Pradesh.',
+    canonicalPath: '/about',
   });
 
   return (

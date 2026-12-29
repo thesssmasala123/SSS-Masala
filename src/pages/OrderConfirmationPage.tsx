@@ -24,6 +24,7 @@ export function OrderConfirmationPage() {
     title: 'Order Confirmation',
     description:
       'Order confirmation summary saved by the THE SSS MASALA & KIRANA storefront.',
+    noIndex: true,
   });
 
   const { settings } = useSiteSettings();

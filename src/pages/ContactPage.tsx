@@ -29,7 +29,8 @@ export function ContactPage() {
   usePageMeta({
     title: 'Contact Us',
     description:
-      'Contact THE SSS MASALA & KIRANA and submit product or bulk pack enquiries saved directly to our database.',
+      'Contact THE SSS MASALA & KIRANA in YSR Kadapa for retail orders, bulk spice enquiries, and support.',
+    canonicalPath: '/contact',
   });
 
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_CONTACT);

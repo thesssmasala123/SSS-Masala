@@ -12,10 +12,11 @@ export function PolicyPage() {
   const policy = policySlug ? POLICY_DOCUMENTS[policySlug] : undefined;
 
   usePageMeta({
-    title: policy ? policy.title : 'Store Policies (Placeholder Templates)',
+    title: policy ? policy.title : 'Store Policies',
     description:
       policy?.lastUpdatedNote ??
-      'Informational shipping, returns, privacy, and terms templates prepared for owner review.',
+      'Shipping, returns, privacy, and store terms for THE SSS MASALA & KIRANA.',
+    canonicalPath: policy ? `/policies/${policySlug}` : '/policies',
   });
 
   if (!policySlug) {

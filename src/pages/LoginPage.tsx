@@ -53,6 +53,7 @@ export function LoginPage() {
           : 'Welcome Back — Sign In or Register',
     description:
       'Sign in or create a THE SSS MASALA & KIRANA account to track your orders and save delivery addresses.',
+    noIndex: true,
   });
 
   const navigateAfterAuth = (role: string) => {

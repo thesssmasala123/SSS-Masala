@@ -17,7 +17,8 @@ export function CartPage() {
   usePageMeta({
     title: 'Shopping Cart',
     description:
-      'Review items in your sample shopping cart, adjust quantities, and proceed to the demonstration checkout.',
+      'Review selected spices, masalas, batters, and pickles in your shopping cart before checkout.',
+    noIndex: true,
   });
 
   const {

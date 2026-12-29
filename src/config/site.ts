@@ -1,5 +1,8 @@
+export const SITE_URL = 'https://sss-masala.vercel.app';
+
 export const SITE_CONFIG = {
   brandName: 'THE SSS MASALA & KIRANA',
+  siteUrl: SITE_URL,
   shortName: 'SSS Masala',
   workingPrdTitle: 'Spice & Pickle',
   tagline: 'Authentic Spice Powders, Podis, Batters & Pickles',

@@ -20,6 +20,7 @@ import { useCart } from '../context/CartContext';
 import { useCatalogue } from '../context/CatalogueContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useWishlist } from '../context/WishlistContext';
+import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../services/analyticsService';
 import {
@@ -84,11 +85,71 @@ export function ProductDetailPage() {
   const { addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
+  const productMetaImage = product?.image && !product.image.startsWith('data:')
+    ? `${SITE_CONFIG.siteUrl}${product.image.startsWith('/') ? product.image : `/${product.image}`}`
+    : `${SITE_CONFIG.siteUrl}/images/sss-brand-logo.jpg`;
+
+  const productJsonLd = product
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description,
+          sku: product.id,
+          category: product.category,
+          image: productMetaImage,
+          brand: {
+            '@type': 'Brand',
+            name: SITE_CONFIG.brandName,
+          },
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_CONFIG.siteUrl}/product/${product.slug}`,
+            priceCurrency: 'INR',
+            price: product.variants?.[0]?.price ?? product.price,
+            availability:
+              product.stockStatus === 'out_of_stock'
+                ? 'https://schema.org/OutOfStock'
+                : 'https://schema.org/InStock',
+            seller: {
+              '@type': 'Organization',
+              name: SITE_CONFIG.brandName,
+            },
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_CONFIG.siteUrl}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: product.category,
+              item: `${SITE_CONFIG.siteUrl}/category/${product.categorySlug}`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.name,
+              item: `${SITE_CONFIG.siteUrl}/product/${product.slug}`,
+            },
+          ],
+        },
+      ]
+    : undefined;
+
   usePageMeta({
     title: product ? `${product.name} (${product.packSize})` : 'Product Not Found',
     description:
       product?.description ??
-      'The requested sample product could not be found in our catalogue.',
+      'The requested spice, masala, batter, or pickle product could not be found in our store.',
+    canonicalPath: product ? `/product/${product.slug}` : undefined,
+    image: product?.image,
+    ogType: product ? 'product' : 'website',
+    noIndex: !product,
+    jsonLd: productJsonLd,
   });
 
   if (!product) {

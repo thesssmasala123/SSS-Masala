@@ -341,4 +341,37 @@ describe('Routes, Accessibility Landmarks & Interactive Controls', () => {
     await user.click(within(recentSection).getByRole('button', { name: /Clear History/i }));
     expect(screen.queryByRole('region', { name: /Recently Viewed Products/i })).not.toBeInTheDocument();
   });
+
+  it('sets canonical URL, robots index/noindex directives, and Product/FAQ JSON-LD structured data per route', async () => {
+    const productView = renderRoute('/product/mirchi-powder');
+    expect(document.title).toContain('Chilli Powder');
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://sss-masala.vercel.app/product/mirchi-powder',
+    );
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'index, follow, max-image-preview:large',
+    );
+    const jsonLd = document.getElementById('sss-page-jsonld')?.textContent ?? '';
+    expect(jsonLd).toContain('"@type":"Product"');
+    expect(jsonLd).toContain('"priceCurrency":"INR"');
+    productView.unmount();
+
+    const faqView = renderRoute('/faq');
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://sss-masala.vercel.app/faq',
+    );
+    expect(document.getElementById('sss-page-jsonld')?.textContent ?? '').toContain(
+      '"@type":"FAQPage"',
+    );
+    faqView.unmount();
+
+    renderRoute('/cart');
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow',
+    );
+  });
 });

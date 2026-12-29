@@ -7,6 +7,7 @@ import { SortControl } from '../components/store/SortControl';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useCatalogue } from '../context/CatalogueContext';
+import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { SortOption } from '../types/store';
 import styles from './CategoryPage.module.css';
@@ -28,7 +29,34 @@ export function CategoryPage() {
     title: category ? category.name : 'Category Not Found',
     description:
       category?.shortDescription ??
-      'Requested spice or pickle category could not be found in the sample catalogue.',
+      'Requested spice or pickle category could not be found in THE SSS MASALA & KIRANA catalogue.',
+    canonicalPath: category ? `/category/${category.slug}` : undefined,
+    image: category?.image,
+    noIndex: !category,
+    jsonLd: category
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: category.name,
+            description: category.shortDescription,
+            url: `${SITE_CONFIG.siteUrl}/category/${category.slug}`,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_CONFIG.siteUrl}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: category.name,
+                item: `${SITE_CONFIG.siteUrl}/category/${category.slug}`,
+              },
+            ],
+          },
+        ]
+      : undefined,
   });
 
   const products = useMemo(() => {

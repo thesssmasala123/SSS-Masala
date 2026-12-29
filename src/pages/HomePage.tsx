@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { useCatalogue } from '../context/CatalogueContext';
+import { SITE_CONFIG } from '../config/site';
 import { DEFAULT_STORE_SETTINGS, useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './HomePage.module.css';
@@ -94,13 +95,25 @@ function prefersReducedMotion(): boolean {
 }
 
 export function HomePage() {
+  const { categories, products: allProducts, getBestSellers, queryProducts } = useCatalogue();
   usePageMeta({
     title: 'Indian Masalas, Spices & Pickles',
     description:
-      'Explore all THE SSS MASALA & KIRANA spice powders, masalas, podis, fresh batters, ginger-garlic paste, and pickles.',
+      'Explore pure, hygienically packed Indian spice powders, masalas, podis, fresh batters, ginger-garlic paste, and homestyle pickles from THE SSS MASALA & KIRANA.',
+    canonicalPath: '/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `${SITE_CONFIG.brandName} Product Catalogue`,
+      numberOfItems: allProducts.length,
+      itemListElement: allProducts.slice(0, 12).map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `${SITE_CONFIG.siteUrl}/product/${p.slug}`,
+        name: p.name,
+      })),
+    },
   });
-
-  const { categories, products: allProducts, getBestSellers, queryProducts } = useCatalogue();
   const { settings } = useSiteSettings();
   const heroSlides =
     settings.heroSlides.length > 0 ? settings.heroSlides : DEFAULT_STORE_SETTINGS.heroSlides;

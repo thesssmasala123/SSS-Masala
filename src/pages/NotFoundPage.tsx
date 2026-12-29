@@ -7,6 +7,7 @@ export function NotFoundPage() {
   usePageMeta({
     title: 'Page Not Found',
     description: 'The requested storefront page could not be found.',
+    noIndex: true,
   });
 
   return (

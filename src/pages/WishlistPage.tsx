@@ -15,6 +15,7 @@ export function WishlistPage() {
     title: 'Saved Wishlist',
     description:
       'View and manage your saved THE SSS MASALA & KIRANA spice powders, masalas, batters, and pickles.',
+    noIndex: true,
   });
 
   const { wishlistIds, clearWishlist } = useWishlist();

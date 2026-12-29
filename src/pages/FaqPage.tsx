@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { FAQ_ITEMS } from '../data/content';
+import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import styles from './FaqPage.module.css';
 
@@ -10,7 +11,21 @@ export function FaqPage() {
   usePageMeta({
     title: 'Frequently Asked Questions',
     description:
-      'Guidance on storing Indian masalas and pickles, pack sizes, and how the static storefront demo works.',
+      'Answers on storing Indian spice powders, masalas, fresh batters, and pickles, pack sizes, and ordering from THE SSS MASALA & KIRANA.',
+    canonicalPath: '/faq',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+      url: `${SITE_CONFIG.siteUrl}/faq`,
+    },
   });
 
   const [openIds, setOpenIds] = useState<string[]>([FAQ_ITEMS[0].id]);

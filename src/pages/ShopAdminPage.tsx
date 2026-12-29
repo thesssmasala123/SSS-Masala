@@ -785,6 +785,7 @@ export function ShopAdminPage() {
     title: 'Store Admin — Superadmin Console',
     description:
       'Manage products, prices, customer orders, enquiries, storefront settings, and team roles.',
+    noIndex: true,
   });
 
   const navigate = useNavigate();

@@ -53,6 +53,7 @@ export function CheckoutPage() {
     title: 'Checkout — Cash on Delivery & Order Enquiry',
     description:
       'Submit your order with Cash on Delivery or Order Enquiry. Saved securely to our MongoDB order system with zero online card/UPI processing.',
+    noIndex: true,
   });
 
   const navigate = useNavigate();

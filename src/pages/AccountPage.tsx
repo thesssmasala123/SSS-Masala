@@ -44,6 +44,7 @@ export function AccountPage() {
     title: 'My Account & Order History',
     description:
       'View your placed Cash on Delivery & Enquiry orders, manage saved delivery addresses, and reorder pantry favourites.',
+    noIndex: true,
   });
 
   const navigate = useNavigate();

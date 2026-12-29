@@ -9,6 +9,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useWishlist } from '../context/WishlistContext';
 import { useCatalogue } from '../context/CatalogueContext';
+import { SITE_CONFIG } from '../config/site';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { PriceRangeKey, SortOption } from '../types/store';
 import styles from './ShopPage.module.css';
@@ -19,7 +20,14 @@ export function ShopPage() {
   usePageMeta({
     title: 'Shop All Spices, Masalas & Pickles',
     description:
-      'Search, filter, and sort our sample Indian masala, spice powder, whole spice, pickle, and combo pack catalogue.',
+      'Browse pure spice powders, aromatic masalas, roasted podis, fresh batters, and traditional pickles from THE SSS MASALA & KIRANA.',
+    canonicalPath: '/shop',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `Shop All Products — ${SITE_CONFIG.brandName}`,
+      url: `${SITE_CONFIG.siteUrl}/shop`,
+    },
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
