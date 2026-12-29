@@ -1,22 +1,14 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductGrid } from '../components/store/ProductGrid';
 import { Button } from '../components/ui/Button';
 import { useCatalogue } from '../context/CatalogueContext';
 import { DEFAULT_STORE_SETTINGS, useSiteSettings } from '../context/SiteSettingsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { formatINR } from '../utils/formatCurrency';
 import styles from './HomePage.module.css';
 
 const HERO_SLIDE_INTERVAL_MS = 2800;
-
-const HERO_PRODUCT_SLUGS_BY_SLIDE = [
-  ['mirchi-powder', 'sambar-powder', 'chicken-pickle'],
-  ['dosa-batter', 'ginger-garlic-paste', 'idli-batter'],
-  ['biryani-masala', 'rasam-powder', 'turmeric-powder'],
-  ['mango-pickle', 'tomato-pickle', 'lemon-pickle'],
-] as const;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -37,37 +29,25 @@ export function HomePage() {
   const heroSlides =
     settings.heroSlides.length > 0 ? settings.heroSlides : DEFAULT_STORE_SETTINGS.heroSlides;
 
-  // Classic auto-sliding product showcase state
+  // Classic auto-sliding single-product showcase index (cycles all store products)
   const [slideIdx, setSlideIdx] = useState(0);
 
   // Category filter tab for the full product grid below the banner
   const [activeTab, setActiveTab] = useState<string>('all');
 
-  const slideCount = Math.max(heroSlides.length, HERO_PRODUCT_SLUGS_BY_SLIDE.length);
-  const safeSlideIdx = slideIdx % slideCount;
-  const currentSlide = heroSlides[safeSlideIdx % heroSlides.length];
+  const productCount = Math.max(allProducts.length, 1);
+  const safeProductIdx = slideIdx % productCount;
+  const currentProduct = allProducts[safeProductIdx];
+  const currentSlide = heroSlides[slideIdx % heroSlides.length];
 
-  // Continuously auto-advance sliding product showcase every 2.8 seconds
+  // Continuously auto-advance one product at a time every 2.8 seconds
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % slideCount);
+      setSlideIdx((prev) => (prev + 1) % productCount);
     }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [slideCount]);
-
-  const currentShowcaseProducts = useMemo(() => {
-    const slugGroup =
-      HERO_PRODUCT_SLUGS_BY_SLIDE[safeSlideIdx % HERO_PRODUCT_SLUGS_BY_SLIDE.length];
-    const matched = slugGroup
-      .map((slug) => allProducts.find((p) => p.slug === slug))
-      .filter((p): p is (typeof allProducts)[number] => Boolean(p));
-
-    if (matched.length === 3) return matched;
-    const offset = (safeSlideIdx * 3) % Math.max(allProducts.length, 1);
-    const wrapped = [...allProducts.slice(offset), ...allProducts.slice(0, offset)];
-    return wrapped.slice(0, 3);
-  }, [allProducts, safeSlideIdx]);
+  }, [productCount]);
 
   const displayedProducts =
     activeTab === 'all'
@@ -84,46 +64,35 @@ export function HomePage() {
             {currentSlide.headline}
           </h1>
 
-          <div
-            key={safeSlideIdx}
-            className={styles.heroShowcaseGrid}
-            aria-label="Featured store product showcase"
-          >
-            {currentShowcaseProducts.map((product, cardIdx) => (
+          {currentProduct && (
+            <div className={styles.heroSingleStage}>
               <Link
-                key={product.id}
-                to={`/product/${product.slug}`}
-                className={`${styles.heroProductCard} ${
-                  cardIdx === 1 ? styles.heroProductFeatured : ''
-                } ${cardIdx === 2 ? styles.heroProductDesktopOnly : ''}`}
+                key={currentProduct.id}
+                to={`/product/${currentProduct.slug}`}
+                aria-label={`View ${currentProduct.name}`}
+                className={styles.heroSingleCard}
               >
-                <div className={styles.heroProductImgFrame}>
+                <div className={styles.heroSingleImgFrame}>
                   <img
-                    src={product.image}
-                    alt={product.name}
-                    className={styles.heroProductImg}
-                    width={420}
-                    height={420}
+                    src={currentProduct.image}
+                    alt={currentProduct.name}
+                    className={styles.heroSingleImg}
+                    width={480}
+                    height={480}
                     loading="eager"
                   />
                 </div>
-                <div className={styles.heroProductCaption}>
-                  <span className={styles.heroProductName}>{product.name}</span>
-                  <span className={`tabular-nums ${styles.heroProductPrice}`}>
-                    {formatINR(product.price)}
-                  </span>
-                </div>
               </Link>
-            ))}
-          </div>
+            </div>
+          )}
 
           <div className={styles.heroFooterRow}>
             <div className={styles.dots} aria-hidden="true">
-              {Array.from({ length: slideCount }).map((_, idx) => (
+              {allProducts.map((product, idx) => (
                 <span
-                  key={idx}
+                  key={product.id}
                   className={`${styles.dotIndicator} ${
-                    idx === safeSlideIdx ? styles.dotActive : ''
+                    idx === safeProductIdx ? styles.dotActive : ''
                   }`}
                 />
               ))}
