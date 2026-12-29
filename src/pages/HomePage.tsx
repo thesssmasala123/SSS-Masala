@@ -150,7 +150,7 @@ export function HomePage() {
         <div className={styles.heroBannerStage}>
           <div className={styles.heroSunburst} aria-hidden="true" />
 
-          {/* Desktop / Tablet Golden S-Wave & Packaging Silk Backdrop */}
+          {/* Desktop / Tablet Golden S-Wave & Layered Satin Silk Backdrop */}
           <svg
             className={`${styles.heroWaveDesktop} ${styles.heroWaveSvg}`}
             viewBox="0 0 1440 520"
@@ -159,25 +159,59 @@ export function HomePage() {
           >
             <defs>
               <linearGradient id={`goldRibbon-${waveId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fde08d" />
-                <stop offset="45%" stopColor="#e2a628" />
-                <stop offset="80%" stopColor="#f5ca5d" />
-                <stop offset="100%" stopColor="#b0740a" />
+                <stop offset="0%" stopColor="#fff0b3" />
+                <stop offset="30%" stopColor="#e8b030" />
+                <stop offset="65%" stopColor="#fce085" />
+                <stop offset="100%" stopColor="#9e6606" />
               </linearGradient>
-              <linearGradient id={`silkWave-${waveId}`} x1="15%" y1="0%" x2="95%" y2="100%">
+              <linearGradient id={`silkWave-${waveId}`} x1="12%" y1="0%" x2="96%" y2="100%">
                 <stop offset="0%" stopColor={packPalette.silkLight} />
-                <stop offset="52%" stopColor={packPalette.silkMid} />
+                <stop offset="48%" stopColor={packPalette.silkMid} />
                 <stop offset="100%" stopColor={packPalette.silkDeep} />
               </linearGradient>
+              <radialGradient id={`silkGlow-${waveId}`} cx="68%" cy="44%" r="42%">
+                <stop offset="0%" stopColor="rgba(255, 240, 195, 0.34)" />
+                <stop offset="55%" stopColor="rgba(255, 215, 130, 0.1)" />
+                <stop offset="100%" stopColor="rgba(0, 0, 0, 0)" />
+              </radialGradient>
+              <linearGradient id={`silkFold-${waveId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="rgba(255, 255, 255, 0.18)" />
+                <stop offset="50%" stopColor="rgba(255, 255, 255, 0.02)" />
+                <stop offset="100%" stopColor="rgba(0, 0, 0, 0.22)" />
+              </linearGradient>
+              <clipPath id={`silkClip-${waveId}`}>
+                <path d="M 558 0 C 702 88, 766 312, 992 404 C 1158 470, 1312 440, 1440 410 L 1440 0 Z" />
+              </clipPath>
             </defs>
+            {/* Outer Gold Foil S-Wave */}
             <path
               d="M 520 0 C 675 95, 742 335, 978 432 C 1152 504, 1308 474, 1440 442 L 1440 0 Z"
               fill={`url(#goldRibbon-${waveId})`}
             />
+            {/* Crisp Bright Foil Edge Highlight */}
             <path
-              d="M 556 0 C 702 88, 766 312, 992 404 C 1158 470, 1312 440, 1440 410 L 1440 0 Z"
+              d="M 524 0 C 679 94, 746 332, 980 428 C 1153 500, 1309 470, 1440 438"
+              fill="none"
+              stroke="rgba(255, 250, 224, 0.55)"
+              strokeWidth="2.5"
+            />
+            {/* Colored Satin Silk Wave */}
+            <path
+              d="M 558 0 C 702 88, 766 312, 992 404 C 1158 470, 1312 440, 1440 410 L 1440 0 Z"
               fill={`url(#silkWave-${waveId})`}
             />
+            {/* Layered Satin Drapery Folds & Halo Inside Silk Wave */}
+            <g clipPath={`url(#silkClip-${waveId})`}>
+              <rect x="520" y="0" width="920" height="520" fill={`url(#silkGlow-${waveId})`} />
+              <path
+                d="M 610 -30 C 820 120, 1080 140, 1480 40 L 1480 260 C 1100 320, 820 260, 560 90 Z"
+                fill={`url(#silkFold-${waveId})`}
+              />
+              <path
+                d="M 720 180 C 960 290, 1210 270, 1480 190 L 1480 480 L 920 480 Z"
+                fill="rgba(0, 0, 0, 0.14)"
+              />
+            </g>
           </svg>
 
           {/* Mobile Vertical Crown Ribbon Wave */}
@@ -310,9 +344,9 @@ export function HomePage() {
 
                 <div className={styles.heroLeafRibbon} aria-hidden="true">
                   <div className={styles.heroLeafCluster}>
-                    <Leaf size={24} fill="#25943c" stroke="#145822" strokeWidth={1.6} />
-                    <Leaf size={30} fill="#2eb849" stroke="#145822" strokeWidth={1.6} />
-                    <Leaf size={24} fill="#25943c" stroke="#145822" strokeWidth={1.6} />
+                    <Leaf size={24} fill="#2bb648" stroke="#e9faed" strokeWidth={1.35} />
+                    <Leaf size={30} fill="#36cc54" stroke="#e9faed" strokeWidth={1.35} />
+                    <Leaf size={24} fill="#2bb648" stroke="#e9faed" strokeWidth={1.35} />
                   </div>
                   <span className={styles.heroLeafPill}>100% Natural</span>
                 </div>

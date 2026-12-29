@@ -1,10 +1,10 @@
-/* Widescreen SSS Masala Packaging Hero Banner Showcase */
+/* Widescreen SSS Masala Luxury Packaging Hero Showcase */
 .heroSection {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: linear-gradient(125deg, #fbf3da 0%, #fffbef 46%, #f4e2b3 100%);
-  border-bottom: 2px solid rgba(217, 155, 30, 0.35);
+  background: linear-gradient(125deg, #fbf3da 0%, #fffcf2 46%, #f4e2b3 100%);
+  border-bottom: 2px solid rgba(217, 155, 30, 0.42);
 }
 
 .heroBannerStage {
@@ -20,11 +20,11 @@
   inset: -40% -20%;
   pointer-events: none;
   background: repeating-conic-gradient(
-    from -15deg at 28% 45%,
-    rgba(255, 255, 255, 0.42) 0deg 8deg,
-    rgba(251, 240, 202, 0.08) 8deg 18deg
+    from -15deg at 25% 42%,
+    rgba(255, 255, 255, 0.48) 0deg 7deg,
+    rgba(244, 224, 168, 0.08) 7deg 16deg
   );
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .heroWaveSvg {
@@ -43,9 +43,9 @@
   display: block;
 }
 
+/* Keep slide container non-isolated so heroCrestLogo multiply-blends cleanly into the ivory sunburst */
 .heroPackSlide {
   position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
@@ -56,18 +56,31 @@
   gap: var(--space-3);
 }
 
-.heroSlideEnter {
-  animation: heroPackReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.heroSlideEnter .heroDishRing {
+  animation: heroBowlReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes heroPackReveal {
+.heroSlideEnter .heroTitleBlock {
+  animation: heroTitleFade 0.42s ease-out forwards;
+}
+
+@keyframes heroBowlReveal {
   0% {
-    opacity: 0.32;
-    transform: translateX(18px);
+    opacity: 0.45;
+    transform: scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes heroTitleFade {
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
@@ -82,10 +95,11 @@
 }
 
 .heroCrestLogo {
-  width: 96px;
+  width: 104px;
   height: auto;
   object-fit: contain;
   mix-blend-mode: multiply;
+  filter: contrast(1.06) saturate(1.08);
   margin-bottom: var(--space-1);
 }
 
@@ -93,48 +107,48 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 0.96;
+  line-height: 0.94;
   margin-bottom: var(--space-2);
 }
 
 .heroPrimaryTitle {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 6.2vw, 2.9rem);
+  font-size: clamp(1.85rem, 6.4vw, 3.05rem);
   font-weight: 800;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92);
 }
 
 .heroSecondaryTitle {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 4.8vw, 2.25rem);
+  font-size: clamp(1.4rem, 4.8vw, 2.3rem);
   font-weight: 800;
-  color: #0f4722;
-  letter-spacing: 0.03em;
+  color: #0e4a22;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin-top: 2px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  margin-top: 3px;
+  text-shadow: 0 2px 8px rgba(255, 255, 255, 0.85);
 }
 
 .heroTaglineRow {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: var(--space-3);
 }
 
 .heroFlourish {
-  width: 24px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #a31718, transparent);
+  width: 34px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #c78b18, #9c1b1d);
 }
 
 .heroTaglineText {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+  font-size: clamp(0.88rem, 2.6vw, 1.08rem);
   font-weight: 700;
   color: #164423;
   letter-spacing: 0.02em;
@@ -143,41 +157,43 @@
 .heroSealsRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  max-width: 390px;
+  max-width: 400px;
 }
 
 .heroSealItem {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .heroSealCircle {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #0f5425;
+  background: linear-gradient(145deg, #ffffff 0%, #fbf1d4 100%);
+  border: 1.5px solid #0f5425;
+  outline: 2px solid rgba(217, 155, 30, 0.36);
+  outline-offset: 2px;
   color: #0f5425;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 10px rgba(36, 20, 12, 0.1);
 }
 
 .heroSealLabel {
   font-size: 9px;
   font-weight: 800;
-  line-height: 1.1;
-  color: #23180f;
+  line-height: 1.12;
+  color: #26190f;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  max-width: 68px;
+  letter-spacing: 0.03em;
+  max-width: 72px;
 }
 
-/* Right Silk Stage & Circular Food Bowl */
+/* Right Silk Stage & Circular Porcelain-Bezel Food Bowl */
 .heroRightCol {
   position: relative;
   display: flex;
@@ -185,7 +201,7 @@
   justify-content: center;
   width: 100%;
   max-width: 340px;
-  min-height: 205px;
+  min-height: 210px;
   padding-top: var(--space-1);
 }
 
@@ -195,13 +211,14 @@
 }
 
 .heroDishRing {
-  width: 196px;
-  height: 196px;
+  width: 198px;
+  height: 198px;
   border-radius: 50%;
-  border: 6px solid #ffffff;
+  border: 7px solid #ffffff;
   box-shadow:
-    inset 0 0 0 2px #d99b1e,
-    0 14px 30px rgba(24, 13, 9, 0.34);
+    0 0 0 2px #e5b23c,
+    0 0 0 8px rgba(255, 250, 230, 0.14),
+    0 20px 44px rgba(14, 7, 3, 0.45);
   overflow: hidden;
   background: #ffffff;
 }
@@ -211,7 +228,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.07);
+  transform: scale(1.15);
 }
 
 .heroBadgeTop {
@@ -219,12 +236,14 @@
   top: 4px;
   right: 8px;
   z-index: 3;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2.5px solid #d99b1e;
-  box-shadow: var(--shadow-md);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #faf0d4 100%);
+  border: 2px solid #e5b23c;
+  box-shadow:
+    inset 0 0 0 2px rgba(229, 178, 60, 0.25),
+    0 6px 16px rgba(18, 9, 4, 0.26);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -241,13 +260,13 @@
 .heroBadgeTopSub {
   font-size: 7px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   margin-top: 1px;
 }
 
 .heroBadgeTopLeaf {
   color: #1b8c32;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .heroBadgeQuality {
@@ -255,17 +274,19 @@
   top: 78px;
   right: 2px;
   z-index: 3;
-  width: 62px;
-  height: 62px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  border: 2px solid #f7cf62;
-  box-shadow: var(--shadow-md);
+  border: 2px solid #fce085;
+  box-shadow:
+    inset 0 0 0 3px rgba(252, 224, 133, 0.28),
+    0 8px 18px rgba(15, 7, 3, 0.34);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  color: #ffffff;
+  padding: 5px;
+  color: #fffcf2;
   text-align: center;
 }
 
@@ -278,8 +299,8 @@
 .heroBadgeQualityText {
   font-size: 7.5px;
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: 0.03em;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
   margin-block: 2px;
 }
 
@@ -297,19 +318,20 @@
   display: flex;
   align-items: flex-end;
   gap: 0;
-  margin-bottom: -6px;
+  margin-bottom: -7px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 .heroLeafPill {
-  background: linear-gradient(180deg, #278e38 0%, #125820 100%);
+  background: linear-gradient(180deg, #2ca042 0%, #115720 100%);
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
   font-style: italic;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
-  border: 1px solid #d9f3dc;
-  box-shadow: var(--shadow-sm);
+  border: 1.5px solid #e6f7e9;
+  box-shadow: 0 5px 12px rgba(12, 6, 3, 0.3);
 }
 
 /* Centered Bottom Dots & Browse All Anchor */
@@ -337,12 +359,12 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-pill);
-  background: rgba(36, 20, 12, 0.28);
+  background: rgba(36, 20, 12, 0.25);
   transition: width var(--transition-fast), background-color var(--transition-fast);
 }
 
 .dotActive {
-  width: 20px;
+  width: 22px;
   background: var(--color-primary);
 }
 
@@ -351,22 +373,24 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: 0.6rem 1.45rem;
+  padding: 0.6rem 1.5rem;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-accent-gold);
-  background: var(--color-espresso);
+  border: 1.5px solid #e2a628;
+  background: linear-gradient(180deg, #2d180e 0%, #170c07 100%);
   color: #ffffff;
   font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.01em;
-  box-shadow: var(--shadow-md);
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 0 0 3px rgba(255, 250, 232, 0.65),
+    0 8px 20px rgba(24, 13, 9, 0.28);
   transition: background-color var(--transition-fast), border-color var(--transition-fast),
     transform var(--transition-fast);
 }
 
 .scrollCueBtn:hover {
   background: var(--color-primary);
-  border-color: var(--color-primary);
+  border-color: #f6cf6b;
   transform: translateY(-1px);
 }
 
@@ -397,34 +421,34 @@
   .heroLeftCol {
     width: 45%;
     max-width: 550px;
-    padding-bottom: 52px;
+    padding-bottom: 48px;
   }
 
   .heroCrestLogo {
-    width: clamp(90px, 8.2vw, 124px);
+    width: clamp(98px, 8.8vw, 134px);
   }
 
   .heroPrimaryTitle {
-    font-size: clamp(1.95rem, 3.35vw, 3.25rem);
+    font-size: clamp(2rem, 3.5vw, 3.4rem);
   }
 
   .heroSecondaryTitle {
-    font-size: clamp(1.55rem, 2.55vw, 2.45rem);
+    font-size: clamp(1.6rem, 2.65vw, 2.5rem);
   }
 
   .heroSealsRow {
-    max-width: 410px;
+    max-width: 420px;
     gap: var(--space-2);
   }
 
   .heroSealCircle {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
 
   .heroSealLabel {
     font-size: 9.5px;
-    max-width: 74px;
+    max-width: 76px;
   }
 
   .heroRightCol {
@@ -440,20 +464,20 @@
   }
 
   .heroDishRing {
-    width: clamp(215px, 23vw, 330px);
-    height: clamp(215px, 23vw, 330px);
+    width: clamp(220px, 23.5vw, 336px);
+    height: clamp(220px, 23.5vw, 336px);
     border-width: 8px;
   }
 
   .heroBadgeTop {
     top: 10%;
     right: 6%;
-    width: clamp(64px, 6vw, 84px);
-    height: clamp(64px, 6vw, 84px);
+    width: clamp(66px, 6.2vw, 86px);
+    height: clamp(66px, 6.2vw, 86px);
   }
 
   .heroBadgeTopTitle {
-    font-size: clamp(14px, 1.3vw, 19px);
+    font-size: clamp(14px, 1.35vw, 19px);
   }
 
   .heroBadgeTopSub {
@@ -463,12 +487,12 @@
   .heroBadgeQuality {
     top: 40%;
     right: 5%;
-    width: clamp(70px, 6.6vw, 94px);
-    height: clamp(70px, 6.6vw, 94px);
+    width: clamp(72px, 6.8vw, 96px);
+    height: clamp(72px, 6.8vw, 96px);
   }
 
   .heroBadgeQualityText {
-    font-size: clamp(8.5px, 0.75vw, 11px);
+    font-size: clamp(8.5px, 0.78vw, 11px);
   }
 
   .heroLeafRibbon {
@@ -483,12 +507,12 @@
 
   .heroContentWrap {
     position: absolute;
-    bottom: 10px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
     width: auto;
     padding: 0;
-    gap: 5px;
+    gap: 6px;
   }
 }
 
