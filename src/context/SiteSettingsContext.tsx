@@ -70,9 +70,9 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       primaryTo: '/shop',
       secondaryLabel: SITE_CONFIG.heroCopy.secondaryCtaLabel,
       secondaryTo: '/category/pickles',
-      image: '/images/hero/pantry-hero.jpg',
+      image: '/images/products/mirchi-powder.jpg',
       imageAlt:
-        'Assorted Indian masalas, spices in brass bowls, and traditional glass pickle jars on cream linen',
+        'THE SSS MASALA Chilli Powder alongside our signature everyday spice blends and homemade pickles',
     },
     {
       id: 'batters-pastes',
@@ -83,9 +83,9 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       primaryTo: '/category/batters-pastes',
       secondaryLabel: 'Browse Pickles',
       secondaryTo: '/category/pickles',
-      image: '/images/hero/batters-paste-banner.jpg',
+      image: '/images/products/dosa-batter.jpg',
       imageAlt:
-        'Stoneware bowl of fermented idli and dosa batter beside fluffy idlis, golden dosa, and a glass jar of creamy ginger-garlic paste with whole garlic and fresh ginger',
+        'Fresh stone-ground Dosa Batter, Idli Batter, and Ginger-Garlic Paste from THE SSS MASALA & KIRANA',
     },
     {
       id: 'craft',
@@ -96,9 +96,9 @@ export const DEFAULT_STORE_SETTINGS: SiteSettings = {
       primaryTo: '/category/masalas',
       secondaryLabel: 'Shop Spice Powders',
       secondaryTo: '/category/spice-powders',
-      image: '/images/hero/powders-podis-banner.jpg',
+      image: '/images/products/biryani-masala.jpg',
       imageAlt:
-        'Brass and ceramic bowls filled with vibrant chilli, turmeric, and coriander powders alongside sambar masala and roasted groundnut podi',
+        'Aromatic Biryani Masala, Rasam Powder, and Turmeric Powder blended in small batches',
     },
   ],
 };
@@ -141,10 +141,19 @@ function mergeWithDefaults(raw: Partial<SiteSettings> | null | undefined): SiteS
     },
     heroSlides:
       Array.isArray(raw.heroSlides) && raw.heroSlides.length > 0
-        ? raw.heroSlides.map((s, idx) => ({
-            ...(DEFAULT_STORE_SETTINGS.heroSlides[idx] ?? DEFAULT_STORE_SETTINGS.heroSlides[0]),
-            ...s,
-          }))
+        ? raw.heroSlides.map((s, idx) => {
+            const fallback =
+              DEFAULT_STORE_SETTINGS.heroSlides[idx] ?? DEFAULT_STORE_SETTINGS.heroSlides[0];
+            const isLegacyHeroImage =
+              typeof s.image === 'string' && s.image.startsWith('/images/hero/');
+            return {
+              ...fallback,
+              ...s,
+              ...(isLegacyHeroImage
+                ? { image: fallback.image, imageAlt: fallback.imageAlt }
+                : {}),
+            };
+          })
         : DEFAULT_STORE_SETTINGS.heroSlides,
   };
 }
