@@ -59,6 +59,16 @@ export function HomePage() {
   return (
     <>
       <section className={styles.heroSection} aria-labelledby="hero-heading">
+        {currentProduct && (
+          <img
+            src={currentProduct.image}
+            alt=""
+            aria-hidden="true"
+            className={styles.heroBackdropImg}
+          />
+        )}
+        <div className={styles.heroOverlay} aria-hidden="true" />
+
         <div className={styles.heroSlide}>
           <h1 id="hero-heading" className="sr-only">
             {currentSlide.headline}
@@ -81,7 +91,6 @@ export function HomePage() {
               />
             </Link>
           )}
-          <div className={styles.heroOverlay} aria-hidden="true" />
 
           <div className={styles.heroContentWrap}>
             <div className={styles.dots} aria-hidden="true">
