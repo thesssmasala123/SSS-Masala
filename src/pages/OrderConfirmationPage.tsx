@@ -11,6 +11,7 @@ import { trackEvent } from '../services/analyticsService';
 import { getLastSavedOrder } from '../services/checkoutService';
 import type { OrderRecord } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
+import { formatDateTimeIST } from '../utils/formatOrderTiming';
 import { buildOrderConfirmationMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './OrderConfirmationPage.module.css';
 
@@ -82,6 +83,9 @@ export function OrderConfirmationPage() {
             <div className={styles.refBox}>
               <div>Order Reference</div>
               <strong className="tabular-nums">{order.referenceId}</strong>
+              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', marginTop: 4 }}>
+                Placed: {formatDateTimeIST(order.createdAt)}
+              </div>
             </div>
           </div>
 

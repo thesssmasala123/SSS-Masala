@@ -249,7 +249,18 @@ function createMockDb() {
               let matched = 0;
               for (const o of insertedOrders) {
                 if (o.referenceId === filter.referenceId) {
-                  Object.assign(o, update.$set ?? {});
+                  for (const [k, v] of Object.entries(update.$set ?? {})) {
+                    if (k.includes('.')) {
+                      const [parent, child] = k.split('.');
+                      const existing =
+                        typeof o[parent] === 'object' && o[parent] !== null
+                          ? (o[parent] as Record<string, unknown>)
+                          : {};
+                      o[parent] = { ...existing, [child]: v };
+                    } else {
+                      o[k] = v;
+                    }
+                  }
                   matched = 1;
                 }
               }
@@ -427,13 +438,23 @@ describe('Express + MongoDB Backend API & RBAC', () => {
       app,
       'PATCH',
       `/api/orders/${savedOrder.referenceId}/status`,
-      { status: 'confirmed', expectedDeliveryDate: '2026-12-30' },
+      {
+        status: 'confirmed',
+        expectedDeliveryDate: '2026-12-30',
+        expectedDeliveryTime: '14:30',
+      },
       ownerCookie,
     );
     expect(setDateRes.status).toBe(200);
-    expect((setDateRes.body.order as { expectedDeliveryDate?: string }).expectedDeliveryDate).toBe(
-      '2026-12-30',
-    );
+    const updatedOrder = setDateRes.body.order as {
+      expectedDeliveryDate?: string;
+      expectedDeliveryTime?: string;
+      statusHistory?: { received?: string; confirmed?: string };
+    };
+    expect(updatedOrder.expectedDeliveryDate).toBe('2026-12-30');
+    expect(updatedOrder.expectedDeliveryTime).toBe('14:30');
+    expect(updatedOrder.statusHistory?.received).toBeTruthy();
+    expect(updatedOrder.statusHistory?.confirmed).toBeTruthy();
   });
 
   it('validates and persists contact enquiries in MongoDB', async () => {

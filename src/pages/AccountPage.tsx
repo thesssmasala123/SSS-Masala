@@ -1,6 +1,7 @@
 import {
   CalendarClock,
   Check,
+  Clock,
   LogOut,
   MapPin,
   Package,
@@ -23,6 +24,11 @@ import { useToast } from '../context/ToastContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { OrderRecord, SavedAddress } from '../types/store';
 import { formatINR } from '../utils/formatCurrency';
+import {
+  formatDateTimeIST,
+  formatExpectedDelivery,
+  formatStepTime,
+} from '../utils/formatOrderTiming';
 import styles from './AccountPage.module.css';
 
 const ORDER_TRACKING_STEPS = [
@@ -235,7 +241,6 @@ export function AccountPage() {
                     <div className={styles.orderTitleGroup}>
                       <strong className={`tabular-nums ${styles.orderRef}`}>{order.referenceId}</strong>
                       <p className={styles.orderMeta}>
-                        {new Date(order.createdAt).toLocaleString()} •{' '}
                         {order.paymentMethod === 'enquiry' ? 'Order Enquiry' : 'Cash on Delivery'}
                       </p>
                     </div>
@@ -252,25 +257,56 @@ export function AccountPage() {
                     </span>
                   </div>
 
-                  {order.expectedDeliveryDate && currentStatus !== 'cancelled' && (
-                    <div className={styles.expectedDeliveryBanner}>
-                      <CalendarClock size={15} aria-hidden="true" />
-                      <span>
-                        Expected Delivery:{' '}
-                        <strong>
-                          {new Date(`${order.expectedDeliveryDate}T00:00:00`).toLocaleDateString(
-                            'en-IN',
-                            {
-                              weekday: 'short',
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric',
-                            },
-                          )}
-                        </strong>
+                  <div className={styles.timingSummaryGrid} aria-label="Order timing details">
+                    <div className={styles.timingCell}>
+                      <span className={styles.timingCellLabel}>
+                        <Clock size={12} aria-hidden="true" /> Order Placed
                       </span>
+                      <strong className={styles.timingCellValue}>
+                        {formatDateTimeIST(order.createdAt)}
+                      </strong>
                     </div>
-                  )}
+
+                    <div
+                      className={`${styles.timingCell} ${
+                        currentStatus === 'delivered'
+                          ? styles.timingCellDelivered
+                          : order.expectedDeliveryDate && currentStatus !== 'cancelled'
+                            ? styles.timingCellHighlight
+                            : ''
+                      }`}
+                    >
+                      <span className={styles.timingCellLabel}>
+                        <CalendarClock size={12} aria-hidden="true" />{' '}
+                        {currentStatus === 'delivered' ? 'Delivered On' : 'Expected Delivery'}
+                      </span>
+                      <strong className={styles.timingCellValue}>
+                        {currentStatus === 'cancelled'
+                          ? 'Order Cancelled'
+                          : currentStatus === 'delivered'
+                            ? formatDateTimeIST(
+                                order.statusHistory?.delivered ??
+                                  order.updatedAt ??
+                                  order.createdAt,
+                              )
+                            : order.expectedDeliveryDate
+                              ? formatExpectedDelivery(
+                                  order.expectedDeliveryDate,
+                                  order.expectedDeliveryTime,
+                                )
+                              : 'Scheduling in progress'}
+                      </strong>
+                    </div>
+
+                    <div className={styles.timingCell}>
+                      <span className={styles.timingCellLabel}>
+                        <RefreshCw size={12} aria-hidden="true" /> Last Updated
+                      </span>
+                      <strong className={styles.timingCellValue}>
+                        {formatDateTimeIST(order.updatedAt ?? order.createdAt)}
+                      </strong>
+                    </div>
+                  </div>
 
                   {currentStatus !== 'cancelled' && (
                     <ol
@@ -281,6 +317,13 @@ export function AccountPage() {
                         const isDone = activeStepIdx >= 0 && idx < activeStepIdx;
                         const isCurrent = idx === activeStepIdx;
                         const isCompletedOrCurrent = activeStepIdx >= 0 && idx <= activeStepIdx;
+                        const stepTimestamp =
+                          order.statusHistory?.[step.key] ??
+                          (step.key === 'received'
+                            ? order.createdAt
+                            : isCurrent
+                              ? order.updatedAt
+                              : undefined);
                         return (
                           <li
                             key={step.key}
@@ -296,7 +339,14 @@ export function AccountPage() {
                               </span>
                             </span>
                             <div className={styles.trackTextCol}>
-                              <span className={styles.trackLabel}>{step.label}</span>
+                              <div className={styles.trackHeadingRow}>
+                                <span className={styles.trackLabel}>{step.label}</span>
+                                {isCompletedOrCurrent && stepTimestamp && (
+                                  <span className={styles.trackTimestamp}>
+                                    {formatStepTime(stepTimestamp)}
+                                  </span>
+                                )}
+                              </div>
                               <span className={styles.trackHint}>{step.hint}</span>
                             </div>
                           </li>

@@ -181,13 +181,15 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
       const referenceId = `ORD-SSS-${datePart}-${randomSuffix}`;
 
+      const nowIso = now.toISOString();
       const orderDoc = {
         referenceId,
         userId: req.authUser!.userId,
         status: 'received' as OrderStatus,
+        statusHistory: { received: nowIso } as Partial<Record<OrderStatus, string>>,
         paymentMethod,
-        createdAt: now.toISOString(),
-        updatedAt: now.toISOString(),
+        createdAt: nowIso,
+        updatedAt: nowIso,
         customer: {
           fullName,
           email,
@@ -283,11 +285,26 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
     const body = (req.body ?? {}) as {
       status?: unknown;
       expectedDeliveryDate?: unknown;
+      expectedDeliveryTime?: unknown;
     };
 
+    const existingOrder = await db
+      .collection<{
+        referenceId?: string;
+        createdAt?: string;
+        statusHistory?: Partial<Record<OrderStatus, string>> | null;
+      }>('orders')
+      .findOne({ referenceId });
+
+    if (!existingOrder) {
+      res.status(404).json({ error: 'Order not found.' });
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
     const updateSet: Record<string, unknown> = {
       updatedByUserId: req.authUser?.userId ?? null,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     };
     let hasUpdateField = false;
 
@@ -298,6 +315,11 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
         return;
       }
       updateSet.status = nextStatus;
+      updateSet.statusHistory = {
+        ...(existingOrder.createdAt ? { received: existingOrder.createdAt } : {}),
+        ...(existingOrder.statusHistory ?? {}),
+        [nextStatus]: nowIso,
+      };
       hasUpdateField = true;
     }
 
@@ -316,8 +338,23 @@ export function createOrdersRouter(getDbFn: () => Db | null): Router {
       }
     }
 
+    if (body.expectedDeliveryTime !== undefined) {
+      if (body.expectedDeliveryTime === null || body.expectedDeliveryTime === '') {
+        updateSet.expectedDeliveryTime = null;
+        hasUpdateField = true;
+      } else {
+        const timeStr = clean(body.expectedDeliveryTime, 10);
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr)) {
+          res.status(400).json({ error: 'Expected delivery time must be in HH:MM format.' });
+          return;
+        }
+        updateSet.expectedDeliveryTime = timeStr;
+        hasUpdateField = true;
+      }
+    }
+
     if (!hasUpdateField) {
-      res.status(400).json({ error: 'Provide status or expectedDeliveryDate to update.' });
+      res.status(400).json({ error: 'Provide status or expected delivery details to update.' });
       return;
     }
 

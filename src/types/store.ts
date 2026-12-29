@@ -101,6 +101,8 @@ export interface OrderRecord {
   createdAt: string;
   updatedAt?: string;
   expectedDeliveryDate?: string | null;
+  expectedDeliveryTime?: string | null;
+  statusHistory?: Partial<Record<OrderStatus, string>>;
   paymentMethod: PaymentMethod;
   status?: OrderStatus;
   persistedToDb?: boolean;

@@ -209,13 +209,16 @@ beforeEach(() => {
       const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
       const shippingEstimate = subtotal >= 499 ? 0 : 49;
 
+      const nowIso = new Date().toISOString();
       const createdOrder: OrderRecord = {
         referenceId: 'ORD-SSS-20261205-4321',
         userId: currentMockUser?.userId ?? null,
         status: 'received',
+        statusHistory: { received: nowIso },
         paymentMethod: body.paymentMethod ?? 'cod',
         persistedToDb: true,
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso,
+        updatedAt: nowIso,
         customer: body.customer,
         items,
         subtotal,
@@ -242,6 +245,7 @@ beforeEach(() => {
       const body = JSON.parse(String(init?.body ?? '{}')) as {
         status?: OrderRecord['status'];
         expectedDeliveryDate?: string | null;
+        expectedDeliveryTime?: string | null;
       };
       const target = mockOrders.find((o) => o.referenceId === refId);
       if (!target) {
@@ -250,9 +254,19 @@ beforeEach(() => {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      if (body.status !== undefined) target.status = body.status;
+      const nowIso = new Date().toISOString();
+      target.updatedAt = nowIso;
+      if (body.status !== undefined) {
+        target.status = body.status;
+        if (body.status) {
+          target.statusHistory = { ...(target.statusHistory ?? {}), [body.status]: nowIso };
+        }
+      }
       if (body.expectedDeliveryDate !== undefined) {
         target.expectedDeliveryDate = body.expectedDeliveryDate;
+      }
+      if (body.expectedDeliveryTime !== undefined) {
+        target.expectedDeliveryTime = body.expectedDeliveryTime;
       }
       return new Response(JSON.stringify({ order: target }), {
         status: 200,

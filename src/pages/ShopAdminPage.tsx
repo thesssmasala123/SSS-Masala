@@ -63,6 +63,7 @@ import {
   parseBulkCsv,
   type CreateProductInput,
 } from '../utils/catalogueBulk';
+import { formatDateTimeIST, formatExpectedDelivery } from '../utils/formatOrderTiming';
 import { formatINR } from '../utils/formatCurrency';
 import { playOrderReceivedSound, unlockNotificationAudio } from '../utils/notificationSound';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
@@ -629,6 +630,7 @@ export function ShopAdminPage() {
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [deliveryDateDrafts, setDeliveryDateDrafts] = useState<Record<string, string>>({});
+  const [deliveryTimeDrafts, setDeliveryTimeDrafts] = useState<Record<string, string>>({});
   const [savingDeliveryId, setSavingDeliveryId] = useState<string | null>(null);
 
   // Order Received Sound & Notification Alert state
@@ -760,6 +762,15 @@ export function ShopAdminPage() {
           }
           return next;
         });
+        setDeliveryTimeDrafts((prev) => {
+          const next = { ...prev };
+          for (const order of nextOrders) {
+            if (next[order.referenceId] === undefined) {
+              next[order.referenceId] = order.expectedDeliveryTime ?? '';
+            }
+          }
+          return next;
+        });
       }
       if (enqRes.ok) {
         const j = (await enqRes.json()) as { enquiries?: EnquiryRecord[] };
@@ -832,55 +843,84 @@ export function ShopAdminPage() {
       setStatusMessage({ tone: 'error', text: err.error ?? 'Failed updating order status.' });
       return;
     }
+    const data = (await res.json().catch(() => ({}))) as { order?: OrderRecord };
     setAdminOrders((prev) =>
-      prev.map((o) => (o.referenceId === referenceId ? { ...o, status: nextStatus } : o)),
+      prev.map((o) =>
+        o.referenceId === referenceId
+          ? data.order ?? { ...o, status: nextStatus, updatedAt: new Date().toISOString() }
+          : o,
+      ),
     );
     showToast(`Order ${referenceId} marked ${nextStatus}`);
   };
 
   const handleSaveExpectedDelivery = async (referenceId: string) => {
-    const rawDraft = (deliveryDateDrafts[referenceId] ?? '').trim();
-    if (rawDraft && !/^\d{4}-\d{2}-\d{2}$/.test(rawDraft)) {
+    const rawDraftDate = (deliveryDateDrafts[referenceId] ?? '').trim();
+    const rawDraftTime = (deliveryTimeDrafts[referenceId] ?? '').trim();
+    if (rawDraftDate && !/^\d{4}-\d{2}-\d{2}$/.test(rawDraftDate)) {
       setStatusMessage({
         tone: 'error',
         text: 'Please choose a valid delivery date before saving.',
       });
       return;
     }
+    if (rawDraftTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rawDraftTime)) {
+      setStatusMessage({
+        tone: 'error',
+        text: 'Please choose a valid delivery time before saving.',
+      });
+      return;
+    }
 
-    const normalized = rawDraft || null;
+    const normalizedDate = rawDraftDate || null;
+    const normalizedTime = normalizedDate ? rawDraftTime || null : null;
     setSavingDeliveryId(referenceId);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(referenceId)}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ expectedDeliveryDate: normalized }),
+        body: JSON.stringify({
+          expectedDeliveryDate: normalizedDate,
+          expectedDeliveryTime: normalizedTime,
+        }),
       });
       if (!res.ok) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
         setStatusMessage({
           tone: 'error',
-          text: err.error ?? 'Failed updating expected delivery date.',
+          text: err.error ?? 'Failed updating expected delivery schedule.',
         });
         return;
       }
       const data = (await res.json().catch(() => ({}))) as { order?: OrderRecord };
-      const savedDate = data.order?.expectedDeliveryDate ?? normalized;
+      const savedDate = data.order?.expectedDeliveryDate ?? normalizedDate;
+      const savedTime = data.order?.expectedDeliveryTime ?? normalizedTime;
 
       setAdminOrders((prev) =>
         prev.map((o) =>
-          o.referenceId === referenceId ? { ...o, expectedDeliveryDate: savedDate } : o,
+          o.referenceId === referenceId
+            ? {
+                ...o,
+                expectedDeliveryDate: savedDate,
+                expectedDeliveryTime: savedTime,
+                updatedAt: data.order?.updatedAt ?? new Date().toISOString(),
+              }
+            : o,
         ),
       );
       setDeliveryDateDrafts((prev) => ({
         ...prev,
         [referenceId]: savedDate ?? '',
       }));
+      setDeliveryTimeDrafts((prev) => ({
+        ...prev,
+        [referenceId]: savedTime ?? '',
+      }));
       showToast(
         savedDate
           ? `Expected delivery saved for ${referenceId}`
-          : `Cleared expected delivery date for ${referenceId}`,
+          : `Cleared expected delivery schedule for ${referenceId}`,
       );
     } finally {
       setSavingDeliveryId(null);
@@ -889,9 +929,12 @@ export function ShopAdminPage() {
 
   const renderExpectedDeliveryControl = (order: OrderRecord, ariaLabel: string) => {
     const savedDate = order.expectedDeliveryDate ?? '';
+    const savedTime = order.expectedDeliveryTime ?? '';
     const draftDate = deliveryDateDrafts[order.referenceId] ?? savedDate;
-    const isDirty = draftDate !== savedDate;
+    const draftTime = deliveryTimeDrafts[order.referenceId] ?? savedTime;
+    const isDirty = draftDate !== savedDate || draftTime !== savedTime;
     const isCurrentlySaving = savingDeliveryId === order.referenceId;
+    const formattedCustomerSchedule = formatExpectedDelivery(savedDate, savedTime);
 
     return (
       <div className={styles.dateCellWrap}>
@@ -908,12 +951,24 @@ export function ShopAdminPage() {
               }))
             }
           />
+          <input
+            type="time"
+            aria-label={`Expected delivery time for ${order.referenceId}`}
+            className={styles.tableTimeInput}
+            value={draftTime}
+            onChange={(e) =>
+              setDeliveryTimeDrafts((prev) => ({
+                ...prev,
+                [order.referenceId]: e.target.value,
+              }))
+            }
+          />
           <button
             type="button"
             className={`${styles.dateSaveBtn} ${
               !isDirty && savedDate ? styles.dateSaveBtnSaved : ''
             }`}
-            disabled={isCurrentlySaving || (!draftDate && !savedDate)}
+            disabled={isCurrentlySaving || (!draftDate && !savedDate && !draftTime && !savedTime)}
             aria-label={`Save expected delivery for ${order.referenceId}`}
             onClick={() => void handleSaveExpectedDelivery(order.referenceId)}
           >
@@ -921,13 +976,7 @@ export function ShopAdminPage() {
           </button>
         </div>
         <span className={savedDate ? styles.savedDateMeta : styles.mutedText}>
-          {savedDate
-            ? `Customer sees: ${new Date(`${savedDate}T00:00:00`).toLocaleDateString('en-IN', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })}`
-            : 'Not set'}
+          {formattedCustomerSchedule ? `Customer sees: ${formattedCustomerSchedule}` : 'Not set'}
         </span>
       </div>
     );
@@ -1937,7 +1986,8 @@ export function ShopAdminPage() {
                           <td>
                             <strong className="tabular-nums">{order.referenceId}</strong>
                             <div className={styles.mutedText}>
-                              {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'}
+                              {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'} •{' '}
+                              {formatDateTimeIST(order.createdAt)}
                             </div>
                           </td>
                           <td>
@@ -3481,7 +3531,7 @@ export function ShopAdminPage() {
                             <strong className="tabular-nums">{order.referenceId}</strong>
                             <div className={styles.mutedText}>
                               {order.paymentMethod === 'enquiry' ? 'Enquiry' : 'COD'} •{' '}
-                              {new Date(order.createdAt).toLocaleDateString()}
+                              {formatDateTimeIST(order.createdAt)}
                             </div>
                           </td>
                           <td>
