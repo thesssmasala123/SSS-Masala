@@ -769,10 +769,10 @@ describe('Express + MongoDB Backend API & RBAC', () => {
   });
 
   it('enforces security headers, strict CORS allowlist, non-string injection rejection, and rate limiting', async () => {
-    expect(SITE_URL).toBe('https://www.thessssmasala.com');
+    expect(SITE_URL).toBe('https://www.thesssmasala.com');
 
-    expect(isAllowedOrigin('https://www.thessssmasala.com')).toBe(true);
-    expect(isAllowedOrigin('https://thessssmasala.com')).toBe(true);
+    expect(isAllowedOrigin('https://www.thesssmasala.com')).toBe(true);
+    expect(isAllowedOrigin('https://thesssmasala.com')).toBe(true);
     expect(isAllowedOrigin('https://sss-masala.vercel.app')).toBe(true);
     expect(isAllowedOrigin('http://localhost:5173')).toBe(true);
     expect(isAllowedOrigin('https://evil.example.com')).toBe(false);

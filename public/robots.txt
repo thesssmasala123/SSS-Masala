@@ -10,4 +10,4 @@ Disallow: /register
 Disallow: /order-confirmation
 Disallow: /api/
 
-Sitemap: https://www.thessssmasala.com/sitemap.xml
+Sitemap: https://www.thesssmasala.com/sitemap.xml

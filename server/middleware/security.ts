@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 
 const STATIC_ALLOWED_ORIGINS = new Set([
-  'https://www.thessssmasala.com',
-  'https://thessssmasala.com',
+  'https://www.thesssmasala.com',
+  'https://thesssmasala.com',
   'https://sss-masala.vercel.app',
 ]);
 
